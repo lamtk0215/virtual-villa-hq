@@ -460,29 +460,180 @@ export function createVilla3D(container, callbacks = {}) {
     });
   }
 
-  // Helper: Stylized 3D Specialist Figurine
-  function addSpecialist(g, color, accentColor) {
-    const fig = new THREE.Group();
-    fig.position.set(0.0, 0.0, 0.25);
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.38, 8, 14), new THREE.MeshStandardMaterial({ color, roughness: 0.55 }));
-    body.position.y = 0.48;
-    body.castShadow = true;
-    fig.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
-    head.position.y = 0.96;
-    head.castShadow = true;
-    fig.add(head);
-    const badge = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.45 }));
-    badge.position.set(0, 0.56, 0.28);
-    fig.add(badge);
-    const eyeMat = new THREE.MeshBasicMaterial({ color: "#222222" });
-    [-0.11, 0.11].forEach((ex) => {
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat);
-      e.position.set(ex, 0.98, 0.27);
-      fig.add(e);
-    });
-    g.add(fig);
-    return fig;
+  // ── Unified Matte Voxel Helper (roughness: 0.7, metalness: 0.05, zero outlines) ──
+  const voxelMatCache = new Map();
+  function vMat(hex, opts = {}) {
+    const key = `${hex}|${opts.emissive || ""}|${opts.ei || 0}`;
+    if (!voxelMatCache.has(key)) {
+      voxelMatCache.set(
+        key,
+        new THREE.MeshStandardMaterial({
+          color: hex,
+          roughness: opts.roughness ?? 0.7,
+          metalness: opts.metalness ?? 0.05,
+          emissive: opts.emissive || "#000000",
+          emissiveIntensity: opts.ei || 0
+        })
+      );
+    }
+    return voxelMatCache.get(key);
+  }
+  function vBox(parent, w, h, d, hex, x = 0, y = 0, z = 0, opts = {}) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), vMat(hex, opts));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  // ── 9 Distinct Articulated Voxel Specialists ──
+  function addSpecialist(g, id) {
+    const root = new THREE.Group();
+    root.position.set(0.0, 0.0, 0.25);
+
+    const head = new THREE.Group();
+    head.position.set(0, 0.74, 0);
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.34, 0.62, 0);
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.34, 0.62, 0);
+    const tail = new THREE.Group();
+    tail.position.set(0, 0.34, -0.22);
+    root.add(head, leftArm, rightArm, tail);
+
+    if (id === "ai-lab") {
+      // 小智機械人: silver-white + matte black, cyan visor eyes, antenna
+      vBox(root, 0.5, 0.52, 0.34, "#dde3e8", 0, 0.44, 0);
+      vBox(root, 0.16, 0.2, 0.16, "#2c3138", -0.14, 0.1, 0);
+      vBox(root, 0.16, 0.2, 0.16, "#2c3138", 0.14, 0.1, 0);
+      vBox(head, 0.54, 0.42, 0.38, "#e6ebf0", 0, 0.21, 0);
+      vBox(head, 0.44, 0.2, 0.05, "#1a2538", 0, 0.21, 0.18);
+      vBox(head, 0.1, 0.08, 0.03, "#00e5ff", -0.11, 0.22, 0.205, { emissive: "#00e5ff", ei: 1.2 });
+      vBox(head, 0.1, 0.08, 0.03, "#00e5ff", 0.11, 0.22, 0.205, { emissive: "#00e5ff", ei: 1.2 });
+      vBox(head, 0.05, 0.18, 0.05, "#2c3138", 0, 0.5, 0);
+      vBox(head, 0.09, 0.09, 0.09, "#00e5ff", 0, 0.62, 0, { emissive: "#00e5ff", ei: 1.3 });
+      vBox(leftArm, 0.14, 0.38, 0.14, "#cbd3da", -0.05, -0.14, 0);
+      vBox(rightArm, 0.14, 0.38, 0.14, "#cbd3da", 0.05, -0.14, 0);
+    } else if (id === "articulation") {
+      // 博士貓頭鷹: warm brown + cream, glasses, navy grad cap, flapping wings
+      vBox(root, 0.52, 0.56, 0.38, "#8c6d52", 0, 0.42, 0);
+      vBox(root, 0.34, 0.38, 0.06, "#efe6d8", 0, 0.38, 0.18);
+      vBox(root, 0.12, 0.08, 0.18, "#d89c52", -0.13, 0.06, 0.06);
+      vBox(root, 0.12, 0.08, 0.18, "#d89c52", 0.13, 0.06, 0.06);
+      vBox(head, 0.5, 0.38, 0.38, "#9b7b5f", 0, 0.19, 0);
+      vBox(head, 0.14, 0.14, 0.05, "#ffffff", -0.12, 0.21, 0.18);
+      vBox(head, 0.14, 0.14, 0.05, "#ffffff", 0.12, 0.21, 0.18);
+      vBox(head, 0.06, 0.06, 0.04, "#242220", -0.12, 0.21, 0.205);
+      vBox(head, 0.06, 0.06, 0.04, "#242220", 0.12, 0.21, 0.205);
+      vBox(head, 0.08, 0.08, 0.08, "#e09f4c", 0, 0.13, 0.2);
+      // Grad cap
+      vBox(head, 0.58, 0.06, 0.52, "#24344d", 0, 0.42, 0);
+      vBox(head, 0.34, 0.1, 0.32, "#24344d", 0, 0.37, 0);
+      vBox(leftArm, 0.12, 0.42, 0.24, "#7a5d44", -0.04, -0.14, 0);
+      vBox(rightArm, 0.12, 0.42, 0.24, "#7a5d44", 0.04, -0.14, 0);
+    } else if (id === "philosophy") {
+      // 禪意小狐狸: terracotta orange + ivory, pointed ears, serene closed eyes, fluffy tail
+      vBox(root, 0.46, 0.48, 0.34, "#c8784e", 0, 0.4, 0);
+      vBox(root, 0.28, 0.3, 0.05, "#f2eadf", 0, 0.36, 0.16);
+      vBox(head, 0.5, 0.38, 0.38, "#d48358", 0, 0.19, 0);
+      vBox(head, 0.14, 0.22, 0.12, "#c8784e", -0.16, 0.44, 0);
+      vBox(head, 0.14, 0.22, 0.12, "#c8784e", 0.16, 0.44, 0);
+      vBox(head, 0.12, 0.03, 0.04, "#3b2c22", -0.12, 0.21, 0.2);
+      vBox(head, 0.12, 0.03, 0.04, "#3b2c22", 0.12, 0.21, 0.2);
+      vBox(head, 0.08, 0.06, 0.06, "#3b2c22", 0, 0.12, 0.2);
+      vBox(tail, 0.2, 0.22, 0.42, "#d48358", 0, 0.08, -0.18);
+      vBox(tail, 0.18, 0.18, 0.14, "#f2eadf", 0, 0.1, -0.42);
+      vBox(leftArm, 0.13, 0.32, 0.13, "#c8784e", -0.02, -0.12, 0);
+      vBox(rightArm, 0.13, 0.32, 0.13, "#c8784e", 0.02, -0.12, 0);
+    } else if (id === "trading") {
+      // 交易小熊: dark brown bear, charcoal suit + burgundy tie, mini headphones
+      vBox(root, 0.54, 0.54, 0.36, "#34383e", 0, 0.42, 0);
+      vBox(root, 0.1, 0.28, 0.05, "#8b363a", 0, 0.44, 0.18);
+      vBox(root, 0.18, 0.18, 0.18, "#6d4c37", -0.15, 0.09, 0);
+      vBox(root, 0.18, 0.18, 0.18, "#6d4c37", 0.15, 0.09, 0);
+      vBox(head, 0.52, 0.42, 0.4, "#7a553c", 0, 0.21, 0);
+      vBox(head, 0.14, 0.14, 0.12, "#6d4c37", -0.2, 0.44, 0);
+      vBox(head, 0.14, 0.14, 0.12, "#6d4c37", 0.2, 0.44, 0);
+      vBox(head, 0.24, 0.14, 0.08, "#e6d6c3", 0, 0.12, 0.2);
+      vBox(head, 0.06, 0.06, 0.04, "#1f1d1b", -0.12, 0.25, 0.205);
+      vBox(head, 0.06, 0.06, 0.04, "#1f1d1b", 0.12, 0.25, 0.205);
+      // Headphones
+      vBox(head, 0.08, 0.22, 0.16, "#22252a", -0.28, 0.22, 0);
+      vBox(head, 0.08, 0.22, 0.16, "#22252a", 0.28, 0.22, 0);
+      vBox(leftArm, 0.14, 0.36, 0.14, "#34383e", -0.04, -0.14, 0);
+      vBox(rightArm, 0.14, 0.36, 0.14, "#34383e", 0.04, -0.14, 0);
+    } else if (id === "tax") {
+      // 軍師白貓: snow white cat, gray ear tips, gold glasses, light blue bow tie
+      vBox(root, 0.46, 0.48, 0.34, "#f0efe9", 0, 0.4, 0);
+      vBox(root, 0.18, 0.08, 0.06, "#7ca8cc", 0, 0.62, 0.18);
+      vBox(head, 0.48, 0.38, 0.36, "#f5f4ef", 0, 0.19, 0);
+      vBox(head, 0.12, 0.18, 0.1, "#9aa3ad", -0.15, 0.42, 0);
+      vBox(head, 0.12, 0.18, 0.1, "#9aa3ad", 0.15, 0.42, 0);
+      vBox(head, 0.14, 0.1, 0.04, "#c8a968", -0.12, 0.21, 0.185);
+      vBox(head, 0.14, 0.1, 0.04, "#c8a968", 0.12, 0.21, 0.185);
+      vBox(head, 0.06, 0.06, 0.04, "#24282e", -0.12, 0.21, 0.21);
+      vBox(head, 0.06, 0.06, 0.04, "#24282e", 0.12, 0.21, 0.21);
+      vBox(leftArm, 0.12, 0.32, 0.12, "#f0efe9", -0.02, -0.12, 0);
+      vBox(rightArm, 0.12, 0.32, 0.12, "#f0efe9", 0.02, -0.12, 0);
+      vBox(tail, 0.08, 0.34, 0.08, "#9aa3ad", 0, 0.14, -0.12);
+    } else if (id === "wealth") {
+      // 執行長企鵝: deep navy + ivory, orange beak, charcoal vest + briefcase
+      vBox(root, 0.5, 0.56, 0.36, "#243042", 0, 0.42, 0);
+      vBox(root, 0.3, 0.4, 0.06, "#f2eee6", 0, 0.38, 0.17);
+      vBox(root, 0.14, 0.07, 0.18, "#e09a45", -0.14, 0.05, 0.06);
+      vBox(root, 0.14, 0.07, 0.18, "#e09a45", 0.14, 0.05, 0.06);
+      vBox(head, 0.46, 0.38, 0.36, "#243042", 0, 0.19, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#ffffff", -0.11, 0.23, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#ffffff", 0.11, 0.23, 0.19);
+      vBox(head, 0.14, 0.08, 0.12, "#e09a45", 0, 0.14, 0.2);
+      vBox(leftArm, 0.12, 0.36, 0.18, "#243042", -0.04, -0.14, 0);
+      vBox(rightArm, 0.12, 0.36, 0.18, "#243042", 0.04, -0.14, 0);
+      // Mini briefcase
+      vBox(rightArm, 0.22, 0.18, 0.08, "#5d4030", 0.12, -0.34, 0.04);
+    } else if (id === "career-brand") {
+      // 品牌柴犬: warm apricot shiba, white cheeks, burgundy beret, scarf
+      vBox(root, 0.46, 0.48, 0.34, "#d49a5d", 0, 0.4, 0);
+      vBox(root, 0.5, 0.1, 0.36, "#8b3a3a", 0, 0.64, 0);
+      vBox(head, 0.48, 0.38, 0.38, "#dfa568", 0, 0.19, 0);
+      vBox(head, 0.34, 0.14, 0.06, "#f5eee3", 0, 0.11, 0.18);
+      vBox(head, 0.12, 0.18, 0.1, "#c8894c", -0.16, 0.4, 0);
+      vBox(head, 0.12, 0.18, 0.1, "#c8894c", 0.16, 0.4, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.12, 0.22, 0.2);
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.12, 0.22, 0.2);
+      // Beret
+      vBox(head, 0.42, 0.1, 0.38, "#7c2d35", 0.04, 0.42, 0);
+      vBox(leftArm, 0.12, 0.32, 0.12, "#d49a5d", -0.02, -0.12, 0);
+      vBox(rightArm, 0.12, 0.32, 0.12, "#d49a5d", 0.02, -0.12, 0);
+      vBox(tail, 0.12, 0.22, 0.18, "#d49a5d", 0, 0.12, -0.14);
+    } else if (id === "australia") {
+      // 探險樹熊: warm gray koala, big round-box ears, black flat nose, khaki backpack
+      vBox(root, 0.5, 0.5, 0.36, "#8c9298", 0, 0.42, 0);
+      vBox(root, 0.42, 0.38, 0.2, "#a89878", 0, 0.44, -0.26); // backpack
+      vBox(head, 0.52, 0.4, 0.38, "#989ea4", 0, 0.2, 0);
+      vBox(head, 0.18, 0.22, 0.12, "#7e848a", -0.32, 0.28, 0);
+      vBox(head, 0.18, 0.22, 0.12, "#7e848a", 0.32, 0.28, 0);
+      vBox(head, 0.12, 0.14, 0.08, "#222428", 0, 0.16, 0.2);
+      vBox(head, 0.06, 0.06, 0.04, "#1e1f22", -0.13, 0.24, 0.2);
+      vBox(head, 0.06, 0.06, 0.04, "#1e1f22", 0.13, 0.24, 0.2);
+      vBox(leftArm, 0.13, 0.34, 0.13, "#8c9298", -0.02, -0.12, 0);
+      vBox(rightArm, 0.13, 0.34, 0.13, "#8c9298", 0.02, -0.12, 0);
+    } else {
+      // 雷達紅狐/小浣熊: russet brown + cream, gray eye mask, goggles
+      vBox(root, 0.48, 0.48, 0.34, "#a85a3a", 0, 0.4, 0);
+      vBox(head, 0.5, 0.38, 0.38, "#b86442", 0, 0.19, 0);
+      vBox(head, 0.44, 0.14, 0.05, "#3b3e42", 0, 0.22, 0.18);
+      vBox(head, 0.12, 0.12, 0.05, "#8fd3e8", -0.12, 0.22, 0.21, { emissive: "#5caac4", ei: 0.4 });
+      vBox(head, 0.12, 0.12, 0.05, "#8fd3e8", 0.12, 0.22, 0.21, { emissive: "#5caac4", ei: 0.4 });
+      vBox(head, 0.12, 0.18, 0.1, "#a85a3a", -0.16, 0.42, 0);
+      vBox(head, 0.12, 0.18, 0.1, "#a85a3a", 0.16, 0.42, 0);
+      vBox(leftArm, 0.12, 0.34, 0.12, "#a85a3a", -0.02, -0.12, 0);
+      vBox(rightArm, 0.12, 0.34, 0.12, "#a85a3a", 0.02, -0.12, 0);
+      vBox(tail, 0.18, 0.2, 0.4, "#a85a3a", 0, 0.1, -0.18);
+    }
+
+    g.add(root);
+    return { group: root, head, leftArm, rightArm, tail };
   }
 
   // ── 9 Distinct Furnished Offices ──
@@ -666,9 +817,9 @@ export function createVilla3D(container, callbacks = {}) {
       tier3.add(cove3);
     }
 
-    // Specialist Figurine (always visible)
-    const fig = addSpecialist(g, z.body, z.accent);
-    specialists.push({ group: fig, phase: Math.random() * Math.PI * 2 });
+    // Articulated Voxel Specialist
+    const figObj = addSpecialist(g, z.id);
+    specialists.push({ ...figObj, phase: Math.random() * Math.PI * 2 });
 
     // Click Hitbox
     const hit = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.7, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
@@ -817,82 +968,110 @@ export function createVilla3D(container, callbacks = {}) {
 
   let currentSeasonName = "autumn";
 
-  // ── Two Clearly Visible Courtyard Dogs (Husky & Golden Retriever) ──
-  function makeCourtyardDog(key, coatHex, patchHex, eyeHex) {
+  // ── 3 Articulated Voxel Dogs (Husky, Golden Retriever, Sheepdog) ──
+  function makeVoxelDog(key) {
     const g = new THREE.Group();
-    const coat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.72 });
-    const patch = new THREE.MeshStandardMaterial({ color: patchHex, roughness: 0.72 });
+    const head = new THREE.Group();
+    head.position.set(0, 0.78, 0.42);
+    const tail = new THREE.Group();
+    tail.position.set(0, 0.66, -0.44);
+    const frontLeftLeg = new THREE.Group();
+    frontLeftLeg.position.set(-0.18, 0.42, 0.3);
+    const frontRightLeg = new THREE.Group();
+    frontRightLeg.position.set(0.18, 0.42, 0.3);
+    const backLeftLeg = new THREE.Group();
+    backLeftLeg.position.set(-0.18, 0.42, -0.3);
+    const backRightLeg = new THREE.Group();
+    backRightLeg.position.set(0.18, 0.42, -0.3);
+    g.add(head, tail, frontLeftLeg, frontRightLeg, backLeftLeg, backRightLeg);
 
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.72, 8, 14), coat);
-    body.rotation.x = Math.PI / 2;
-    body.position.y = 0.56;
-    body.castShadow = true;
-    g.add(body);
+    if (key === "husky") {
+      // Charcoal gray + cream white, pointed ears, ice-blue voxel eyes, curled tail
+      vBox(g, 0.52, 0.4, 0.86, "#4f5863", 0, 0.56, 0);
+      vBox(g, 0.46, 0.24, 0.78, "#efeae2", 0, 0.46, 0.02);
+      vBox(head, 0.46, 0.42, 0.44, "#efeae2", 0, 0.14, 0.16);
+      vBox(head, 0.48, 0.18, 0.46, "#4f5863", 0, 0.28, 0.14);
+      vBox(head, 0.22, 0.14, 0.24, "#f5f1ea", 0, 0.04, 0.42);
+      vBox(head, 0.08, 0.07, 0.06, "#1f2226", 0, 0.08, 0.54);
+      vBox(head, 0.09, 0.09, 0.04, "#5ce1ff", -0.13, 0.16, 0.38, { emissive: "#38bdf8", ei: 0.6 });
+      vBox(head, 0.09, 0.09, 0.04, "#5ce1ff", 0.13, 0.16, 0.38, { emissive: "#38bdf8", ei: 0.6 });
+      vBox(head, 0.12, 0.2, 0.1, "#4f5863", -0.15, 0.44, 0.12);
+      vBox(head, 0.12, 0.2, 0.1, "#4f5863", 0.15, 0.44, 0.12);
+      vBox(tail, 0.14, 0.28, 0.14, "#4f5863", 0, 0.14, -0.06);
+      vBox(tail, 0.14, 0.14, 0.16, "#efeae2", 0, 0.26, 0.04);
+      [frontLeftLeg, frontRightLeg, backLeftLeg, backRightLeg].forEach((leg) => {
+        vBox(leg, 0.14, 0.42, 0.14, "#efeae2", 0, -0.21, 0);
+      });
+    } else if (key === "golden") {
+      // Warm sand gold + cream white, floppy ears, dark brown eyes, fluffy tail
+      vBox(g, 0.54, 0.42, 0.9, "#d6a45c", 0, 0.56, 0);
+      vBox(g, 0.46, 0.2, 0.72, "#efe2c8", 0, 0.46, 0.06);
+      vBox(head, 0.48, 0.4, 0.46, "#dfa960", 0, 0.14, 0.16);
+      vBox(head, 0.24, 0.16, 0.24, "#efe2c8", 0, 0.04, 0.42);
+      vBox(head, 0.08, 0.07, 0.06, "#2c221a", 0, 0.09, 0.54);
+      vBox(head, 0.08, 0.08, 0.04, "#3b2818", -0.13, 0.17, 0.39);
+      vBox(head, 0.08, 0.08, 0.04, "#3b2818", 0.13, 0.17, 0.39);
+      vBox(head, 0.12, 0.28, 0.14, "#c28c42", -0.28, 0.08, 0.16);
+      vBox(head, 0.12, 0.28, 0.14, "#c28c42", 0.28, 0.08, 0.16);
+      vBox(tail, 0.16, 0.16, 0.42, "#d6a45c", 0, 0.06, -0.2);
+      vBox(tail, 0.14, 0.14, 0.16, "#efe2c8", 0, 0.08, -0.42);
+      [frontLeftLeg, frontRightLeg, backLeftLeg, backRightLeg].forEach((leg) => {
+        vBox(leg, 0.15, 0.42, 0.15, "#d6a45c", 0, -0.21, 0);
+      });
+    } else {
+      // Sheepdog: classic black & cream fluffy coat, big fluffy head with bangs
+      vBox(g, 0.62, 0.48, 0.9, "#36383b", 0, 0.58, 0);
+      vBox(g, 0.56, 0.46, 0.42, "#efece6", 0, 0.58, 0.26);
+      vBox(head, 0.54, 0.46, 0.48, "#efece6", 0, 0.16, 0.16);
+      vBox(head, 0.56, 0.16, 0.24, "#d8d3c9", 0, 0.26, 0.32); // fluffy bangs
+      vBox(head, 0.12, 0.26, 0.18, "#36383b", -0.3, 0.1, 0.14);
+      vBox(head, 0.12, 0.26, 0.18, "#36383b", 0.3, 0.1, 0.14);
+      vBox(head, 0.1, 0.08, 0.08, "#222426", 0, 0.06, 0.42);
+      vBox(tail, 0.22, 0.22, 0.34, "#efece6", 0, 0.08, -0.16);
+      [frontLeftLeg, frontRightLeg, backLeftLeg, backRightLeg].forEach((leg) => {
+        vBox(leg, 0.18, 0.44, 0.18, "#efece6", 0, -0.22, 0);
+      });
+    }
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 14), coat);
-    head.position.set(0, 0.84, 0.56);
-    head.castShadow = true;
-    g.add(head);
+    // Floating 3D voxel heart block shown on click
+    const heart = vBox(g, 0.22, 0.22, 0.12, "#e8636d", 0, 1.55, 0.1, { emissive: "#e8636d", ei: 0.9 });
+    heart.visible = false;
 
-    const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.24), new THREE.MeshStandardMaterial({ color: "#f6f4ef", roughness: 0.7 }));
-    muzzle.position.set(0, 0.76, 0.84);
-    g.add(muzzle);
-
-    // Legs
-    [
-      [-0.18, 0.28, 0.34],
-      [0.18, 0.28, 0.34],
-      [-0.18, 0.28, -0.34],
-      [0.18, 0.28, -0.34]
-    ].forEach(([lx, ly, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.42, 8), coat);
-      leg.position.set(lx, ly, lz);
-      g.add(leg);
-    });
-
-    // Ears
-    [-0.18, 0.18].forEach((ex) => {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 8), patch);
-      ear.position.set(ex, 1.15, 0.52);
-      if (key === "golden") ear.rotation.z = ex < 0 ? 2.4 : -2.4;
-      g.add(ear);
-    });
-
-    // Eyes
-    [-0.12, 0.12].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), new THREE.MeshBasicMaterial({ color: eyeHex }));
-      eye.position.set(ex, 0.88, 0.86);
-      g.add(eye);
-    });
-
-    // Tail
-    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.36, 6, 8), patch);
-    tail.position.set(0, 0.78, -0.58);
-    tail.rotation.x = -0.68;
-    g.add(tail);
-
-    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), new THREE.MeshBasicMaterial({ visible: false }));
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 1.15), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.y = 0.65;
     hit.userData = { type: "dog", dogKey: key };
     g.add(hit);
     interactiveMeshes.push(hit);
 
     scene.add(g);
-    return { group: g, tail, key, t: key === "husky" ? 0.15 : 0.6, speed: key === "husky" ? 0.032 : 0.025, jumpVel: 0, jumpY: 0 };
+    return {
+      group: g, head, tail, frontLeftLeg, frontRightLeg, backLeftLeg, backRightLeg, heart,
+      key,
+      t: key === "husky" ? 0.05 : key === "golden" ? 0.38 : 0.72,
+      speed: key === "husky" ? 0.028 : key === "golden" ? 0.023 : 0.02,
+      jumpVel: 0, jumpY: 0, heartTimer: 0
+    };
   }
 
+  // Full-house path: Garden → 1/F → Right Floating Staircase → 2/F → 3/F
   const gardenLoop = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-6.4, 0.02, 5.4),
-    new THREE.Vector3(-1.0, 0.02, 6.2),
-    new THREE.Vector3(4.8, 0.02, 5.6),
-    new THREE.Vector3(6.2, 0.02, 3.6),
-    new THREE.Vector3(0.5, 0.02, 4.0),
-    new THREE.Vector3(-5.2, 0.02, 3.8)
+    new THREE.Vector3(-6.2, 0.02, 5.2),
+    new THREE.Vector3(0.0, 0.02, 5.8),
+    new THREE.Vector3(5.6, 0.08, 4.6),
+    new THREE.Vector3(6.6, 0.46, 2.2),
+    new THREE.Vector3(7.2, 2.0, 0.2),
+    new THREE.Vector3(6.1, 3.72, -1.0),
+    new THREE.Vector3(-0.2, 3.78, 1.8),
+    new THREE.Vector3(-4.2, 3.78, 1.6),
+    new THREE.Vector3(5.8, 7.0, 1.4),
+    new THREE.Vector3(-2.8, 7.06, 1.2),
+    new THREE.Vector3(4.5, 0.56, 3.4)
   ], true);
 
   const dogs = [
-    makeCourtyardDog("husky", "#e8eef2", "#3a4552", "#4cc9f0"),
-    makeCourtyardDog("golden", "#e6b462", "#c88d3a", "#2b1d0e")
+    makeVoxelDog("husky"),
+    makeVoxelDog("golden"),
+    makeVoxelDog("sheepdog")
   ];
 
   let targetCamPos = null;
@@ -977,7 +1156,10 @@ export function createVilla3D(container, callbacks = {}) {
         onSelectRoom(data.roomId);
       } else if (data.type === "dog") {
         const d = dogs.find((x) => x.key === data.dogKey);
-        if (d) d.jumpVel = 0.14;
+        if (d) {
+          d.jumpVel = 0.14;
+          d.heartTimer = 2.2;
+        }
         if (onSelectDog) onSelectDog(data.dogKey);
       }
     }
@@ -1019,7 +1201,12 @@ export function createVilla3D(container, callbacks = {}) {
     bollardLights.forEach((pl) => { pl.intensity += (currentTheme.bollard - pl.intensity) * 0.06; });
 
     specialists.forEach((sp) => {
-      sp.group.position.y = Math.sin(elapsed * 2.2 + sp.phase) * 0.05;
+      const t = elapsed * 2.1 + sp.phase;
+      sp.group.position.y = Math.sin(t) * 0.04;
+      if (sp.head) sp.head.rotation.y = Math.sin(t * 0.65) * 0.18;
+      if (sp.leftArm) sp.leftArm.rotation.x = Math.sin(t * 1.1) * 0.16;
+      if (sp.rightArm) sp.rightArm.rotation.x = -Math.sin(t * 1.1) * 0.16;
+      if (sp.tail) sp.tail.rotation.y = Math.sin(t * 2.2) * 0.25;
     });
 
     // Seasonal dynamic particle animation
@@ -1070,10 +1257,26 @@ export function createVilla3D(container, callbacks = {}) {
       d.jumpY += d.jumpVel;
       if (d.jumpY > 0) d.jumpVel -= 0.012;
       else { d.jumpY = 0; d.jumpVel = 0; }
-      const bob = Math.abs(Math.sin(elapsed * 9)) * 0.08;
+      const stride = elapsed * 10.5 + d.t * 20;
+      const swing = Math.sin(stride) * 0.48;
+      if (d.frontLeftLeg) d.frontLeftLeg.rotation.x = swing;
+      if (d.backRightLeg) d.backRightLeg.rotation.x = swing;
+      if (d.frontRightLeg) d.frontRightLeg.rotation.x = -swing;
+      if (d.backLeftLeg) d.backLeftLeg.rotation.x = -swing;
+      const bob = Math.abs(Math.sin(stride)) * 0.06;
       d.group.position.set(pos.x, pos.y + bob + d.jumpY, pos.z);
       d.group.lookAt(next.x, next.y + bob + d.jumpY, next.z);
       d.tail.rotation.y = Math.sin(elapsed * 12) * 0.55;
+      if (d.heart) {
+        if (d.heartTimer > 0) {
+          d.heartTimer -= dt;
+          d.heart.visible = true;
+          d.heart.position.y = 1.55 + Math.sin(elapsed * 6) * 0.1;
+          d.heart.rotation.y = elapsed * 3;
+        } else {
+          d.heart.visible = false;
+        }
+      }
     });
 
     if (targetCamPos && targetLookAt) {

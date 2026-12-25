@@ -256,14 +256,15 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225l"></script>
+  <script src="app.js?v=20261225m"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225l";
+    import { createVilla3D } from "./villa3d.js?v=20261225m";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
       husky: "哈士奇開心地跳了一下（汪！記得飲水伸展一下）",
-      golden: "金毛尋回犬搖尾巴望住你（今天在花園曬太陽很舒服）"
+      golden: "金毛尋回犬搖尾巴望住你（今天在花園曬太陽很舒服）",
+      sheepdog: "牧羊犬蓬鬆地搖著尾巴（一起守護整棟別墅）"
     };
 
     const villa3d = createVilla3D(container, {
