@@ -411,6 +411,7 @@ export function createVilla3D(container, callbacks = {}) {
     new THREE.Vector3(5.8, 6.95, 1.5)
   ]);
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(stairCurve, 56, 0.045, 10, false), matChampagne));
+  const stairTreadPositions = [];
   for (let i = 0; i <= 18; i++) {
     const p = stairCurve.getPoint(i / 18);
     const tread = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 0.38), matLightOak);
@@ -418,6 +419,7 @@ export function createVilla3D(container, callbacks = {}) {
     tread.rotation.y = Math.sin(i * 0.32) * 0.38;
     tread.castShadow = true;
     scene.add(tread);
+    stairTreadPositions.push(new THREE.Vector3(tread.position.x, tread.position.y + 0.03, tread.position.z));
   }
 
   // ── Helper: Populate Rich Colorful Bookcase ──
@@ -1088,26 +1090,79 @@ export function createVilla3D(container, callbacks = {}) {
     };
   }
 
-  // Full-house path: Garden → 1/F → Right Floating Staircase → 2/F → 3/F
-  const gardenLoop = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-6.2, 0.02, 5.2),
-    new THREE.Vector3(0.0, 0.02, 5.8),
-    new THREE.Vector3(5.6, 0.08, 4.6),
-    new THREE.Vector3(6.6, 0.46, 2.2),
-    new THREE.Vector3(7.2, 2.0, 0.2),
-    new THREE.Vector3(6.1, 3.72, -1.0),
-    new THREE.Vector3(-0.2, 3.78, 1.8),
-    new THREE.Vector3(-4.2, 3.78, 1.6),
-    new THREE.Vector3(5.8, 7.0, 1.4),
-    new THREE.Vector3(-2.8, 7.06, 1.2),
-    new THREE.Vector3(4.5, 0.56, 3.4)
-  ], true);
+  // ── Weighted Random Roaming (~78% Garden/1F, ~22% 2F/3F via real right-side staircase) ──
+  const gardenSpots = [
+    new THREE.Vector3(-6.0, 0.04, 5.2),
+    new THREE.Vector3(-2.5, 0.04, 5.8),
+    new THREE.Vector3(1.8, 0.04, 5.4),
+    new THREE.Vector3(4.8, 0.04, 4.4),
+    new THREE.Vector3(-4.2, 0.54, 1.8), // 1/F left
+    new THREE.Vector3(0.0, 0.54, 1.6),  // 1/F mid
+    new THREE.Vector3(3.8, 0.54, 1.8)   // 1/F right
+  ];
+  const floor2Spots = [
+    new THREE.Vector3(3.6, 3.76, 1.4),
+    new THREE.Vector3(-0.2, 3.76, 1.5),
+    new THREE.Vector3(-3.8, 3.76, 1.4)
+  ];
+  const floor3Spots = [
+    new THREE.Vector3(3.8, 7.02, 1.2),
+    new THREE.Vector3(0.2, 7.02, 1.2),
+    new THREE.Vector3(-3.4, 7.02, 1.2)
+  ];
+
+  function stairSlice(fromIdx, toIdx) {
+    const pts = [];
+    const step = fromIdx <= toIdx ? 1 : -1;
+    for (let i = fromIdx; i !== toIdx + step; i += step) {
+      if (stairTreadPositions[i]) pts.push(stairTreadPositions[i].clone());
+    }
+    return pts;
+  }
+
+  function assignNextDogRoute(d) {
+    const roll = Math.random();
+    const q = [];
+    let targetLevel = "1/F";
+    if (roll < 0.78) targetLevel = "1/F";
+    else if (roll < 0.92) targetLevel = "2/F";
+    else targetLevel = "3/F";
+
+    const currentIdx = d.level === "3/F" ? 18 : d.level === "2/F" ? 9 : 0;
+    const targetIdx = targetLevel === "3/F" ? 18 : targetLevel === "2/F" ? 9 : 0;
+
+    if (currentIdx !== targetIdx) {
+      // Walk strictly on the real right-side wooden stair treads
+      q.push(...stairSlice(currentIdx, targetIdx));
+    }
+
+    const pool = targetLevel === "3/F" ? floor3Spots : targetLevel === "2/F" ? floor2Spots : gardenSpots;
+    const dest = pool[Math.floor(Math.random() * pool.length)];
+    q.push(dest.clone());
+
+    d.level = targetLevel;
+    d.queue = q;
+  }
 
   const dogs = [
     makeVoxelDog("husky"),
     makeVoxelDog("golden"),
     makeVoxelDog("sheepdog")
   ];
+
+  // Stagger initial positions & independent timers in the garden/1F
+  const initCoords = [
+    new THREE.Vector3(-4.5, 0.04, 5.2),
+    new THREE.Vector3(1.5, 0.04, 5.6),
+    new THREE.Vector3(4.2, 0.54, 1.8)
+  ];
+  dogs.forEach((d, idx) => {
+    d.group.position.copy(initCoords[idx]);
+    d.level = "1/F";
+    d.queue = [];
+    d.pauseTimer = idx * 1.1; // staggered so they don't queue up together
+    d.moveSpeed = 1.9 + idx * 0.25;
+  });
 
   let targetCamPos = null;
   let targetLookAt = null;
@@ -1346,22 +1401,52 @@ export function createVilla3D(container, callbacks = {}) {
     }
 
     dogs.forEach((d) => {
-      d.t = (d.t + dt * d.speed) % 1;
-      const pos = gardenLoop.getPointAt(d.t);
-      const next = gardenLoop.getPointAt((d.t + 0.01) % 1);
       d.jumpY += d.jumpVel;
       if (d.jumpY > 0) d.jumpVel -= 0.012;
       else { d.jumpY = 0; d.jumpVel = 0; }
-      const stride = elapsed * 10.5 + d.t * 20;
-      const swing = Math.sin(stride) * 0.48;
-      if (d.frontLeftLeg) d.frontLeftLeg.rotation.x = swing;
-      if (d.backRightLeg) d.backRightLeg.rotation.x = swing;
-      if (d.frontRightLeg) d.frontRightLeg.rotation.x = -swing;
-      if (d.backLeftLeg) d.backLeftLeg.rotation.x = -swing;
-      const bob = Math.abs(Math.sin(stride)) * 0.06;
-      d.group.position.set(pos.x, pos.y + bob + d.jumpY, pos.z);
-      d.group.lookAt(next.x, next.y + bob + d.jumpY, next.z);
-      d.tail.rotation.y = Math.sin(elapsed * 12) * 0.55;
+
+      let moving = false;
+      if (d.pauseTimer > 0) {
+        d.pauseTimer -= dt;
+      } else if (d.queue && d.queue.length > 0) {
+        moving = true;
+        const target = d.queue[0];
+        const dx = target.x - d.group.position.x;
+        const dy = target.y - (d.group.position.y - d.jumpY);
+        const dz = target.z - d.group.position.z;
+        const dist = Math.hypot(dx, dy, dz);
+        const stepLen = d.moveSpeed * dt;
+        if (dist <= stepLen + 0.05) {
+          d.group.position.set(target.x, target.y + d.jumpY, target.z);
+          d.queue.shift();
+          if (d.queue.length === 0) {
+            d.pauseTimer = 1.6 + Math.random() * 2.8;
+          }
+        } else {
+          d.group.position.x += (dx / dist) * stepLen;
+          d.group.position.y = (d.group.position.y - d.jumpY) + (dy / dist) * stepLen + d.jumpY;
+          d.group.position.z += (dz / dist) * stepLen;
+          d.group.lookAt(target.x, target.y + d.jumpY, target.z);
+        }
+      } else {
+        assignNextDogRoute(d);
+      }
+
+      if (moving) {
+        const stride = elapsed * 10.5;
+        const swing = Math.sin(stride) * 0.45;
+        if (d.frontLeftLeg) d.frontLeftLeg.rotation.x = swing;
+        if (d.backRightLeg) d.backRightLeg.rotation.x = swing;
+        if (d.frontRightLeg) d.frontRightLeg.rotation.x = -swing;
+        if (d.backLeftLeg) d.backLeftLeg.rotation.x = -swing;
+      } else {
+        if (d.frontLeftLeg) d.frontLeftLeg.rotation.x *= 0.85;
+        if (d.backRightLeg) d.backRightLeg.rotation.x *= 0.85;
+        if (d.frontRightLeg) d.frontRightLeg.rotation.x *= 0.85;
+        if (d.backLeftLeg) d.backLeftLeg.rotation.x *= 0.85;
+      }
+      d.tail.rotation.y = Math.sin(elapsed * (moving ? 12 : 5.5)) * 0.52;
+
       if (d.heart) {
         if (d.heartTimer > 0) {
           d.heartTimer -= dt;
