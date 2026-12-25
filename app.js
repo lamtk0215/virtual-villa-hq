@@ -417,10 +417,11 @@
     }
   }
 
-  let state = loadState();
+  let state = null;
   let activeRoomId = null;
   let activeFloor = null; // null = Full 3-Level Villa View; '3/F' | '2/F' | '1/F' = Zoomed Floor View
   let themeMode = safeGetStorage(THEME_KEY) || "auto";
+  state = loadState();
 
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -442,7 +443,7 @@
       rooms: deepClone(DEFAULT_ROOMS),
       lastSync: formatTimestamp(new Date())
     };
-    saveState(seed);
+    safeSetStorage(STORAGE_KEY, JSON.stringify(seed));
     return seed;
   }
 
