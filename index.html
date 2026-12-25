@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226m" />
+  <link rel="stylesheet" href="styles.css?v=20261226n" />
   <script type="importmap">
     {
       "imports": {
@@ -503,12 +503,8 @@
           <button type="button" id="vbFrontBtn">置頂</button>
           <button type="button" id="vbBackBtn">置底</button>
           <button type="button" id="vbToggleFrameBtn">拍立得</button>
-          <button type="button" id="vbToggleDecorBtn">圖釘</button>
+          <button type="button" id="vbToggleDecorBtn">去圖釘</button>
           <button type="button" id="vbRemoveBgBtn">去背</button>
-          <button type="button" id="vbScaleUpBtn">放大</button>
-          <button type="button" id="vbScaleDownBtn">縮小</button>
-          <button type="button" id="vbRotLeftBtn">左轉</button>
-          <button type="button" id="vbRotRightBtn">右轉</button>
           <button type="button" id="vbReturnTrayBtn">放回托盤</button>
           <button type="button" id="vbDeleteBtn" class="danger">刪除</button>
         </div>
@@ -518,6 +514,7 @@
         <div class="vb-tray-head">
           <span>貼紙托盤</span>
           <div style="display:flex;gap:6px;">
+            <button type="button" class="ghost-btn vb-upload-btn" id="vbAddTextBtn" title="新增純文字便利貼">＋文字</button>
             <button type="button" class="ghost-btn vb-upload-btn" id="vbPasteBtn" title="貼上剪貼簿圖片 / 去背貼紙">貼上</button>
             <button type="button" class="primary-btn vb-upload-btn" id="vbUploadBtn">上傳</button>
           </div>
@@ -532,7 +529,7 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226m"></script>
+  <script type="module" src="app.js?v=20261226n"></script>
   <script type="module">
     import { createVilla3D } from "./villa3d.js?v=20261226h";
 

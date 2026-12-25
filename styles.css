@@ -3340,3 +3340,26 @@ button.brand-pill:hover {
 .vb-sticker.is-selected .vb-resize-handle {
   display: block;
 }
+
+/* Pure Text Sticker Card on Corkboard */
+.vb-sticker.is-text-note {
+  background: rgba(255, 252, 240, 0.95);
+  padding: 10px 12px;
+  min-width: 120px;
+  border-radius: 6px;
+}
+
+.vb-text-sticker {
+  width: 130px;
+  min-height: 54px;
+  border: none;
+  background: transparent;
+  color: #2b2420;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+}

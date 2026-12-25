@@ -173,7 +173,7 @@ export function initVisionBoard() {
     }
     const decorBtn = document.getElementById("vbToggleDecorBtn");
     if (decorBtn) {
-      const labelMap = { none: "裝飾：無", pin: "裝飾：圖釘", tape: "裝飾：膠紙" };
+      const labelMap = { pin: "去圖釘", none: "加膠紙", tape: "加圖釘" };
       decorBtn.textContent = labelMap[item.decor || "pin"];
     }
   }
@@ -217,25 +217,41 @@ export function initVisionBoard() {
         el.appendChild(tape);
       }
 
-      const img = document.createElement("img");
-      img.src = item.dataUrl;
-      img.alt = item.caption || "願景貼紙";
-      img.draggable = false;
-      el.appendChild(img);
-
-      if (item.frame === "polaroid") {
-        const cap = document.createElement("input");
-        cap.type = "text";
-        cap.className = "vb-polaroid-caption";
-        cap.value = item.caption || "";
-        cap.placeholder = "輸入文字 / 日期...";
-        cap.addEventListener("pointerdown", (e) => e.stopPropagation());
-        cap.addEventListener("click", (e) => e.stopPropagation());
-        cap.addEventListener("change", () => {
-          item.caption = cap.value.trim();
+      if (item.type === "text") {
+        el.classList.add("is-text-note");
+        const ta = document.createElement("textarea");
+        ta.className = "vb-text-sticker";
+        ta.value = item.caption || "";
+        ta.placeholder = "輸入你的文字...";
+        ta.rows = 3;
+        ta.addEventListener("pointerdown", (e) => e.stopPropagation());
+        ta.addEventListener("click", (e) => e.stopPropagation());
+        ta.addEventListener("input", () => {
+          item.caption = ta.value;
           persist();
         });
-        el.appendChild(cap);
+        el.appendChild(ta);
+      } else {
+        const img = document.createElement("img");
+        img.src = item.dataUrl;
+        img.alt = item.caption || "願景貼紙";
+        img.draggable = false;
+        el.appendChild(img);
+
+        if (item.frame === "polaroid") {
+          const cap = document.createElement("input");
+          cap.type = "text";
+          cap.className = "vb-polaroid-caption";
+          cap.value = item.caption || "";
+          cap.placeholder = "輸入文字 / 日期...";
+          cap.addEventListener("pointerdown", (e) => e.stopPropagation());
+          cap.addEventListener("click", (e) => e.stopPropagation());
+          cap.addEventListener("change", () => {
+            item.caption = cap.value.trim();
+            persist();
+          });
+          el.appendChild(cap);
+        }
       }
 
       // Pointer drag to move sticker on corkboard
@@ -609,10 +625,47 @@ export function initVisionBoard() {
     it.frame = it.frame === "polaroid" ? "white" : "polaroid";
   });
   bindTool("vbToggleDecorBtn", (it) => {
-    const order = ["pin", "tape", "none"];
+    const order = ["pin", "none", "tape"];
     const next = order[(order.indexOf(it.decor || "pin") + 1) % order.length];
     it.decor = next;
   });
+
+  // Add pure text sticker directly onto the corkboard
+  const addTextBtn = document.getElementById("vbAddTextBtn");
+  if (addTextBtn) {
+    addTextBtn.addEventListener("click", () => {
+      if (boardState.items.length >= MAX_ITEMS) {
+        showLocalToast("已達 12 張上限，請先刪除舊貼紙");
+        return;
+      }
+      const newItem = {
+        id: `vb-txt-${Date.now()}`,
+        type: "text",
+        dataUrl: "",
+        placed: true,
+        x: 50,
+        y: 45,
+        z: nextZ(),
+        scale: 1,
+        rot: Math.round((Math.random() * 6 - 3) * 10) / 10,
+        frame: "white",
+        decor: "none",
+        caption: "2027 目標"
+      };
+      boardState.items.push(newItem);
+      selectedId = newItem.id;
+      const ws = modal.querySelector(".vb-workspace");
+      if (ws) ws.setAttribute("data-active-tab", "board");
+      document.querySelectorAll(".vb-tab-btn").forEach((b) => {
+        const active = b.dataset.vbTab === "board";
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      persist();
+      render();
+      showLocalToast("已新增純文字貼紙");
+    });
+  }
   bindTool("vbScaleUpBtn", (it) => { it.scale = Math.min(2.0, Math.round(((it.scale || 1) + 0.12) * 100) / 100); });
   bindTool("vbScaleDownBtn", (it) => { it.scale = Math.max(0.55, Math.round(((it.scale || 1) - 0.12) * 100) / 100); });
   bindTool("vbRotLeftBtn", (it) => { it.rot = (it.rot || 0) - 4; });
@@ -683,8 +736,12 @@ export function initVisionBoard() {
     }
   });
 
-  // Offline Canvas Background Removal (edge flood-fill, zero server)
+  // Offline Canvas Background Removal (4-corner BFS flood-fill, zero server)
   async function removeStickerBackground(item) {
+    if (!item || item.type === "text" || !item.dataUrl) {
+      showLocalToast("純文字貼紙無需去背");
+      return;
+    }
     try {
       const im = await loadImageEl(item.dataUrl);
       const c = document.createElement("canvas");
@@ -698,7 +755,17 @@ export function initVisionBoard() {
       const h = c.height;
 
       const idx = (x, y) => (y * w + x) * 4;
-      const bg = [d[0], d[1], d[2]];
+      const corners = [idx(0, 0), idx(w - 1, 0), idx(0, h - 1), idx(w - 1, h - 1)];
+      const opaqueCorners = corners.filter((ci) => d[ci + 3] > 20);
+      if (opaqueCorners.length === 0) {
+        showLocalToast("呢張貼紙本身已經係透明背景");
+        return;
+      }
+      const bg = [
+        Math.round(opaqueCorners.reduce((s, ci) => s + d[ci], 0) / opaqueCorners.length),
+        Math.round(opaqueCorners.reduce((s, ci) => s + d[ci + 1], 0) / opaqueCorners.length),
+        Math.round(opaqueCorners.reduce((s, ci) => s + d[ci + 2], 0) / opaqueCorners.length)
+      ];
       const dist = (i) => Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
 
       const visited = new Uint8Array(w * h);
@@ -706,19 +773,22 @@ export function initVisionBoard() {
       for (let x = 0; x < w; x++) { q.push([x, 0], [x, h - 1]); }
       for (let y = 0; y < h; y++) { q.push([0, y], [w - 1, y]); }
 
-      while (q.length > 0) {
-        const [x, y] = q.pop();
+      let head = 0;
+      let removed = 0;
+      while (head < q.length) {
+        const [x, y] = q[head++];
         if (x < 0 || x >= w || y < 0 || y >= h) continue;
         const p = y * w + x;
         if (visited[p]) continue;
         visited[p] = 1;
         const i = idx(x, y);
         const dd = dist(i);
-        if (dd < 34) {
+        if (dd < 46) {
+          if (d[i + 3] !== 0) removed++;
           d[i + 3] = 0;
           q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-        } else if (dd < 58) {
-          d[i + 3] = Math.min(d[i + 3], Math.round(255 * ((dd - 34) / 24)));
+        } else if (dd < 78) {
+          d[i + 3] = Math.min(d[i + 3], Math.round(255 * ((dd - 46) / 32)));
         }
       }
       ctx.putImageData(imgData, 0, 0);
@@ -727,7 +797,7 @@ export function initVisionBoard() {
       item.dataUrl = out;
       await persist();
       render();
-      showLocalToast("已移除背景（僅存於本機 IndexedDB）");
+      showLocalToast(removed > 0 ? "已移除背景（僅存於本機 IndexedDB）" : "未偵測到純色背景可移除");
     } catch (_) {
       showLocalToast("此圖片未能自動去背");
     }
