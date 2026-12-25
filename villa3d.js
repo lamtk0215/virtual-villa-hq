@@ -56,7 +56,7 @@ export function createVilla3D(container, callbacks = {}) {
   function getPresetCamera(presetKey) {
     const ps = getPortraitScale();
     const base = {
-      all: { pos: [16.5 * ps * 0.85, 10.2 + (ps - 1) * 4.5, 22.0 * ps], target: [0, 3.8, 0.8] },
+      all: { pos: [0, 5.2, 23.0 * ps], target: [0, 4.6, 0] },
       "3/F": { pos: [1.0, 9.8, 12.5 * Math.min(ps, 1.55)], target: [0.3, 7.6, -0.4] },
       "2/F": { pos: [-1.4, 6.4, 12.5 * Math.min(ps, 1.55)], target: [-0.3, 4.4, -0.4] },
       "1/F": { pos: [1.2, 3.0, 12.8 * Math.min(ps, 1.55)], target: [0, 1.3, -0.3] },

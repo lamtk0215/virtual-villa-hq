@@ -2105,3 +2105,28 @@ button.brand-pill:hover {
 .assistant-menu-list .dock-pill .dock-dot {
   background: #d8b882;
 }
+
+/* Prevent top-left brand pill from overlapping top-right buttons on narrow mobile */
+@media (max-width: 520px) {
+  .brand-pill {
+    max-width: calc(100vw - 156px);
+    padding: 7px 10px 7px 8px;
+    gap: 7px;
+  }
+  .brand-copy {
+    min-width: 0;
+  }
+  .brand-copy h1,
+  .brand-copy p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-copy h1 { font-size: 11.5px; }
+  .brand-copy p { font-size: 9.5px; }
+  .circle-glass-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .hud-top-right { gap: 6px; }
+}
