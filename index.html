@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225l" />
+  <link rel="stylesheet" href="styles.css?v=20261225n" />
   <script type="importmap">
     {
       "imports": {
@@ -253,18 +253,25 @@
     </div>
   </div>
 
+  <!-- Floating Glassmorphism Hover Tooltip -->
+  <div id="hoverTooltip" class="hover-tooltip" hidden aria-hidden="true">
+    <div class="ht-floor" id="htFloor"></div>
+    <div class="ht-role" id="htRole"></div>
+    <div class="ht-meta" id="htMeta"></div>
+  </div>
+
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225m"></script>
+  <script src="app.js?v=20261225n"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225m";
+    import { createVilla3D } from "./villa3d.js?v=20261225n";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
-      husky: "哈士奇開心地跳了一下（汪！記得飲水伸展一下）",
-      golden: "金毛尋回犬搖尾巴望住你（今天在花園曬太陽很舒服）",
-      sheepdog: "牧羊犬蓬鬆地搖著尾巴（一起守護整棟別墅）"
+      husky: "哈士奇 · 巡邏中",
+      golden: "金毛 · 散步中",
+      sheepdog: "牧羊犬 · 守護中"
     };
 
     const villa3d = createVilla3D(container, {

@@ -665,6 +665,9 @@
      ========================================================= */
   function openDrawer(roomId) {
     activeRoomId = roomId;
+    if (window.villa3d && typeof window.villa3d.focusRoom === "function") {
+      window.villa3d.focusRoom(roomId);
+    }
     resetFileForm();
     renderDrawerContent();
     renderQuickDock();

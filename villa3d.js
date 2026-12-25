@@ -819,12 +819,38 @@ export function createVilla3D(container, callbacks = {}) {
 
     // Articulated Voxel Specialist
     const figObj = addSpecialist(g, z.id);
-    specialists.push({ ...figObj, phase: Math.random() * Math.PI * 2 });
+    specialists.push({ ...figObj, roomId: z.id, phase: Math.random() * Math.PI * 2 });
 
-    // Click Hitbox
+    // Champagne-gold floor hover halo ring
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: "#e6cb99",
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const haloRing = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.92, 32), haloMat);
+    haloRing.rotation.x = -Math.PI / 2;
+    haloRing.position.set(0, 0.04, 0.25);
+    g.add(haloRing);
+
+    const ROOM_META = {
+      "ai-lab": { floor: "3/F", roomName: "AI Lab（AI 工具）", roleName: "小智機械人", roleTitle: "AI 工具與自動化架構師" },
+      "articulation": { floor: "3/F", roomName: "01 | Articulation（表達學院）", roleName: "博士貓頭鷹", roleTitle: "演講表達與邏輯導師" },
+      "philosophy": { floor: "3/F", roomName: "03 | Philosophy（思想實驗室）", roleName: "禪意小狐狸", roleTitle: "思維模型與哲學顧問" },
+      "trading": { floor: "2/F", roomName: "04 | Markets（市場訓練場）", roleName: "交易員小熊", roleTitle: "技術分析與交易策略師" },
+      "tax": { floor: "2/F", roomName: "02 | Tax Lab（稅務軍師）", roleName: "軍師貓咪", roleTitle: "跨國稅務與合規軍師" },
+      "wealth": { floor: "2/F", roomName: "08 | Wealth HQ（財富總部）", roleName: "管家企鵝", roleTitle: "資產配置與財富管家" },
+      "career-brand": { floor: "1/F", roomName: "07 + 10 | Brand（職涯與個人品牌）", roleName: "經紀人柴犬", roleTitle: "職涯經紀人與品牌策劃" },
+      "australia": { floor: "1/F", roomName: "06 | Australia（澳洲基地）", roleName: "澳洲領隊", roleTitle: "墨爾本移居與生活規劃" },
+      "travel-life": { floor: "1/F", roomName: "05 & 09 | Radar（探險與生活雷達）", roleName: "雷達專員", roleTitle: "探索雷達與生活情報員" }
+    };
+    const meta = ROOM_META[z.id] || { floor: "", roomName: z.id, roleName: z.id, roleTitle: "" };
+
+    // Click & Hover Hitbox with full userData
     const hit = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.7, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.set(0, 1.25, 0);
-    hit.userData = { type: "room", roomId: z.id };
+    hit.userData = { type: "room", roomId: z.id, ...meta, noteCount: 0 };
     g.add(hit);
     interactiveMeshes.push(hit);
 
@@ -834,13 +860,14 @@ export function createVilla3D(container, callbacks = {}) {
     g.add(pl);
     roomLights.push(pl);
 
-    roomGrowthMap.set(z.id, { tier1, tier2, tier3, dynamicBooks, light: pl, count: 0 });
+    roomGrowthMap.set(z.id, { tier1, tier2, tier3, dynamicBooks, light: pl, hit, haloMat, count: 0 });
   });
 
   function updateRoomGrowth(countsMap = {}) {
     roomGrowthMap.forEach((info, id) => {
       const n = Number(countsMap[id] || 0);
       info.count = n;
+      if (info.hit && info.hit.userData) info.hit.userData.noteCount = n;
       info.tier1.visible = n >= 1;
       info.tier2.visible = n >= 3;
       info.tier3.visible = n >= 6;
@@ -1137,10 +1164,59 @@ export function createVilla3D(container, callbacks = {}) {
   }
   setSeason("autumn");
 
-  // ── Raycaster ──
+  // ── Raycaster (Hover Tooltip + Click Focus) ──
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let downX = 0, downY = 0;
+  let hoveredRoomId = null;
+
+  const tooltipEl = document.getElementById("hoverTooltip");
+  const htFloor = document.getElementById("htFloor");
+  const htRole = document.getElementById("htRole");
+  const htMeta = document.getElementById("htMeta");
+
+  function focusRoom(roomId) {
+    const z = ZONES.find((x) => x.id === roomId);
+    if (!z) return;
+    targetLookAt = new THREE.Vector3(z.pos[0], z.pos[1] + 0.9, z.pos[2]);
+    targetCamPos = new THREE.Vector3(z.pos[0] + 1.0, z.pos[1] + 2.4, z.pos[2] + 8.6);
+  }
+
+  renderer.domElement.addEventListener("pointermove", (e) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(interactiveMeshes, false);
+
+    if (hits.length > 0) {
+      const data = hits[0].object.userData;
+      renderer.domElement.style.cursor = "pointer";
+      if (data.type === "room") {
+        hoveredRoomId = data.roomId;
+        if (tooltipEl) {
+          htFloor.textContent = `${data.floor} · ${data.roomName}`;
+          htRole.textContent = `${data.roleName} — ${data.roleTitle}`;
+          htMeta.textContent = `${data.noteCount ?? 0} 份筆記 · 點擊查看`;
+          tooltipEl.style.left = `${Math.min(e.clientX, window.innerWidth - 260)}px`;
+          tooltipEl.style.top = `${Math.max(e.clientY, 80)}px`;
+          tooltipEl.hidden = false;
+        }
+      } else {
+        hoveredRoomId = null;
+        if (tooltipEl) tooltipEl.hidden = true;
+      }
+    } else {
+      hoveredRoomId = null;
+      renderer.domElement.style.cursor = "grab";
+      if (tooltipEl) tooltipEl.hidden = true;
+    }
+  });
+
+  renderer.domElement.addEventListener("pointerleave", () => {
+    hoveredRoomId = null;
+    if (tooltipEl) tooltipEl.hidden = true;
+  });
 
   renderer.domElement.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; });
   renderer.domElement.addEventListener("pointerup", (e) => {
@@ -1153,6 +1229,7 @@ export function createVilla3D(container, callbacks = {}) {
     if (hits.length > 0) {
       const data = hits[0].object.userData;
       if (data.type === "room" && onSelectRoom) {
+        focusRoom(data.roomId);
         onSelectRoom(data.roomId);
       } else if (data.type === "dog") {
         const d = dogs.find((x) => x.key === data.dogKey);
@@ -1203,10 +1280,20 @@ export function createVilla3D(container, callbacks = {}) {
     specialists.forEach((sp) => {
       const t = elapsed * 2.1 + sp.phase;
       sp.group.position.y = Math.sin(t) * 0.04;
+      const targetScale = sp.roomId === hoveredRoomId ? 1.12 : 1.0;
+      const s = sp.group.scale.x + (targetScale - sp.group.scale.x) * 0.14;
+      sp.group.scale.setScalar(s);
       if (sp.head) sp.head.rotation.y = Math.sin(t * 0.65) * 0.18;
       if (sp.leftArm) sp.leftArm.rotation.x = Math.sin(t * 1.1) * 0.16;
       if (sp.rightArm) sp.rightArm.rotation.x = -Math.sin(t * 1.1) * 0.16;
       if (sp.tail) sp.tail.rotation.y = Math.sin(t * 2.2) * 0.25;
+    });
+
+    roomGrowthMap.forEach((info, id) => {
+      if (info.haloMat) {
+        const targetOp = id === hoveredRoomId ? 0.85 : 0.0;
+        info.haloMat.opacity += (targetOp - info.haloMat.opacity) * 0.16;
+      }
     });
 
     // Seasonal dynamic particle animation
@@ -1295,6 +1382,7 @@ export function createVilla3D(container, callbacks = {}) {
 
   return {
     focusCamera,
+    focusRoom,
     setTheme,
     setSeason,
     updateRoomGrowth,
