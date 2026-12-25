@@ -506,25 +506,17 @@ export function createVilla3D(container, callbacks = {}) {
     return tex;
   }
 
-  const leftWallBacking = new THREE.Mesh(
-    new THREE.BoxGeometry(0.18, 8.8, 5.8),
-    new THREE.MeshStandardMaterial({ color: "#9da2a8", roughness: 0.92, metalness: 0.02 })
-  );
-  leftWallBacking.position.set(-7.98, 4.95, -0.35);
-  leftWallBacking.receiveShadow = true;
-  scene.add(leftWallBacking);
-
   const muralMat = new THREE.MeshStandardMaterial({
     map: createInfinityMuralTexture(),
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.9,
     roughness: 0.9,
     metalness: 0.02,
     depthWrite: false
   });
-  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), muralMat);
-  muralPlane.position.set(-8.09, 5.05, -0.35);
-  muralPlane.rotation.y = -Math.PI / 2;
+  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 8.6), muralMat);
+  muralPlane.position.set(0, 5.1, -3.60);
+  muralPlane.rotation.y = Math.PI;
   muralPlane.receiveShadow = true;
   scene.add(muralPlane);
 
