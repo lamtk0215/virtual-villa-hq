@@ -274,6 +274,35 @@ export function initVisionBoard() {
         el.addEventListener("pointercancel", onUp);
       });
 
+      // Bottom-right corner resize handle (drag to smoothly resize)
+      const handle = document.createElement("span");
+      handle.className = "vb-resize-handle";
+      handle.title = "拖曳放大縮小";
+      handle.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        selectedId = item.id;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origScale = item.scale || 1;
+        handle.setPointerCapture(e.pointerId);
+        const onRMove = (ev) => {
+          const delta = (ev.clientX - startX + ev.clientY - startY) / 140;
+          item.scale = Math.max(0.4, Math.min(2.4, Math.round((origScale + delta) * 100) / 100));
+          el.style.transform = `translate(-50%, -50%) rotate(${item.rot || 0}deg) scale(${item.scale})`;
+        };
+        const onRUp = () => {
+          handle.removeEventListener("pointermove", onRMove);
+          handle.removeEventListener("pointerup", onRUp);
+          handle.removeEventListener("pointercancel", onRUp);
+          persist();
+        };
+        handle.addEventListener("pointermove", onRMove);
+        handle.addEventListener("pointerup", onRUp);
+        handle.addEventListener("pointercancel", onRUp);
+      });
+      el.appendChild(handle);
+
       boardEl.appendChild(el);
     });
 
@@ -653,6 +682,102 @@ export function initVisionBoard() {
       await handleFiles(found);
     }
   });
+
+  // Offline Canvas Background Removal (edge flood-fill, zero server)
+  async function removeStickerBackground(item) {
+    try {
+      const im = await loadImageEl(item.dataUrl);
+      const c = document.createElement("canvas");
+      c.width = im.width;
+      c.height = im.height;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(im, 0, 0);
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+      const w = c.width;
+      const h = c.height;
+
+      const idx = (x, y) => (y * w + x) * 4;
+      const bg = [d[0], d[1], d[2]];
+      const dist = (i) => Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
+
+      const visited = new Uint8Array(w * h);
+      const q = [];
+      for (let x = 0; x < w; x++) { q.push([x, 0], [x, h - 1]); }
+      for (let y = 0; y < h; y++) { q.push([0, y], [w - 1, y]); }
+
+      while (q.length > 0) {
+        const [x, y] = q.pop();
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const p = y * w + x;
+        if (visited[p]) continue;
+        visited[p] = 1;
+        const i = idx(x, y);
+        const dd = dist(i);
+        if (dd < 34) {
+          d[i + 3] = 0;
+          q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        } else if (dd < 58) {
+          d[i + 3] = Math.min(d[i + 3], Math.round(255 * ((dd - 34) / 24)));
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      let out = c.toDataURL("image/webp", 0.9);
+      if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/png");
+      item.dataUrl = out;
+      await persist();
+      render();
+      showLocalToast("已移除背景（僅存於本機 IndexedDB）");
+    } catch (_) {
+      showLocalToast("此圖片未能自動去背");
+    }
+  }
+
+  const removeBgBtn = document.getElementById("vbRemoveBgBtn");
+  if (removeBgBtn) {
+    removeBgBtn.addEventListener("click", () => {
+      const item = getSelectedItem();
+      if (item) removeStickerBackground(item);
+    });
+  }
+
+  // Two-finger touch pinch-to-zoom & rotate on selected sticker
+  let pinchInit = null;
+  boardEl.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      const item = getSelectedItem();
+      if (!item || !item.placed) return;
+      const dx = e.touches[1].clientX - e.touches[0].clientX;
+      const dy = e.touches[1].clientY - e.touches[0].clientY;
+      pinchInit = {
+        dist: Math.hypot(dx, dy),
+        angle: Math.atan2(dy, dx),
+        scale: item.scale || 1,
+        rot: item.rot || 0
+      };
+    }
+  }, { passive: true });
+  boardEl.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinchInit) {
+      const item = getSelectedItem();
+      if (!item || !item.placed) return;
+      e.preventDefault();
+      const dx = e.touches[1].clientX - e.touches[0].clientX;
+      const dy = e.touches[1].clientY - e.touches[0].clientY;
+      const dist = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      item.scale = Math.max(0.4, Math.min(2.4, Math.round(pinchInit.scale * (dist / Math.max(pinchInit.dist, 1)) * 100) / 100));
+      item.rot = Math.round((pinchInit.rot + ((angle - pinchInit.angle) * 180) / Math.PI) * 10) / 10;
+      const el = boardEl.querySelector(`.vb-sticker[data-item-id="${item.id}"]`);
+      if (el) el.style.transform = `translate(-50%, -50%) rotate(${item.rot}deg) scale(${item.scale})`;
+    }
+  }, { passive: false });
+  boardEl.addEventListener("touchend", () => {
+    if (pinchInit) {
+      pinchInit = null;
+      persist();
+    }
+  }, { passive: true });
 
   // Mobile tab switch: 木板畫布 | 貼紙托盤
   const workspaceEl = modal.querySelector(".vb-workspace");

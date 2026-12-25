@@ -3302,3 +3302,41 @@ button.brand-pill:hover {
     max-height: 60vh !important;
   }
 }
+
+/* Single-row scrollable sticker toolbar + Corner Resize Handle */
+.vb-item-toolbar {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  justify-content: flex-start !important;
+  max-width: 100% !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.vb-item-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.vb-item-toolbar button {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.vb-resize-handle {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #f6d598;
+  border: 2px solid #1e2430;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  cursor: nwse-resize;
+  touch-action: none;
+  display: none;
+}
+
+.vb-sticker.is-selected .vb-resize-handle {
+  display: block;
+}
