@@ -961,12 +961,15 @@ body[data-theme="night"] .pet-actor.sleeping .sleep-zzz { opacity: 1; animation:
 
 /* Right Knowledge Files & Quick Add Panel */
 .drawer-body {
+  min-width: 0;
   overflow-y: auto;
-  padding: 18px 20px 24px;
+  overflow-x: hidden;
+  padding: 18px 20px 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   background: #1A1C24;
+  -webkit-overflow-scrolling: touch;
 }
 
 .latest-update-card {
@@ -987,7 +990,7 @@ body[data-theme="night"] .pet-actor.sleeping .sleep-zzz { opacity: 1; animation:
 .latest-update-meta { margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--accent); }
 .latest-update-text { margin: 4px 0 0; font-size: 13px; color: #fff; }
 
-.drawer-section { display: flex; flex-direction: column; gap: 10px; }
+.drawer-section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .section-head { display: flex; align-items: center; justify-content: space-between; }
 .count-badge {
   font-size: 11px;
@@ -998,7 +1001,7 @@ body[data-theme="night"] .pet-actor.sleeping .sleep-zzz { opacity: 1; animation:
   color: #fff;
 }
 
-.files-list { display: flex; flex-direction: column; gap: 8px; }
+.files-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .file-card {
   padding: 11px 13px;
   border-radius: 11px;
@@ -1007,6 +1010,8 @@ body[data-theme="night"] .pet-actor.sleeping .sleep-zzz { opacity: 1; animation:
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
+  word-break: break-word;
 }
 .file-card.match { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .file-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -1030,22 +1035,46 @@ body[data-theme="night"] .pet-actor.sleeping .sleep-zzz { opacity: 1; animation:
 .file-date { font-size: 10.5px; color: var(--text-muted); }
 .empty-files { padding: 14px; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.2); text-align: center; font-size: 12.5px; color: var(--text-muted); }
 
-/* Quick Form */
-.add-form-section { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.quick-form { display: flex; flex-direction: column; gap: 8px; }
-.form-row { display: flex; flex-direction: column; gap: 4px; }
-.form-row.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Quick Form — strict box/min-width control & aligned iOS Safari inputs */
+.add-form-section { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); min-width: 0; }
+.quick-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; }
+.form-row { display: flex; flex-direction: column; gap: 4px; min-width: 0; width: 100%; }
+.form-row.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.form-row.two-col > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .form-row label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
-.form-row input, .form-row select, .form-row textarea {
+.form-row input,
+.form-row select,
+.form-row textarea {
   width: 100%;
-  padding: 8px 10px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 11px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
   color: #fff;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+.form-row input,
+.form-row select {
+  height: 40px;
+  min-height: 40px;
+  line-height: 40px;
+}
+.form-row input[type="date"] {
+  display: block;
+  text-align: left;
+}
+.form-row textarea {
+  padding: 9px 11px;
+  line-height: 1.45;
+  resize: vertical;
 }
 .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); }
 
@@ -1075,12 +1104,35 @@ body[data-theme="night"] .pet-actor.sleeping .sleep-zzz { opacity: 1; animation:
 .toast-container { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 150; pointer-events: none; }
 .toast { padding: 9px 16px; border-radius: 10px; background: #1C1E26; color: #fff; font-size: 12.5px; border: 1px solid var(--accent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
 
-/* Responsive Mobile: KEEP the 3-story x 3-room Dollhouse Cutaway! */
+/* Responsive Mobile: Compact non-sticky header + single smooth scroll */
 @media (max-width: 900px) {
-  .scene-split { grid-template-columns: 1fr; overflow-y: auto; }
-  .scene-stage { min-height: 280px; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-  .scene-character { width: 150px; height: 150px; }
-  .report-drawer.room-scene-modal { inset: 8px; }
+  .report-drawer.room-scene-modal { inset: 8px; overflow: hidden; }
+  .scene-split {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scene-stage {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: auto;
+    padding: 12px 14px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .scene-window-bg { opacity: 0.45; }
+  .scene-character { width: 72px; height: 72px; flex-shrink: 0; margin-bottom: 0; }
+  .dialogue-box { padding: 10px 12px; }
+  .expert-greeting { font-size: 12.5px; margin-bottom: 6px; }
+  .drawer-body {
+    overflow: visible;
+    padding: 14px 14px 28px;
+  }
 }
 @media (max-width: 720px) {
   .scene-viewport { padding: 8px 6px 76px; }
