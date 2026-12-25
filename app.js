@@ -849,6 +849,9 @@
     const drawer = document.getElementById("reportDrawer");
     drawer.classList.remove("open");
     drawer.setAttribute("aria-hidden", "true");
+    if (window.villa3d && typeof window.villa3d.focusCamera === "function") {
+      window.villa3d.focusCamera("all");
+    }
   }
 
   function renderDrawerContent() {
