@@ -644,6 +644,12 @@
     }
   }
 
+  function jumpToSearchRoom(roomId) {
+    const pop = document.getElementById("searchPopover");
+    if (pop) pop.hidden = true;
+    openDrawer(roomId);
+  }
+
   function updateStats(query, matchedRoomsCount) {
     const totalFiles = state.rooms.reduce((sum, r) => sum + r.files.length, 0);
     document.getElementById("statRooms").textContent = String(state.rooms.length);
@@ -651,11 +657,46 @@
     document.getElementById("statLastSync").textContent = state.lastSync || "尚未同步";
 
     const summaryEl = document.getElementById("searchSummary");
+    const resultsEl = document.getElementById("searchResultsList");
+    const matchedRooms = query ? state.rooms.filter((r) => roomMatchesQuery(r, query)) : [];
+
     if (query) {
       summaryEl.hidden = false;
-      summaryEl.textContent = `符合「${query}」：${matchedRoomsCount} 個房間`;
+      if (matchedRooms.length === 1) {
+        summaryEl.textContent = `符合「${query}」：1 個房間 →`;
+        summaryEl.onclick = () => jumpToSearchRoom(matchedRooms[0].id);
+        if (resultsEl) { resultsEl.hidden = true; resultsEl.innerHTML = ""; }
+      } else if (matchedRooms.length > 1) {
+        summaryEl.textContent = `符合「${query}」：${matchedRooms.length} 個房間（點選跳轉）`;
+        summaryEl.onclick = () => jumpToSearchRoom(matchedRooms[0].id);
+        if (resultsEl) {
+          resultsEl.hidden = false;
+          resultsEl.innerHTML = matchedRooms.map((r) => {
+            const matchCount = r.files.filter((f) => `${f.title} ${f.summary} ${f.type} ${(f.tags || []).join(" ")}`.toLowerCase().includes(query)).length;
+            return `<button type="button" class="search-result-item" data-jump-room="${r.id}">
+              <span class="sr-title">${escapeHtml(r.floor)} · ${escapeHtml(r.name)}（${escapeHtml(r.expertName)}）</span>
+              <span class="sr-sub">${matchCount > 0 ? `${matchCount} 份符合筆記` : "角色／專長符合"} →</span>
+            </button>`;
+          }).join("");
+          resultsEl.querySelectorAll(".search-result-item").forEach((btn) => {
+            btn.addEventListener("click", () => jumpToSearchRoom(btn.dataset.jumpRoom));
+          });
+        }
+      } else {
+        summaryEl.textContent = `找不到符合「${query}」的房間`;
+        summaryEl.onclick = null;
+        if (resultsEl) { resultsEl.hidden = true; resultsEl.innerHTML = ""; }
+      }
+      if (window.villa3d && typeof window.villa3d.highlightRooms === "function") {
+        window.villa3d.highlightRooms(matchedRooms.map((r) => r.id));
+      }
     } else {
       summaryEl.hidden = true;
+      summaryEl.onclick = null;
+      if (resultsEl) { resultsEl.hidden = true; resultsEl.innerHTML = ""; }
+      if (window.villa3d && typeof window.villa3d.highlightRooms === "function") {
+        window.villa3d.highlightRooms([]);
+      }
     }
     syncRoomGrowth3D();
   }
@@ -718,15 +759,20 @@
       });
     }
 
+    const activeQuery = (document.getElementById("globalSearch").value || "").trim().toLowerCase();
+    const matchedFiles = [];
+
     board.innerHTML = "";
     if (room.files.length === 0) {
       board.innerHTML = `<div class="empty-files" style="grid-column:1/-1;">尚未貼上任何 Memo 便條紙</div>`;
     } else {
       room.files.forEach((f, idx) => {
         const deg = [-2, 1.5, -1, 2, -1.5][idx % 5];
+        const isMatch = activeQuery && `${f.title} ${f.summary} ${f.type} ${(f.tags || []).join(" ")}`.toLowerCase().includes(activeQuery);
+        if (isMatch) matchedFiles.push(f);
         const note = document.createElement("button");
         note.type = "button";
-        note.className = "memo-note";
+        note.className = "memo-note" + (isMatch ? " search-match" : "");
         note.style.transform = `rotate(${deg}deg)`;
         note.innerHTML = `
           <span class="memo-note-type">${escapeHtml(f.type || "Note")}</span>
@@ -736,6 +782,10 @@
         note.addEventListener("click", () => openSelPanel(`Memo 便條：${f.title}`, [f]));
         board.appendChild(note);
       });
+    }
+
+    if (activeQuery && matchedFiles.length > 0) {
+      openSelPanel(`搜尋結果「${activeQuery}」（${matchedFiles.length} 份）`, matchedFiles);
     }
   }
 
