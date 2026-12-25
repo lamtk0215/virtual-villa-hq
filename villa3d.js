@@ -397,7 +397,7 @@ export function createVilla3D(container, callbacks = {}) {
     metalness: 0.02,
     depthWrite: false
   });
-  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 6.2), muralMat);
+  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(14.8, 8.8), muralMat);
   muralPlane.position.set(0, 5.1, -3.59);
   muralPlane.rotation.y = Math.PI;
   muralPlane.receiveShadow = true;

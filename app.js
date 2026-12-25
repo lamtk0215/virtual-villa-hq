@@ -730,10 +730,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
      Drop transparent PNGs into public/assets/decor/<room-id>/
      ========================================================= */
   const SHELF_DECOR_IMAGES = {
-    "ai-lab": [
-      { file: "robot-figurine.png", alt: "小智機械人 3D 玻璃公仔" },
-      { file: "mini-rocket.png", alt: "迷你火箭 3D 玻璃擺設" }
-    ],
+    "ai-lab": [],
     articulation: [
       { file: "owl-figurine.png", alt: "博士貓頭鷹 3D 玻璃公仔" }
     ],
