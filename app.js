@@ -741,16 +741,19 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
       { file: "fox-figurine.png", alt: "禪意小狐狸 3D 玻璃公仔" }
     ],
     trading: [
-      { file: "bear-figurine.png", alt: "交易員小熊 3D 玻璃公仔" }
+      { file: "bear-figurine.png", alt: "溫潤琥珀淡黃玻璃 交易員小熊" },
+      { file: "coin-stand.png", alt: "柔和小金幣座" }
     ],
     tax: [
       { file: "cat-figurine.png", alt: "軍師貓咪 3D 玻璃公仔" }
     ],
     wealth: [
-      { file: "penguin-figurine.png", alt: "管家企鵝 3D 玻璃公仔" }
+      { file: "penguin-figurine.png", alt: "低飽和深藍與磨砂白 管家企鵝" },
+      { file: "mini-vault.png", alt: "柔和小金庫" }
     ],
     "career-brand": [
-      { file: "shiba-figurine.png", alt: "經紀人柴犬 3D 玻璃公仔" }
+      { file: "shiba-figurine.png", alt: "溫柔暖柴犬色 經紀人柴犬" },
+      { file: "glass-trophy.png", alt: "磨砂玻璃獎座" }
     ],
     australia: [
       { file: "koala-figurine.png", alt: "澳洲樹熊 3D 玻璃公仔" }
