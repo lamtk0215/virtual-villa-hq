@@ -3240,3 +3240,65 @@ button.brand-pill:hover {
 .vision-board-modal[hidden] {
   display: none !important;
 }
+
+/* Fix sticker cropping (show full image) + Mobile Tabbed Tray View */
+.vb-sticker img {
+  width: auto !important;
+  max-width: 140px !important;
+  height: auto !important;
+  max-height: 180px !important;
+  object-fit: contain !important;
+  border-radius: 2px;
+}
+
+.vb-tray-item img {
+  width: 100% !important;
+  height: 92px !important;
+  object-fit: contain !important;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 5px;
+}
+
+.vb-mobile-tabs {
+  display: none;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.vb-tab-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.vb-tab-btn.active {
+  background: rgba(246, 213, 152, 0.28);
+  color: #ffffff;
+}
+
+@media (max-width: 780px) {
+  .vb-mobile-tabs {
+    display: inline-flex;
+  }
+  .vb-workspace[data-active-tab="board"] .vb-tray {
+    display: none !important;
+  }
+  .vb-workspace[data-active-tab="tray"] .vb-board-stage {
+    display: none !important;
+  }
+  .vb-workspace[data-active-tab="tray"] .vb-tray {
+    width: 100% !important;
+    flex: 1;
+  }
+  .vb-workspace[data-active-tab="tray"] .vb-tray-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    max-height: 60vh !important;
+  }
+}

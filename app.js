@@ -1,6 +1,6 @@
 import { getDefaultBooksForRoom, DEFAULT_WEALTH_INBOX } from "./data/blueprint.js?v=20261225v";
 import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225v";
-import { initVisionBoard } from "./services/visionboard.js?v=20261226k";
+import { initVisionBoard } from "./services/visionboard.js?v=20261226l";
 
 (() => {
   "use strict";

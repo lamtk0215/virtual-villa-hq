@@ -302,6 +302,14 @@ export function initVisionBoard() {
           item.y = 25 + Math.random() * 50;
           item.z = nextZ();
           selectedId = item.id;
+          // Auto-switch back to board tab on mobile when placing a sticker
+          const ws = modal.querySelector(".vb-workspace");
+          if (ws) ws.setAttribute("data-active-tab", "board");
+          document.querySelectorAll(".vb-tab-btn").forEach((b) => {
+            const active = b.dataset.vbTab === "board";
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
           persist();
           render();
         });
@@ -644,6 +652,21 @@ export function initVisionBoard() {
       e.preventDefault();
       await handleFiles(found);
     }
+  });
+
+  // Mobile tab switch: 木板畫布 | 貼紙托盤
+  const workspaceEl = modal.querySelector(".vb-workspace");
+  if (workspaceEl) workspaceEl.setAttribute("data-active-tab", "board");
+  document.querySelectorAll(".vb-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.vbTab || "board";
+      if (workspaceEl) workspaceEl.setAttribute("data-active-tab", tab);
+      document.querySelectorAll(".vb-tab-btn").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+    });
   });
 
   document.addEventListener("keydown", (e) => {
