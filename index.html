@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225v" />
+  <link rel="stylesheet" href="styles.css?v=20261225z" />
   <script type="importmap">
     {
       "imports": {
@@ -385,7 +385,7 @@
     </div>
   </div>
 
-  <!-- Calendar & Important Dates Modal (Local-First + Google Calendar Sync) -->
+  <!-- Calendar & Important Dates Modal (Local-First + 4-Color Ring System) -->
   <div class="modal-backdrop" id="calendarModalBackdrop" hidden></div>
   <div class="modal-dialog calendar-modal" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle" hidden>
     <div class="modal-header">
@@ -396,20 +396,20 @@
     </div>
     <div class="modal-body">
       <div class="cal-nav">
-        <button type="button" class="ghost-btn" id="calPrevBtn">上個月</button>
+        <button type="button" class="ghost-btn" id="calPrevBtn" aria-label="上個月">&lsaquo;</button>
         <strong id="calMonthLabel">2026 年 12 月</strong>
-        <button type="button" class="ghost-btn" id="calNextBtn">下個月</button>
+        <button type="button" class="ghost-btn" id="calNextBtn" aria-label="下個月">&rsaquo;</button>
         <button type="button" class="ghost-btn subtle" id="calTodayBtn">今日</button>
       </div>
-      <div class="cal-weekdays">
+      <div class="cal-weekdays" aria-hidden="true">
         <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend">
-        <span><i class="cal-dot cat-bill"></i>卡數／交稅</span>
-        <span><i class="cal-dot cat-sub"></i>Subscription</span>
-        <span><i class="cal-dot cat-meet"></i>約會／聚餐</span>
-        <span><i class="cal-dot cat-other"></i>其他</span>
+        <span class="cal-legend-pill"><i class="cal-ring-dot cat-monthly"></i>每月交錢</span>
+        <span class="cal-legend-pill"><i class="cal-ring-dot cat-yearly"></i>每年交錢</span>
+        <span class="cal-legend-pill"><i class="cal-ring-dot cat-meet"></i>約會／聚餐</span>
+        <span class="cal-legend-pill"><i class="cal-ring-dot cat-other"></i>其他</span>
       </div>
       <div class="cal-day-panel">
         <div class="cal-day-head">
@@ -417,24 +417,21 @@
           <button type="button" class="ghost-btn" id="calExportIcsBtn">匯出本月 (.ics)</button>
         </div>
         <div id="calDayEvents" class="cal-events-list"></div>
-        <form id="calAddForm" class="quick-form">
-          <div class="form-row two-col">
-            <input type="text" id="calEventTitle" required placeholder="例如：交稅／Netflix 扣款／約食飯" />
-            <select id="calEventCat">
-              <option value="bill">卡數／交稅</option>
-              <option value="sub">Subscription</option>
-              <option value="meet">約會／聚餐</option>
-              <option value="other">其他重要事項</option>
-            </select>
+        <form id="calAddForm" class="cal-add-form">
+          <input type="text" id="calEventTitle" required placeholder="事項標題（例如：交稅／Netflix 扣款／約食飯）" />
+          <div class="cal-cat-pills" role="radiogroup" aria-label="選擇日程分類">
+            <button type="button" class="cal-cat-pill active" data-cal-cat="monthly"><i class="cal-ring-dot cat-monthly"></i>每月交錢</button>
+            <button type="button" class="cal-cat-pill" data-cal-cat="yearly"><i class="cal-ring-dot cat-yearly"></i>每年交錢</button>
+            <button type="button" class="cal-cat-pill" data-cal-cat="meet"><i class="cal-ring-dot cat-meet"></i>約會聚餐</button>
+            <button type="button" class="cal-cat-pill" data-cal-cat="other"><i class="cal-ring-dot cat-other"></i>其他</button>
           </div>
-          <div class="form-row">
-            <input type="text" id="calEventNote" placeholder="備註（選填）" />
-          </div>
-          <button type="submit" class="primary-btn">新增當日日程</button>
+          <input type="text" id="calEventNote" placeholder="備註（選填）" />
+          <button type="submit" class="primary-btn" style="width:100%;">新增當日日程</button>
         </form>
       </div>
     </div>
   </div>
+  <div id="calHoverTooltip" class="cal-hover-tooltip" hidden aria-hidden="true"></div>
 
   <!-- Floating Glassmorphism Hover Tooltip -->
   <div id="hoverTooltip" class="hover-tooltip" hidden aria-hidden="true">
@@ -446,7 +443,7 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261225x"></script>
+  <script type="module" src="app.js?v=20261225z"></script>
   <script type="module">
     import { createVilla3D } from "./villa3d.js?v=20261225y";
 

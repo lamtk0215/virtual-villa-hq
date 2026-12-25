@@ -1646,27 +1646,70 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     const gcalClientInput = document.getElementById("gcalClientIdInput");
 
     const CAL_CAT_LABEL = {
-      bill: "卡數／交稅",
-      sub: "Subscription",
+      monthly: "每月交錢",
+      yearly: "每年交錢",
       meet: "約會／聚餐",
       other: "其他"
     };
 
+    function normalizeCalCat(cat) {
+      if (cat === "bill") return "monthly";
+      if (cat === "sub") return "yearly";
+      return CAL_CAT_LABEL[cat] ? cat : "other";
+    }
+
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth(); // 0-indexed
     let calSelectedDate = todayDateStr();
+    let calActiveCat = "monthly";
+    const calTooltip = document.getElementById("calHoverTooltip");
+
+    document.querySelectorAll(".cal-cat-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        calActiveCat = pill.dataset.calCat || "monthly";
+        document.querySelectorAll(".cal-cat-pill").forEach((p) => {
+          p.classList.toggle("active", p === pill);
+        });
+      });
+    });
 
     function pad2(n) { return String(n).padStart(2, "0"); }
     function makeDateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
+
+    function showCalTooltip(cellEl, dayEvs) {
+      if (!calTooltip || !dayEvs.length) return;
+      calTooltip.innerHTML = dayEvs.map((ev) => {
+        const c = normalizeCalCat(ev.cat);
+        return `<div class="cht-item">
+          <div class="cht-head"><i class="cal-ring-dot cat-${c}"></i><span>${escapeHtml(CAL_CAT_LABEL[c])}</span></div>
+          <strong>${escapeHtml(ev.title)}</strong>
+          ${ev.note ? `<small>${escapeHtml(ev.note)}</small>` : ""}
+        </div>`;
+      }).join("");
+      calTooltip.hidden = false;
+      const rect = cellEl.getBoundingClientRect();
+      const tipW = Math.min(240, window.innerWidth - 24);
+      let left = rect.left + rect.width / 2 - tipW / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - tipW - 12));
+      const top = rect.top > 120 ? rect.top - calTooltip.offsetHeight - 8 : rect.bottom + 8;
+      calTooltip.style.width = `${tipW}px`;
+      calTooltip.style.left = `${left}px`;
+      calTooltip.style.top = `${Math.max(12, top)}px`;
+    }
+
+    function hideCalTooltip() {
+      if (calTooltip) calTooltip.hidden = true;
+    }
 
     function buildGoogleCalUrl(ev) {
       const compact = (ev.date || todayDateStr()).replace(/-/g, "");
       const dt = new Date((ev.date || todayDateStr()) + "T00:00:00");
       dt.setDate(dt.getDate() + 1);
       const nextCompact = `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
+      const c = normalizeCalCat(ev.cat);
       const params = new URLSearchParams({
         action: "TEMPLATE",
-        text: `[${CAL_CAT_LABEL[ev.cat] || "日程"}] ${ev.title}`,
+        text: `[${CAL_CAT_LABEL[c]}] ${ev.title}`,
         dates: `${compact}/${nextCompact}`,
         details: ev.note || "由 Second Brain · Glass Villa 建立"
       });
@@ -1686,6 +1729,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
         "PRODID:-//Second Brain Glass Villa//Local-First Calendar//ZH"
       ];
       monthEvents.forEach((ev) => {
+        const c = normalizeCalCat(ev.cat);
         const dStart = ev.date.replace(/-/g, "");
         const dt = new Date(ev.date + "T00:00:00");
         dt.setDate(dt.getDate() + 1);
@@ -1695,7 +1739,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
           `UID:${ev.id}@virtual-villa-local`,
           `DTSTART;VALUE=DATE:${dStart}`,
           `DTEND;VALUE=DATE:${dEnd}`,
-          `SUMMARY:[${CAL_CAT_LABEL[ev.cat] || "日程"}] ${ev.title}`,
+          `SUMMARY:[${CAL_CAT_LABEL[c]}] ${ev.title}`,
           `DESCRIPTION:${(ev.note || "").replace(/\n/g, "\\n")}`,
           "END:VEVENT"
         );
@@ -1718,6 +1762,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
       const listEl = document.getElementById("calDayEvents");
       if (!label || !grid || !listEl) return;
 
+      hideCalTooltip();
       label.textContent = `${calYear} 年 ${calMonth + 1} 月`;
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -1733,15 +1778,29 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
       for (let d = 1; d <= daysInMonth; d++) {
         const key = makeDateKey(calYear, calMonth, d);
         const dayEvs = events.filter((e) => e.date === key);
+        const uniqueCats = [...new Set(dayEvs.map((e) => normalizeCalCat(e.cat)))];
+        const primaryCat = uniqueCats[0] || "";
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "cal-cell" + (key === todayKey ? " is-today" : "") + (key === calSelectedDate ? " is-selected" : "");
-        const dots = dayEvs.slice(0, 4).map((e) => `<i class="cal-dot cat-${e.cat || "other"}"></i>`).join("");
-        btn.innerHTML = `<span class="cal-num">${d}</span><span class="cal-dots">${dots}</span>`;
+        btn.className =
+          "cal-cell" +
+          (key === todayKey ? " is-today" : "") +
+          (key === calSelectedDate ? " is-selected" : "") +
+          (primaryCat ? ` has-ring ring-${primaryCat}` : "");
+
+        const extraDots = uniqueCats.length > 1
+          ? `<span class="cal-dots">${uniqueCats.slice(0, 4).map((c) => `<i class="cal-ring-dot cat-${c}"></i>`).join("")}</span>`
+          : `<span class="cal-dots"></span>`;
+        btn.innerHTML = `<span class="cal-num">${d}</span>${extraDots}`;
+
         btn.addEventListener("click", () => {
           calSelectedDate = key;
           renderCalendar();
         });
+        if (dayEvs.length > 0) {
+          btn.addEventListener("mouseenter", () => showCalTooltip(btn, dayEvs));
+          btn.addEventListener("mouseleave", hideCalTooltip);
+        }
         grid.appendChild(btn);
       }
 
@@ -1750,10 +1809,12 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
       if (selEvs.length === 0) {
         listEl.innerHTML = `<div class="empty-files">當日暫無日程紀錄</div>`;
       } else {
-        listEl.innerHTML = selEvs.map((ev) => `
+        listEl.innerHTML = selEvs.map((ev) => {
+          const c = normalizeCalCat(ev.cat);
+          return `
           <div class="cal-ev-row">
             <div class="cal-ev-main">
-              <span class="cal-ev-tag cat-${ev.cat || "other"}">${escapeHtml(CAL_CAT_LABEL[ev.cat] || "其他")}</span>
+              <span class="cal-ev-tag cat-${c}">${escapeHtml(CAL_CAT_LABEL[c])}</span>
               <strong>${escapeHtml(ev.title)}</strong>
               ${ev.note ? `<small>${escapeHtml(ev.note)}</small>` : ""}
             </div>
@@ -1763,8 +1824,8 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
-          </div>
-        `).join("");
+          </div>`;
+        }).join("");
         listEl.querySelectorAll(".cal-del-btn").forEach((del) => {
           del.addEventListener("click", () => {
             const id = del.dataset.calDel;
@@ -1784,6 +1845,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     }
 
     function closeCalendarModal() {
+      hideCalTooltip();
       if (calModal) calModal.hidden = true;
       if (calBackdrop) calBackdrop.hidden = true;
     }
@@ -1810,7 +1872,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     if (calAddForm) calAddForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const title = document.getElementById("calEventTitle").value.trim();
-      const cat = document.getElementById("calEventCat").value || "other";
+      const cat = calActiveCat || "monthly";
       const note = document.getElementById("calEventNote").value.trim();
       if (!title) return;
       if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
