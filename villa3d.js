@@ -43,7 +43,7 @@ export function createVilla3D(container, callbacks = {}) {
   controls.maxPolarAngle = Math.PI * 0.48;
   controls.minPolarAngle = 0.12;
   controls.minDistance = 6.5;
-  controls.maxDistance = 65;
+  controls.maxDistance = 85;
 
   function getPortraitScale() {
     const aspect = Math.max(container.clientWidth || width, 1) / Math.max(container.clientHeight || height, 1);
@@ -56,7 +56,8 @@ export function createVilla3D(container, callbacks = {}) {
   function getPresetCamera(presetKey) {
     const ps = getPortraitScale();
     const base = {
-      all: { pos: [0, 5.2, 23.0 * ps], target: [0, 4.6, 0] },
+      all: { pos: [0, 6.0, 30.5 * ps], target: [0, 4.4, 0] },
+      "all-in": { pos: [0, 5.0, 18.5 * ps], target: [0, 4.6, 0] },
       "3/F": { pos: [1.0, 9.8, 12.5 * Math.min(ps, 1.55)], target: [0.3, 7.6, -0.4] },
       "2/F": { pos: [-1.4, 6.4, 12.5 * Math.min(ps, 1.55)], target: [-0.3, 4.4, -0.4] },
       "1/F": { pos: [1.2, 3.0, 12.8 * Math.min(ps, 1.55)], target: [0, 1.3, -0.3] },
@@ -1302,6 +1303,26 @@ export function createVilla3D(container, callbacks = {}) {
         }
         if (onSelectDog) onSelectDog(data.dogKey);
       }
+    }
+  });
+
+  // Double-click / double-tap toggles zoom in & zoom out
+  let isZoomedIn = false;
+  function toggleZoom() {
+    isZoomedIn = !isZoomedIn;
+    focusCamera(isZoomedIn ? "all-in" : "all");
+  }
+  renderer.domElement.addEventListener("dblclick", toggleZoom);
+
+  let lastTapTime = 0;
+  renderer.domElement.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch") return;
+    const now = Date.now();
+    if (now - lastTapTime < 280) {
+      toggleZoom();
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
     }
   });
 
