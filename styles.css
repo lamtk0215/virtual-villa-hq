@@ -2908,3 +2908,328 @@ button.brand-pill:hover {
   gap: 14px !important;
   width: 100% !important;
 }
+
+/* =========================================================
+   Interactive Corkboard Vision Board (Local-First IndexedDB)
+   ========================================================= */
+.vision-board-modal {
+  width: min(96vw, 1080px);
+  max-width: 1080px;
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vb-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.vb-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vb-count-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(246, 213, 152, 0.2);
+  color: #f6d598;
+}
+
+.vb-orient-switch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.vb-orient-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.vb-orient-btn.active {
+  background: rgba(246, 213, 152, 0.26);
+  color: #fff;
+}
+
+.vb-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vb-action-btn {
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+}
+
+.vb-workspace {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.vb-board-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vb-corkboard {
+  position: relative;
+  border: 8px solid #3d291c;
+  border-radius: 10px;
+  background-color: #a97c50;
+  background-image:
+    radial-gradient(rgba(70, 42, 18, 0.18) 1px, transparent 0),
+    radial-gradient(rgba(255, 236, 208, 0.16) 1px, transparent 0),
+    linear-gradient(145deg, #bd9266, #a4764a 55%, #8f6239);
+  background-size: 14px 14px, 19px 19px, 100% 100%;
+  background-position: 0 0, 7px 7px, 0 0;
+  box-shadow: inset 0 0 28px rgba(40, 22, 8, 0.35), 0 18px 36px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  touch-action: none;
+  transition: width 0.25s ease, height 0.25s ease, aspect-ratio 0.25s ease;
+}
+
+.vb-corkboard.is-portrait {
+  height: min(64vh, 560px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+}
+
+.vb-corkboard.is-landscape {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+  max-height: 62vh;
+}
+
+.vb-sticker {
+  position: absolute;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  background: #faf8f4;
+  border-radius: 3px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36);
+  transform-origin: center center;
+}
+
+.vb-sticker.is-white-edge {
+  padding: 5px;
+}
+
+.vb-sticker.is-polaroid {
+  padding: 6px 6px 26px 6px;
+}
+
+.vb-sticker.is-selected {
+  outline: 2px solid #f6d598;
+  outline-offset: 2px;
+}
+
+.vb-sticker img {
+  display: block;
+  width: 112px;
+  height: auto;
+  max-height: 150px;
+  object-fit: cover;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.vb-polaroid-caption {
+  width: 112px;
+  border: none;
+  background: transparent;
+  color: #2b2420;
+  font-size: 11px;
+  text-align: center;
+  margin-top: 5px;
+  outline: none;
+  font-family: inherit;
+}
+
+.vb-pushpin {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #f29b9b, #c94c4c 65%, #8a2727);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.vb-washi-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 44px;
+  height: 14px;
+  background: rgba(245, 232, 198, 0.72);
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.vb-item-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(18, 22, 32, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.vb-item-toolbar button {
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  cursor: pointer;
+}
+
+.vb-item-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.vb-item-toolbar button.danger {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.vb-tray {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.vb-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vb-upload-btn {
+  font-size: 12px !important;
+  padding: 5px 10px !important;
+}
+
+.vb-limit-hint {
+  font-size: 11px;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.vb-tray-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 46vh;
+}
+
+.vb-tray-empty {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+  padding: 18px 8px;
+}
+
+.vb-tray-item {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vb-tray-item img {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.vb-tray-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.vb-mini-btn {
+  flex: 1;
+  font-size: 11px;
+  padding: 3px 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.vb-mini-btn.danger {
+  flex: 0 0 28px;
+  color: #fca5a5;
+}
+
+@media (max-width: 780px) {
+  .vb-workspace {
+    flex-direction: column;
+  }
+  .vb-tray {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .vb-tray-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 150px;
+  }
+}
