@@ -1252,32 +1252,32 @@ export function createVilla3D(container, callbacks = {}) {
     pathBollards.push(pl);
   });
 
-  // Dense colorful swaying flower clusters in front lawn & sides
+  // Dense colorful low ground-hugging flower clusters in front lawn & sides
   const flowerStems = [];
   const stemMat = new THREE.MeshStandardMaterial({ color: "#4d7a44", roughness: 0.85 });
-  const flowerGeo = new THREE.DodecahedronGeometry(0.13, 0);
+  const flowerGeo = new THREE.DodecahedronGeometry(0.09, 0);
   const flowerZones = [
-    { xMin: -8.5, xMax: -1.9, zMin: 4.0, zMax: 9.8, count: 38 },
-    { xMin: 1.9, xMax: 8.5, zMin: 4.0, zMax: 9.8, count: 38 },
-    { xMin: -10.5, xMax: -6.5, zMin: 1.0, zMax: 4.5, count: 18 },
-    { xMin: 6.5, xMax: 10.5, zMin: 1.0, zMax: 4.5, count: 18 }
+    { xMin: -8.5, xMax: -1.9, zMin: 4.0, zMax: 9.8, count: 44 },
+    { xMin: 1.9, xMax: 8.5, zMin: 4.0, zMax: 9.8, count: 44 },
+    { xMin: -10.5, xMax: -6.5, zMin: 1.0, zMax: 4.5, count: 20 },
+    { xMin: 6.5, xMax: 10.5, zMin: 1.0, zMax: 4.5, count: 20 }
   ];
   flowerZones.forEach((zone) => {
     for (let i = 0; i < zone.count; i++) {
       const fx = zone.xMin + Math.random() * (zone.xMax - zone.xMin);
       const fz = zone.zMin + Math.random() * (zone.zMax - zone.zMin);
-      const h = 0.22 + Math.random() * 0.26;
+      const h = 0.06 + Math.random() * 0.07; // 30%-35% of previous height, well below bollards
       const cluster = new THREE.Group();
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, h, 5), stemMat);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, h, 5), stemMat);
       stem.position.y = h * 0.5;
       const col = FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)];
       const head = new THREE.Mesh(
         flowerGeo,
-        new THREE.MeshStandardMaterial({ color: col, roughness: 0.65, metalness: 0.02 })
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.68, metalness: 0.02 })
       );
       head.position.y = h;
-      const s = 0.75 + Math.random() * 0.7;
-      head.scale.set(s, s * 0.75, s);
+      const s = 0.75 + Math.random() * 0.55;
+      head.scale.set(s * 0.95, s * 0.48, s * 0.95);
       cluster.add(stem, head);
       cluster.position.set(fx, 0.02, fz);
       cluster.userData = { phase: Math.random() * Math.PI * 2, swaySpeed: 1.2 + Math.random() * 0.8 };
@@ -1606,9 +1606,10 @@ export function createVilla3D(container, callbacks = {}) {
 
       if (d.state === "sleep") {
         d.stateTimer -= dt;
-        // Lie low with gentle breathing pulse
-        d.group.scale.y += (0.76 + Math.sin(elapsed * 2.2) * 0.03 - d.group.scale.y) * 0.1;
-        d.group.rotation.z += (0.14 - d.group.rotation.z) * 0.1;
+        // Lie low with gentle breathing pulse (NEVER tilt root rotation.x / rotation.z)
+        d.group.rotation.x = 0;
+        d.group.rotation.z = 0;
+        d.group.scale.y += (0.72 + Math.sin(elapsed * 2.2) * 0.03 - d.group.scale.y) * 0.1;
         if (d.zSprite) {
           d.zSprite.visible = true;
           d.zSprite.position.y = 1.25 + ((elapsed * 0.35) % 0.45);
@@ -1621,9 +1622,12 @@ export function createVilla3D(container, callbacks = {}) {
       } else if (d.state === "play" && d.playPartner) {
         d.stateTimer -= dt;
         d.group.scale.y += (1.0 - d.group.scale.y) * 0.15;
-        d.group.rotation.z *= 0.85;
-        // Circle & hop excitedly facing play partner
-        d.group.lookAt(d.playPartner.group.position.x, d.group.position.y, d.playPartner.group.position.z);
+        d.group.rotation.x = 0;
+        d.group.rotation.z = 0;
+        // Circle & hop excitedly facing play partner using yaw-only rotation.y
+        const pdx = d.playPartner.group.position.x - d.group.position.x;
+        const pdz = d.playPartner.group.position.z - d.group.position.z;
+        d.group.rotation.y = Math.atan2(pdx, pdz);
         const angle = elapsed * 4.5 + (d.key === "husky" ? 0 : Math.PI);
         d.group.position.x += Math.cos(angle) * 0.015;
         d.group.position.z += Math.sin(angle) * 0.015;
@@ -1637,21 +1641,21 @@ export function createVilla3D(container, callbacks = {}) {
         }
       } else if (d.state === "eat") {
         d.group.scale.y += (1.0 - d.group.scale.y) * 0.15;
-        d.group.rotation.z *= 0.85;
-        const distToBowl = d.group.position.distanceTo(DOG_BOWL_POS);
+        d.group.rotation.x = 0;
+        d.group.rotation.z = 0;
+        const dx = DOG_BOWL_POS.x - d.group.position.x;
+        const dz = DOG_BOWL_POS.z - d.group.position.z;
+        const distToBowl = Math.hypot(dx, dz);
         if (distToBowl > 0.72) {
           moving = true;
-          const dx = DOG_BOWL_POS.x - d.group.position.x;
-          const dz = DOG_BOWL_POS.z - d.group.position.z;
           const stepLen = d.moveSpeed * dt;
-          const len = Math.hypot(dx, dz);
-          d.group.position.x += (dx / len) * stepLen;
-          d.group.position.z += (dz / len) * stepLen;
-          d.group.lookAt(DOG_BOWL_POS.x, d.group.position.y, DOG_BOWL_POS.z);
+          d.group.position.x += (dx / distToBowl) * stepLen;
+          d.group.position.z += (dz / distToBowl) * stepLen;
+          d.group.rotation.y = Math.atan2(dx, dz);
         } else {
           // Bob head down repeatedly to eat
           d.stateTimer -= dt;
-          d.group.lookAt(DOG_BOWL_POS.x, d.group.position.y, DOG_BOWL_POS.z);
+          d.group.rotation.y = Math.atan2(dx, dz);
           if (d.head) d.head.rotation.x = 0.35 + Math.sin(elapsed * 9) * 0.22;
           if (d.stateTimer <= 0) {
             if (d.head) d.head.rotation.x = 0;
@@ -1662,7 +1666,8 @@ export function createVilla3D(container, callbacks = {}) {
       } else {
         // 'walk' state
         d.group.scale.y += (1.0 - d.group.scale.y) * 0.12;
-        d.group.rotation.z *= 0.85;
+        d.group.rotation.x = 0;
+        d.group.rotation.z = 0;
         if (d.head) d.head.rotation.x *= 0.9;
         if (d.pauseTimer > 0) {
           d.pauseTimer -= dt;
@@ -1675,7 +1680,7 @@ export function createVilla3D(container, callbacks = {}) {
           const dist = Math.hypot(dx, dy, dz);
           const stepLen = d.moveSpeed * dt;
           if (dist <= stepLen + 0.05) {
-            d.group.position.set(target.x, target.y + d.jumpY, target.z);
+            d.group.position.set(target.x, Math.max(0.04, target.y) + d.jumpY, target.z);
             d.queue.shift();
             if (d.queue.length === 0) {
               const r = Math.random();
@@ -1691,14 +1696,21 @@ export function createVilla3D(container, callbacks = {}) {
             }
           } else {
             d.group.position.x += (dx / dist) * stepLen;
-            d.group.position.y = (d.group.position.y - d.jumpY) + (dy / dist) * stepLen + d.jumpY;
+            d.group.position.y = Math.max(0.04, (d.group.position.y - d.jumpY) + (dy / dist) * stepLen) + d.jumpY;
             d.group.position.z += (dz / dist) * stepLen;
-            d.group.lookAt(target.x, target.y + d.jumpY, target.z);
+            if (Math.hypot(dx, dz) > 0.01) {
+              d.group.rotation.y = Math.atan2(dx, dz);
+            }
           }
         } else {
           assignNextDogRoute(d);
         }
       }
+
+      // Hard safety lock: never upside down, never sink under floor
+      d.group.rotation.x = 0;
+      d.group.rotation.z = 0;
+      if (d.group.position.y < 0.04) d.group.position.y = 0.04;
 
       if (moving) {
         const stride = elapsed * 10.5;
