@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Brain 虛擬別墅總部 | Virtual Villa HQ</title>
+  <meta name="description" content="Local-First 白色落地玻璃 3 層獨立別墅 Second Brain 知識總部，零伺服器依賴，支援 JSON 匯出匯入與 Markdown 同步。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="day">
+  <!-- Ambient Sky Layer -->
+  <div class="sky-layer" id="skyLayer" aria-hidden="true">
+    <div class="sun-moon" id="sunMoon"></div>
+    <div class="stars-field" id="starsField"></div>
+    <svg class="cloud cloud-1" viewBox="0 0 180 60" fill="none">
+      <path d="M25 46H150C161 46 169 38 169 28C169 19 162 11 153 10C148 4 140 1 131 1C119 1 108 8 103 18C99 15 94 14 88 14C76 14 66 22 63 32C60 30 56 29 52 29C42 29 34 36 33 45H25Z" fill="currentColor"/>
+    </svg>
+    <svg class="cloud cloud-2" viewBox="0 0 140 48" fill="none">
+      <path d="M18 38H118C127 38 134 31 134 23C134 15 128 9 120 8C115 3 108 0 100 0C89 0 80 6 76 14C72 12 68 11 63 11C53 11 45 18 42 26C39 25 36 24 32 24C24 24 17 30 16 37H18Z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <!-- Minimal Compact Top Control Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5" />
+          <path d="M9 21v-6h6v6" />
+          <path d="M9 11h6" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Second Brain <span>虛擬別墅總部</span></h1>
+        <p><span id="liveClockLabel">--:--</span> &middot; <span id="activeModeLabel">日間模式</span> &middot; <strong id="statRooms">9</strong> 間房 / <strong id="statFiles">0</strong> 份筆記</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.35-4.35" />
+      </svg>
+      <input
+        type="search"
+        id="globalSearch"
+        placeholder="搜尋知識庫（OpenBB、GS-001、demolab）"
+        autocomplete="off"
+        aria-label="搜尋知識庫"
+      />
+      <button type="button" id="clearSearchBtn" class="icon-btn clear-btn" title="清除搜尋" hidden aria-label="清除搜尋">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="toolbar-actions">
+      <!-- Day / Night Segmented Switch -->
+      <div class="segmented-switch" role="group" aria-label="晝夜光影模式">
+        <button type="button" class="seg-btn active" data-mode="auto" title="自動跟隨本機時間">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>自動</span>
+        </button>
+        <button type="button" class="seg-btn" data-mode="day" title="日間模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2" />
+          </svg>
+          <span>日</span>
+        </button>
+        <button type="button" class="seg-btn" data-mode="dusk" title="黃昏模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 10V2M2 18h2M20 18h2M22 22H2M16 18a4 4 0 00-8 0" />
+          </svg>
+          <span>暮</span>
+        </button>
+        <button type="button" class="seg-btn" data-mode="night" title="夜間模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <span>夜</span>
+        </button>
+      </div>
+
+      <div class="action-buttons">
+        <button type="button" class="ghost-btn" id="openSyncModalBtn" title="貼上 Markdown 同步">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <path d="M14 2v6h6M9 15l2 2 4-4" />
+          </svg>
+          <span>同步</span>
+        </button>
+        <button type="button" class="ghost-btn" id="exportJsonBtn" title="匯出 JSON 備份">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <path d="M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>匯出</span>
+        </button>
+        <button type="button" class="ghost-btn" id="importJsonBtn" title="匯入 JSON 備份">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <path d="M17 8l-5-5-5 5M12 3v12" />
+          </svg>
+          <span>匯入</span>
+        </button>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+        <button type="button" class="ghost-btn subtle" id="resetSeedBtn" title="載入預設知識庫">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Mansion Hero Viewport (All 9 Rooms Clearly Visible Immediately) -->
+  <main class="scene-viewport">
+    <div class="estate-wrapper">
+      <!-- Floating Status Callout Card (Inspired by Reference #1) -->
+      <div class="hero-status-bar">
+        <div class="floating-status-pill">
+          <span class="pulse-dot"></span>
+          <span class="pill-title">別墅總部樓層</span>
+          <span class="pill-sub">3 層 × 3 間房 &middot; 最後同步：<strong id="statLastSync">尚未同步</strong></span>
+        </div>
+        <div class="search-summary" id="searchSummary" hidden></div>
+      </div>
+
+      <!-- The Mansion Stage (Mansion Centerpiece + Subtle Courtyard Strip) -->
+      <div class="estate-stage" id="estateStage">
+        <section class="villa-shell" aria-label="Second Brain 3層現代獨立別墅">
+          <!-- Matte-Black Fascia Roof with Warm Wood Soffit -->
+          <div class="villa-roof">
+            <div class="roof-wood-band" aria-hidden="true"></div>
+            <div class="roof-solar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="roof-antenna" aria-hidden="true"></div>
+            <span class="roof-signage">VIRTUAL VILLA HQ &middot; SECOND BRAIN</span>
+          </div>
+
+          <!-- Vertical Natural Wood-Slat Cladding Volumes -->
+          <div class="villa-wood-cladding wing-top-left" aria-hidden="true"></div>
+          <div class="villa-wood-cladding wing-mid-right" aria-hidden="true"></div>
+
+          <!-- Villa Body (3 Floors x 3 Rooms Clearly Rendered) -->
+          <div class="villa-body" id="villaFloors"></div>
+
+          <!-- Raised Stepped Entrance, Smoked Glass Railing & Canopy -->
+          <div class="villa-entry-strip" aria-hidden="true">
+            <div class="garage-wood-panel">
+              <span class="garage-label">STUDIO BASE &middot; 01</span>
+            </div>
+            <div class="entry-canopy">
+              <div class="canopy-fascia"></div>
+              <div class="canopy-soffit"></div>
+            </div>
+            <div class="entry-steps">
+              <div class="smoked-railing">
+                <div class="handrail-black"></div>
+                <div class="glass-balustrade"></div>
+              </div>
+              <div class="step-tier step-1"></div>
+              <div class="step-tier step-2"></div>
+            </div>
+          </div>
+
+          <!-- Stone-Paved Front Courtyard -->
+          <div class="courtyard-driveway" aria-hidden="true"></div>
+        </section>
+
+        <!-- Free-Roaming Dogs Layer (Husky & Golden Retriever) -->
+        <div class="pets-layer" id="petsLayer" aria-label="兩隻自由散步的狗狗">
+          <button type="button" class="pet-actor pet-husky" id="petHusky" title="哈士奇 (點擊互動)" aria-label="點擊哈士奇互動">
+            <span class="pet-bubble" id="bubbleHusky" hidden></span>
+            <span class="sleep-zzz" aria-hidden="true">
+              <svg viewBox="0 0 36 30" fill="none">
+                <text x="2" y="26" font-size="9" font-weight="700" fill="currentColor">z</text>
+                <text x="12" y="18" font-size="11" font-weight="700" fill="currentColor">z</text>
+                <text x="22" y="10" font-size="13" font-weight="700" fill="currentColor">Z</text>
+              </svg>
+            </span>
+            <span class="pet-sprite" id="spriteHusky"></span>
+          </button>
+
+          <button type="button" class="pet-actor pet-golden" id="petGolden" title="金毛尋回犬 (點擊互動)" aria-label="點擊金毛尋回犬互動">
+            <span class="pet-bubble" id="bubbleGolden" hidden></span>
+            <span class="sleep-zzz" aria-hidden="true">
+              <svg viewBox="0 0 36 30" fill="none">
+                <text x="2" y="26" font-size="9" font-weight="700" fill="currentColor">z</text>
+                <text x="12" y="18" font-size="11" font-weight="700" fill="currentColor">z</text>
+                <text x="22" y="10" font-size="13" font-weight="700" fill="currentColor">Z</text>
+              </svg>
+            </span>
+            <span class="pet-sprite" id="spriteGolden"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Autumn Edge Accents (Not overpowering the mansion) -->
+      <div class="ground-slab" aria-hidden="true">
+        <div class="stone-walkway-strip"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Quick-Jump Specialist Dock (Inspired by Reference #1) -->
+  <nav class="quick-dock" id="quickDock" aria-label="快速跳轉房間與專家"></nav>
+
+  <!-- Immersive Inside-Room Scene Overlay (Inspired by Reference #2) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="report-drawer room-scene-modal" id="reportDrawer" aria-hidden="true" aria-label="專家房間沉浸視角">
+    <!-- Top Floating Close & Room Pill -->
+    <div class="drawer-header scene-header">
+      <div class="drawer-title-group">
+        <div class="drawer-code" id="drawerCode">3/F &middot; AI Lab</div>
+        <h2 id="drawerTitle">房間名稱</h2>
+        <p class="drawer-expert-name" id="drawerExpertName">駐守專家</p>
+      </div>
+      <button type="button" class="icon-btn close-drawer-btn" id="closeDrawerBtn" aria-label="離開房間">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Split Layout: Left Cinematic Study Stage, Right Glass Knowledge Panel -->
+    <div class="scene-split">
+      <!-- Cinematic Room Stage with Expert Portrait & VN Dialogue Box -->
+      <div class="scene-stage">
+        <div class="scene-window-bg" aria-hidden="true">
+          <div class="scene-lattice"></div>
+          <div class="scene-map-scroll"></div>
+          <div class="scene-lamp"></div>
+        </div>
+        <div class="drawer-avatar scene-character" id="drawerAvatar"></div>
+        <div class="dialogue-box">
+          <div class="dialogue-speaker">
+            <span class="diamond-accent"></span>
+            <span id="dialogueSpeakerName">專家</span>
+          </div>
+          <p class="expert-greeting" id="drawerGreeting"></p>
+          <div class="specialty-row" id="drawerSpecialty"></div>
+        </div>
+      </div>
+
+      <!-- Knowledge Files & Quick Add Panel -->
+      <div class="drawer-body">
+        <section class="latest-update-card">
+          <div class="section-eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+            <span>最新更新 (Latest Update)</span>
+          </div>
+          <div class="latest-update-meta" id="drawerLatestDate">尚無更新</div>
+          <p class="latest-update-text" id="drawerLatestSummary">此資料夾目前尚未有紀錄。</p>
+        </section>
+
+        <section class="drawer-section">
+          <div class="section-head">
+            <div class="section-eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+              </svg>
+              <span>已儲存文件清單 (Saved Files)</span>
+            </div>
+            <span class="count-badge" id="drawerFileCount">0</span>
+          </div>
+          <div class="files-list" id="drawerFilesList"></div>
+        </section>
+
+        <section class="drawer-section add-form-section">
+          <div class="section-head">
+            <div class="section-eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span id="formModeTitle">快速新增紀錄</span>
+            </div>
+            <button type="button" class="text-btn" id="cancelEditBtn" hidden>取消編輯</button>
+          </div>
+          <form id="fileForm" class="quick-form">
+            <input type="hidden" id="editFileId" />
+            <div class="form-row">
+              <label for="fileTitleInput">標題</label>
+              <input type="text" id="fileTitleInput" required placeholder="例如：OpenBB 量化回測筆記" />
+            </div>
+            <div class="form-row two-col">
+              <div>
+                <label for="fileTypeInput">類型</label>
+                <select id="fileTypeInput">
+                  <option value="Note">筆記</option>
+                  <option value="Spec">規格書</option>
+                  <option value="Bookmark">書籤連結</option>
+                  <option value="List">清單</option>
+                  <option value="Portfolio">作品集</option>
+                  <option value="Architecture">架構指南</option>
+                </select>
+              </div>
+              <div>
+                <label for="fileDateInput">日期</label>
+                <input type="date" id="fileDateInput" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="fileUrlInput">網址連結（選填）</label>
+              <input type="url" id="fileUrlInput" placeholder="https://github.com/..." />
+            </div>
+            <div class="form-row">
+              <label for="fileSummaryInput">簡短摘要</label>
+              <textarea id="fileSummaryInput" rows="2" placeholder="重點摘要或備註..."></textarea>
+            </div>
+            <div class="form-row">
+              <label for="fileTagsInput">標籤（以逗號分隔）</label>
+              <input type="text" id="fileTagsInput" placeholder="AI, OpenBB, Research" />
+            </div>
+            <button type="submit" class="primary-btn" id="saveFileBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                <path d="M17 21v-8H7v8M7 3v5h8" />
+              </svg>
+              <span id="saveBtnLabel">儲存至 localStorage</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Markdown Sync Modal -->
+  <div class="modal-backdrop" id="syncModalBackdrop" hidden></div>
+  <div class="modal-dialog" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" hidden>
+    <div class="modal-header">
+      <h3 id="syncModalTitle">貼上 Markdown 清單同步</h3>
+      <button type="button" class="icon-btn" id="closeSyncModalBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">選擇目標房間並貼上 Markdown 項目（支援 `- [標題](https://...) - 摘要` 或 `- 標題`），系統會自動解析為文件卡片。</p>
+      <div class="form-row">
+        <label for="syncRoomSelect">目標房間</label>
+        <select id="syncRoomSelect"></select>
+      </div>
+      <div class="form-row">
+        <label for="markdownInput">Markdown 內容</label>
+        <textarea id="markdownInput" rows="7" placeholder="- [OpenBB Platform](https://github.com/OpenBB-finance/OpenBB) - 開源投資研究平台&#10;- Wyckoff 吸籌階段檢核清單 #Trading #Wyckoff"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="cancelSyncBtn">取消</button>
+        <button type="button" class="primary-btn" id="applySyncBtn">解析並匯入卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1148 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "virtual_villa_hq_v1";
+  const THEME_KEY = "virtual_villa_hq_theme_mode";
+
+  /* =========================================================
+     Unified Cute Chibi SVG Vector Illustrations (Zero Emojis)
+     ========================================================= */
+  const EXPERT_SVGS = {
+    robot: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <line x1="48" y1="12" x2="48" y2="24" stroke="#4F6278" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="48" cy="10" r="4.5" fill="#4BA3FF" class="anim-flicker"/>
+        <rect x="20" y="24" width="56" height="44" rx="18" fill="#FFFFFF" stroke="#364659" stroke-width="3"/>
+        <rect x="27" y="34" width="42" height="22" rx="10" fill="#1E2B3A"/>
+        <g class="anim-blink">
+          <rect x="35" y="40" width="8" height="10" rx="3" fill="#5CC8FF"/>
+          <rect x="53" y="40" width="8" height="10" rx="3" fill="#5CC8FF"/>
+        </g>
+        <rect x="13" y="40" width="7" height="14" rx="3.5" fill="#CBD5E1" stroke="#364659" stroke-width="2.5"/>
+        <rect x="76" y="40" width="7" height="14" rx="3.5" fill="#CBD5E1" stroke="#364659" stroke-width="2.5"/>
+        <rect x="30" y="68" width="36" height="20" rx="10" fill="#EDF2F7" stroke="#364659" stroke-width="3"/>
+        <circle cx="48" cy="78" r="4" fill="#5CC8FF"/>
+      </svg>
+    `,
+    owl: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <path d="M26 30L22 18L36 25M70 30L74 18L60 25" fill="#8B6F52" stroke="#3E3228" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="48" cy="54" rx="28" ry="30" fill="#9A7D5E" stroke="#3E3228" stroke-width="3"/>
+        <ellipse cx="48" cy="61" rx="18" ry="20" fill="#F4EDE4"/>
+        <g class="anim-blink">
+          <circle cx="37" cy="43" r="9" fill="#FFFFFF" stroke="#3E3228" stroke-width="2.5"/>
+          <circle cx="59" cy="43" r="9" fill="#FFFFFF" stroke="#3E3228" stroke-width="2.5"/>
+          <circle cx="38" cy="43" r="3.8" fill="#2D2620"/>
+          <circle cx="58" cy="43" r="3.8" fill="#2D2620"/>
+        </g>
+        <line x1="46" y1="43" x2="50" y2="43" stroke="#3E3228" stroke-width="2"/>
+        <path d="M44 50L48 56L52 50Z" fill="#E39B47" stroke="#3E3228" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="33" y="61" width="22" height="18" rx="3" fill="#4A6B8A" stroke="#3E3228" stroke-width="2"/>
+        <line x1="38" y1="67" x2="50" y2="67" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="38" y1="72" x2="47" y2="72" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 58C18 66 24 76 32 76" stroke="#3E3228" stroke-width="3" stroke-linecap="round"/>
+        <path d="M74 58C78 66 72 76 62 72" stroke="#3E3228" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `,
+    fox: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <ellipse cx="44" cy="83" rx="28" ry="7" fill="#D2B48C" stroke="#5A4634" stroke-width="2.5"/>
+        <path d="M24 38L18 16L38 26Z" fill="#DF8547" stroke="#4A3222" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M64 38L70 16L50 26Z" fill="#DF8547" stroke="#4A3222" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="44" cy="46" rx="24" ry="20" fill="#E58D4E" stroke="#4A3222" stroke-width="3"/>
+        <path d="M22 48C26 60 36 66 44 66C52 66 62 60 66 48C58 50 51 54 44 54C37 54 30 50 22 48Z" fill="#FFF7EE"/>
+        <g class="anim-blink">
+          <path d="M32 42Q36 46 40 42" stroke="#3B291E" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M48 42Q52 46 56 42" stroke="#3B291E" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <circle cx="44" cy="51" r="2.8" fill="#3B291E"/>
+        <ellipse cx="44" cy="72" rx="18" ry="12" fill="#E58D4E" stroke="#4A3222" stroke-width="2.8"/>
+        <rect x="70" y="69" width="14" height="12" rx="3" fill="#F8F4EE" stroke="#5A4634" stroke-width="2"/>
+        <path d="M74 64C74 60 76 58 76 54" stroke="#A6B4C2" stroke-width="2" stroke-linecap="round" class="anim-steam"/>
+        <path d="M80 65C80 61 82 59 82 55" stroke="#A6B4C2" stroke-width="2" stroke-linecap="round" class="anim-steam"/>
+      </svg>
+    `,
+    bear: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <circle cx="24" cy="28" r="9" fill="#8C6245" stroke="#3A2B22" stroke-width="2.8"/>
+        <circle cx="62" cy="28" r="9" fill="#8C6245" stroke="#3A2B22" stroke-width="2.8"/>
+        <path d="M18 44C18 24 68 24 68 44" stroke="#2B3440" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="43" cy="48" rx="24" ry="22" fill="#A07252" stroke="#3A2B22" stroke-width="3"/>
+        <rect x="14" y="40" width="8" height="16" rx="4" fill="#344050" stroke="#1E252E" stroke-width="2"/>
+        <rect x="64" y="40" width="8" height="16" rx="4" fill="#344050" stroke="#1E252E" stroke-width="2"/>
+        <ellipse cx="43" cy="54" rx="10" ry="7.5" fill="#EFE2D3"/>
+        <circle cx="43" cy="52" r="2.8" fill="#2E221B"/>
+        <g class="anim-blink">
+          <circle cx="34" cy="44" r="2.8" fill="#2E221B"/>
+          <circle cx="52" cy="44" r="2.8" fill="#2E221B"/>
+        </g>
+        <rect x="26" y="68" width="34" height="18" rx="9" fill="#5D748B" stroke="#2D3748" stroke-width="2.5"/>
+        <!-- Mini dual trading screen -->
+        <rect x="63" y="62" width="24" height="18" rx="3" fill="#182230" stroke="#344050" stroke-width="2"/>
+        <g class="anim-flicker">
+          <line x1="68" y1="75" x2="68" y2="68" stroke="#3BD18B" stroke-width="2.5"/>
+          <line x1="74" y1="73" x2="74" y2="65" stroke="#3BD18B" stroke-width="2.5"/>
+          <line x1="80" y1="74" x2="80" y2="69" stroke="#F06E6E" stroke-width="2.5"/>
+        </g>
+      </svg>
+    `,
+    cat: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <path d="M24 34L20 15L38 25Z" fill="#CBD5E1" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M64 34L68 15L50 25Z" fill="#CBD5E1" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="44" cy="46" rx="24" ry="20" fill="#E2E8F0" stroke="#334155" stroke-width="3"/>
+        <g class="anim-blink">
+          <circle cx="35" cy="44" r="3" fill="#2A3340"/>
+          <circle cx="53" cy="44" r="3" fill="#2A3340"/>
+        </g>
+        <path d="M41 50H47L44 54Z" fill="#E38A96"/>
+        <path d="M18 48H27M18 53H27M61 48H70M61 53H70" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="28" y="66" width="32" height="20" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="2.6"/>
+        <path d="M44 66L40 77L44 82L48 77Z" fill="#3B6E8C"/>
+        <!-- Mini Magnifier -->
+        <circle cx="72" cy="60" r="8" fill="rgba(162,218,255,0.45)" stroke="#334155" stroke-width="2.5"/>
+        <line x1="78" y1="66" x2="84" y2="73" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `,
+    penguin: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <ellipse cx="46" cy="54" rx="24" ry="31" fill="#2E3A4A" stroke="#1E2733" stroke-width="3"/>
+        <ellipse cx="46" cy="59" rx="16" ry="24" fill="#FFFFFF"/>
+        <g class="anim-blink">
+          <circle cx="39" cy="41" r="2.8" fill="#1E2733"/>
+          <circle cx="53" cy="41" r="2.8" fill="#1E2733"/>
+        </g>
+        <path d="M42 46L46 51L50 46Z" fill="#EFA147"/>
+        <path d="M39 54L46 57L53 54L46 51Z" fill="#222A36"/>
+        <rect x="52" y="59" width="21" height="20" rx="3" fill="#466B5A" stroke="#1E2733" stroke-width="2"/>
+        <line x1="57" y1="66" x2="68" y2="66" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="57" y1="71" x2="65" y2="71" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="36" cy="85" rx="7" ry="3.5" fill="#EFA147"/>
+        <ellipse cx="56" cy="85" rx="7" ry="3.5" fill="#EFA147"/>
+      </svg>
+    `,
+    shiba: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <path d="M24 36L19 16L37 26Z" fill="#D9944E" stroke="#4D3520" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M62 36L67 16L49 26Z" fill="#D9944E" stroke="#4D3520" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="43" cy="46" rx="24" ry="21" fill="#E4A35D" stroke="#4D3520" stroke-width="3"/>
+        <path d="M22 50C25 60 34 65 43 65C52 65 61 60 64 50C56 50 51 54 43 54C35 54 30 50 22 50Z" fill="#FFF7EB"/>
+        <g class="anim-blink">
+          <circle cx="34" cy="44" r="2.8" fill="#322316"/>
+          <circle cx="52" cy="44" r="2.8" fill="#322316"/>
+        </g>
+        <circle cx="43" cy="51" r="2.6" fill="#322316"/>
+        <rect x="27" y="67" width="32" height="20" rx="8" fill="#CBD5E1" stroke="#3B4656" stroke-width="2.6"/>
+        <path d="M43 67L40 77L43 82L46 77Z" fill="#2E5984"/>
+        <!-- Leather briefcase -->
+        <rect x="64" y="68" width="22" height="17" rx="3" fill="#7D5234" stroke="#3A2618" stroke-width="2"/>
+        <path d="M71 68V64H79V68" stroke="#3A2618" stroke-width="2" fill="none"/>
+      </svg>
+    `,
+    kangaroo: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <ellipse cx="32" cy="24" rx="5" ry="12" transform="rotate(-14 32 24)" fill="#C68854" stroke="#4D3422" stroke-width="2.5"/>
+        <ellipse cx="56" cy="24" rx="5" ry="12" transform="rotate(14 56 24)" fill="#C68854" stroke="#4D3422" stroke-width="2.5"/>
+        <ellipse cx="44" cy="48" rx="22" ry="20" fill="#D49661" stroke="#4D3422" stroke-width="3"/>
+        <!-- Cream bucket hat -->
+        <path d="M24 35C24 23 64 23 64 35Z" fill="#F2E9D8" stroke="#5A4B3B" stroke-width="2.4"/>
+        <ellipse cx="44" cy="36" rx="26" ry="5" fill="#F2E9D8" stroke="#5A4B3B" stroke-width="2.4"/>
+        <g class="anim-blink">
+          <circle cx="36" cy="47" r="2.8" fill="#322316"/>
+          <circle cx="52" cy="47" r="2.8" fill="#322316"/>
+        </g>
+        <ellipse cx="44" cy="54" rx="6" ry="4" fill="#F5DFC6"/>
+        <circle cx="44" cy="53" r="2.3" fill="#322316"/>
+        <rect x="29" y="68" width="30" height="19" rx="9" fill="#D49661" stroke="#4D3422" stroke-width="2.6"/>
+        <!-- Travel Map -->
+        <path d="M62 64L70 60L78 64L86 60V78L78 82L70 78L62 82Z" fill="#E8F1E4" stroke="#435B46" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    `,
+    redpanda: `
+      <svg viewBox="0 0 96 96" fill="none" class="anim-breathe">
+        <path d="M24 34L19 18L36 25Z" fill="#C45D3A" stroke="#47271E" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M64 34L69 18L52 25Z" fill="#C45D3A" stroke="#47271E" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="44" cy="46" rx="25" ry="20" fill="#CC6641" stroke="#47271E" stroke-width="3"/>
+        <ellipse cx="32" cy="49" rx="7" ry="5.5" fill="#FFF7EE"/>
+        <ellipse cx="56" cy="49" rx="7" ry="5.5" fill="#FFF7EE"/>
+        <ellipse cx="44" cy="54" rx="8" ry="6" fill="#FFF7EE"/>
+        <g class="anim-blink">
+          <circle cx="35" cy="44" r="2.8" fill="#2A1D18"/>
+          <circle cx="53" cy="44" r="2.8" fill="#2A1D18"/>
+        </g>
+        <circle cx="44" cy="52" r="2.4" fill="#2A1D18"/>
+        <rect x="28" y="66" width="32" height="20" rx="10" fill="#5D8067" stroke="#2D3D31" stroke-width="2.6"/>
+        <!-- Film Camera -->
+        <rect x="35" y="70" width="18" height="12" rx="3" fill="#2E3742" stroke="#181D24" stroke-width="1.8"/>
+        <circle cx="44" cy="76" r="3.5" fill="#9BD1F2" stroke="#FFFFFF" stroke-width="1.2"/>
+      </svg>
+    `
+  };
+
+  const DOG_SVGS = {
+    husky: `
+      <svg viewBox="0 0 72 56" fill="none">
+        <path d="M10 28C4 22 4 12 12 12" stroke="#64748B" stroke-width="5" stroke-linecap="round" class="anim-wag"/>
+        <ellipse cx="34" cy="36" rx="19" ry="12" fill="#E2E8F0" stroke="#334155" stroke-width="2.4"/>
+        <rect x="21" y="42" width="6" height="11" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+        <rect x="40" y="42" width="6" height="11" rx="3" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+        <path d="M46 18L44 7L53 15Z" fill="#475569" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M56 18L61 7L64 19Z" fill="#475569" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="54" cy="26" r="12" fill="#FFFFFF" stroke="#334155" stroke-width="2.4"/>
+        <path d="M44 21C47 14 58 14 63 21C58 22 54 24 54 24C54 24 49 22 44 21Z" fill="#475569"/>
+        <circle cx="50" cy="25" r="2.2" fill="#5CC8FF"/>
+        <circle cx="58" cy="25" r="2.2" fill="#5CC8FF"/>
+        <circle cx="54" cy="30" r="2" fill="#1E293B"/>
+      </svg>
+    `,
+    golden: `
+      <svg viewBox="0 0 72 56" fill="none">
+        <path d="M12 31C5 26 4 17 11 16" stroke="#DFA44E" stroke-width="5.5" stroke-linecap="round" class="anim-wag"/>
+        <ellipse cx="34" cy="36" rx="19" ry="12" fill="#F0BD6E" stroke="#6E4B1E" stroke-width="2.4"/>
+        <rect x="21" y="42" width="6" height="11" rx="3" fill="#F0BD6E" stroke="#6E4B1E" stroke-width="2"/>
+        <rect x="40" y="42" width="6" height="11" rx="3" fill="#F0BD6E" stroke="#6E4B1E" stroke-width="2"/>
+        <circle cx="54" cy="26" r="12" fill="#F5CB84" stroke="#6E4B1E" stroke-width="2.4"/>
+        <ellipse cx="44" cy="28" rx="4" ry="8" fill="#DFA44E" stroke="#6E4B1E" stroke-width="1.8"/>
+        <ellipse cx="64" cy="28" rx="4" ry="8" fill="#DFA44E" stroke="#6E4B1E" stroke-width="1.8"/>
+        <circle cx="50" cy="25" r="2" fill="#3B2811"/>
+        <circle cx="58" cy="25" r="2" fill="#3B2811"/>
+        <circle cx="54" cy="30" r="2.2" fill="#3B2811"/>
+      </svg>
+    `
+  };
+
+  const INDOOR_PLANT_SVG = `
+    <svg class="indoor-plant" viewBox="0 0 28 48" fill="none" aria-hidden="true">
+      <path d="M14 34V18" stroke="#4D7C52" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="9" cy="20" rx="6" ry="4" transform="rotate(-24 9 20)" fill="#63A368"/>
+      <ellipse cx="19" cy="16" rx="6" ry="4" transform="rotate(24 19 16)" fill="#4D8A54"/>
+      <ellipse cx="14" cy="10" rx="4.5" ry="6" fill="#77B97B"/>
+      <path d="M7 34H21L19 45H9L7 34Z" fill="#D2C7B8" stroke="#6B6258" stroke-width="1.5"/>
+    </svg>
+  `;
+
+  /* =========================================================
+     Room Definitions & Starter Seed Data
+     ========================================================= */
+  const FLOORS_META = [
+    { level: "3/F", subtitle: "思考・策略" },
+    { level: "2/F", subtitle: "投資・財富" },
+    { level: "1/F", subtitle: "事業・生活" }
+  ];
+
+  const DEFAULT_ROOMS = [
+    {
+      id: "ai-lab",
+      floor: "3/F",
+      code: "AI Lab",
+      name: "AI 工具",
+      expertName: "小智機械人",
+      svgKey: "robot",
+      greeting: "連線穩定。隨時為你整理 Agent Skills、開源工具與自動化開發藍圖。",
+      specialties: ["Agent Skills", "GitHub 開源工具", "google-gemini/demolab", "自動化開發"],
+      files: [
+        {
+          id: "seed-ai-1",
+          title: "google-gemini/demolab",
+          type: "Bookmark",
+          url: "https://github.com/google-gemini/demolab",
+          date: "2026-12-24",
+          summary: "官方 GitHub 代理技能庫與前沿 Gemini 應用實驗室書籤。",
+          tags: ["GitHub", "Gemini", "demolab"]
+        },
+        {
+          id: "seed-ai-2",
+          title: "Google Gemini DemoLab — 代理技能庫筆記",
+          type: "Note",
+          url: "",
+          date: "2026-12-24",
+          summary: "整理 4 大核心技能：deep-research、gemini-frontend-design、nano-banana-parallax、research-visuals。",
+          tags: ["Agent Skills", "demolab", "AI"]
+        },
+        {
+          id: "seed-ai-3",
+          title: "Bloomberg 替代終端開發藍圖：即時金融 API 與 OpenBB 架構借鏡（2026-12-24）",
+          type: "Architecture",
+          url: "",
+          date: "2026-12-24",
+          summary: "借鏡 OpenBB 架構，規劃低成本即時金融數據串接與研究終端介面。",
+          tags: ["OpenBB", "Bloomberg", "Architecture"]
+        },
+        {
+          id: "seed-ai-4",
+          title: "10 大投資／交易開源 GitHub 工具清單",
+          type: "List",
+          url: "",
+          date: "2026-12-24",
+          summary: "收錄 Kronos、Hummingbot、NautilusTrader、TradingAgents、Microsoft RD-Agent、CCXT、OpenBB、Freqtrade、AI Hedge Fund、Daily Stock Analysis。",
+          tags: ["Open Source", "OpenBB", "Trading"]
+        }
+      ]
+    },
+    {
+      id: "articulation",
+      floor: "3/F",
+      code: "01 | Articulation",
+      name: "表達學院",
+      expertName: "博士貓頭鷹",
+      svgKey: "owl",
+      greeting: "清晰的結構勝過華麗的辭藻。今天想打磨哪一段簡報或論述？",
+      specialties: ["演講表達", "溝通結構", "寫作框架", "說服力訓練"],
+      files: []
+    },
+    {
+      id: "philosophy",
+      floor: "3/F",
+      code: "03 | Philosophy",
+      name: "思想實驗室",
+      expertName: "禪意小狐狸",
+      svgKey: "fox",
+      greeting: "先喝一口熱茶。在雜訊之中，我們專注於長期不變的第一性原理。",
+      specialties: ["哲學閱讀", "思維模型", "決策日誌", "閱讀清單"],
+      files: []
+    },
+    {
+      id: "trading",
+      floor: "2/F",
+      code: "04 | Markets",
+      name: "市場訓練場",
+      expertName: "交易員小熊",
+      svgKey: "bear",
+      greeting: "市場永遠是對的，但執行紀律掌握在我們手中。雙螢幕圖表已就緒。",
+      specialties: ["Wyckoff & Weinstein", "關鍵買賣點 / HK90s", "黃金 XAU/USD", "vectorbt / DuckDB"],
+      files: [
+        {
+          id: "seed-tr-1",
+          title: "六席 AI 對沖基金架構（職責分離與自主策略發現指南）",
+          type: "Architecture",
+          url: "",
+          date: "2026-12-24",
+          summary: "定義六席 AI 代理的職責分離、風控閘門與自主策略驗證循環。",
+          tags: ["AI Hedge Fund", "Trading", "Architecture"]
+        },
+        {
+          id: "seed-tr-2",
+          title: "GS-001 × 關鍵買賣點｜反証回測與人機操練網頁架構規格書 v1.0",
+          type: "Spec",
+          url: "",
+          date: "2026-12-24",
+          summary: "結合 Adam Grimes《關鍵買賣點》與反証回測機制的人機操練系統規格。",
+          tags: ["GS-001", "Backtest", "Spec"]
+        }
+      ]
+    },
+    {
+      id: "tax",
+      floor: "2/F",
+      code: "02 | Tax Lab",
+      name: "稅務軍師",
+      expertName: "軍師貓咪",
+      svgKey: "cat",
+      greeting: "每一項跨境安排都需要精準對位。Pillar Two 與合規檢核表隨時待命。",
+      specialties: ["跨國稅務營運", "BEPS Pillar Two", "全球法遵合規", "Tax Tech 自動化"],
+      files: []
+    },
+    {
+      id: "wealth",
+      floor: "2/F",
+      code: "08 | Wealth HQ",
+      name: "財富總部",
+      expertName: "管家企鵝",
+      svgKey: "penguin",
+      greeting: "歡迎查閱資產總帳本。穩健的現金流與風險控管，是所有自由的底氣。",
+      specialties: ["個人資產配置", "現金流管理", "Wealth Command Centre", "風險控管"],
+      files: []
+    },
+    {
+      id: "career-brand",
+      floor: "1/F",
+      code: "07 + 10 | Brand",
+      name: "職涯經紀人與個人品牌",
+      expertName: "經紀人柴犬",
+      svgKey: "shiba",
+      greeting: "你的專案與實戰成果，就是最強的個人品牌名片。",
+      specialties: ["職涯規劃", "5 大全端 PWA 作品集", "個人品牌定位", "演講與專案成果"],
+      files: [
+        {
+          id: "seed-cb-1",
+          title: "AI 與全端應用開發作品集及技術成就紀錄（2026）",
+          type: "Portfolio",
+          url: "",
+          date: "2026-12-24",
+          summary: "彙整 5 大全端 PWA 專案成果，以及與 Tax Tech 領域的商業價值對應。",
+          tags: ["Portfolio", "PWA", "Tax Tech"]
+        }
+      ]
+    },
+    {
+      id: "australia",
+      floor: "1/F",
+      code: "06 | Australia",
+      name: "澳洲基地",
+      expertName: "墨爾本袋鼠",
+      svgKey: "kangaroo",
+      greeting: "墨爾本的天氣今天很舒服。隨時可以查看社區比較與移居清單。",
+      specialties: ["澳洲移居規劃", "墨爾本社區研究", "生活成本比較", "跨境調職準備"],
+      files: []
+    },
+    {
+      id: "travel-life",
+      floor: "1/F",
+      code: "05 & 09 | Radar",
+      name: "探險與生活雷達",
+      expertName: "探險家小熊貓",
+      svgKey: "redpanda",
+      greeting: "底片相機充好電了。今天想探索新餐廳、抵買情報，還是週末去處？",
+      specialties: ["旅行行程與評級", "食好西地圖", "抵買情報局", "週末去邊度"],
+      files: []
+    }
+  ];
+
+  /* =========================================================
+     State Management (localStorage)
+     ========================================================= */
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, value);
+    } catch (_) {
+      // Ignore storage errors in sandboxed preview iframes
+    }
+  }
+
+  let state = loadState();
+  let activeRoomId = null;
+  let activeFloor = null; // null = Full 3-Level Villa View; '3/F' | '2/F' | '1/F' = Zoomed Floor View
+  let themeMode = safeGetStorage(THEME_KEY) || "auto";
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadState() {
+    try {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.rooms) && parsed.rooms.length === 9) {
+          return parsed;
+        }
+      }
+    } catch (_) {
+      // Fallback to seed data
+    }
+    const seed = {
+      rooms: deepClone(DEFAULT_ROOMS),
+      lastSync: formatTimestamp(new Date())
+    };
+    saveState(seed);
+    return seed;
+  }
+
+  function saveState(nextState = state) {
+    state = nextState;
+    state.lastSync = formatTimestamp(new Date());
+    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function formatTimestamp(date) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function todayDateStr() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  /* =========================================================
+     Day / Night Cycle & Stars
+     ========================================================= */
+  function initStars() {
+    const field = document.getElementById("starsField");
+    if (!field) return;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 64; i++) {
+      const star = document.createElement("span");
+      star.className = "star";
+      const size = Math.random() < 0.25 ? 3 : 2;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 58}%`;
+      star.style.animationDelay = `${(Math.random() * 3).toFixed(2)}s`;
+      frag.appendChild(star);
+    }
+    field.appendChild(frag);
+  }
+
+  function resolveEffectiveTheme(mode) {
+    if (mode !== "auto") return mode;
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 18) return "day";
+    if (hour >= 18 && hour < 20) return "dusk";
+    return "night";
+  }
+
+  function applyTheme() {
+    const effective = resolveEffectiveTheme(themeMode);
+    document.body.setAttribute("data-theme", effective);
+
+    const modeLabels = {
+      day: "日間模式",
+      dusk: "黃昏模式",
+      night: "夜間模式"
+    };
+    const labelEl = document.getElementById("activeModeLabel");
+    if (labelEl) {
+      labelEl.textContent = themeMode === "auto" ? `自動・${modeLabels[effective]}` : modeLabels[effective];
+    }
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mode === themeMode);
+    });
+
+    const isNight = effective === "night";
+    document.querySelectorAll(".pet-actor").forEach((pet) => {
+      pet.classList.toggle("sleeping", isNight);
+    });
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const clockEl = document.getElementById("liveClockLabel");
+    if (clockEl) {
+      clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+    if (themeMode === "auto") {
+      applyTheme();
+    }
+  }
+
+  /* =========================================================
+     Render Villa Floors & Rooms
+     ========================================================= */
+  function renderVilla() {
+    const container = document.getElementById("villaFloors");
+    container.innerHTML = "";
+    const query = document.getElementById("globalSearch").value.trim().toLowerCase();
+    let matchedRoomsCount = 0;
+
+    FLOORS_META.forEach((fm) => {
+      const floorRooms = state.rooms.filter((r) => r.floor === fm.level);
+      const floorEl = document.createElement("div");
+      floorEl.className = "villa-floor";
+
+      const badge = document.createElement("div");
+      badge.className = "floor-badge";
+      badge.innerHTML = `<span>${fm.level}</span><small>${fm.subtitle}</small>`;
+      floorEl.appendChild(badge);
+
+      floorRooms.forEach((room, idx) => {
+        const isMatch = query ? roomMatchesQuery(room, query) : false;
+        if (isMatch) matchedRoomsCount++;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "room-card";
+        card.dataset.roomId = room.id;
+        if (query) {
+          card.classList.add(isMatch ? "search-match" : "search-dimmed");
+        }
+
+        card.innerHTML = `
+          <div class="room-lamp-glow"></div>
+          <div class="room-pendant"></div>
+          <div class="room-head">
+            <div class="room-meta">
+              <span class="room-code">${escapeHtml(room.code)}</span>
+              <h3 class="room-name">${escapeHtml(room.name)}</h3>
+            </div>
+            <span class="room-file-badge" title="已儲存文件數">${room.files.length}</span>
+          </div>
+          <div class="room-interior">
+            <div class="expert-wrap" aria-hidden="true">${EXPERT_SVGS[room.svgKey] || ""}</div>
+            <div class="room-decor">
+              <span class="room-tag-label">${escapeHtml(room.expertName)}</span>
+              ${INDOOR_PLANT_SVG}
+            </div>
+          </div>
+          <div class="room-floor-wood"></div>
+        `;
+
+        card.addEventListener("click", () => openDrawer(room.id));
+        floorEl.appendChild(card);
+
+        if (idx < 2) {
+          const stair = document.createElement("div");
+          stair.className = "stairwell";
+          stair.setAttribute("aria-hidden", "true");
+          floorEl.appendChild(stair);
+        }
+      });
+
+      container.appendChild(floorEl);
+    });
+
+    updateStats(query, matchedRoomsCount);
+    renderQuickDock();
+  }
+
+  function renderQuickDock() {
+    const dock = document.getElementById("quickDock");
+    if (!dock) return;
+    dock.innerHTML = state.rooms
+      .map(
+        (r) => `
+          <button type="button" class="dock-pill ${activeRoomId === r.id ? "active" : ""}" data-dock-room="${r.id}">
+            <span class="dock-dot"></span>
+            <span>${escapeHtml(r.expertName)}</span>
+          </button>
+        `
+      )
+      .join("");
+    dock.querySelectorAll(".dock-pill").forEach((btn) => {
+      btn.addEventListener("click", () => openDrawer(btn.dataset.dockRoom));
+    });
+  }
+
+  function roomMatchesQuery(room, query) {
+    const haystack = [
+      room.code,
+      room.name,
+      room.expertName,
+      ...room.specialties,
+      ...room.files.flatMap((f) => [f.title, f.summary, f.type, ...(f.tags || [])])
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(query);
+  }
+
+  function updateStats(query, matchedRoomsCount) {
+    const totalFiles = state.rooms.reduce((sum, r) => sum + r.files.length, 0);
+    document.getElementById("statRooms").textContent = String(state.rooms.length);
+    document.getElementById("statFiles").textContent = String(totalFiles);
+    document.getElementById("statLastSync").textContent = state.lastSync || "尚未同步";
+
+    const summaryEl = document.getElementById("searchSummary");
+    if (query) {
+      summaryEl.hidden = false;
+      summaryEl.textContent = `符合「${query}」：${matchedRoomsCount} 個房間`;
+    } else {
+      summaryEl.hidden = true;
+    }
+  }
+
+  /* =========================================================
+     Glassmorphism Expert Report Drawer
+     ========================================================= */
+  function openDrawer(roomId) {
+    activeRoomId = roomId;
+    resetFileForm();
+    renderDrawerContent();
+    renderQuickDock();
+    document.getElementById("drawerBackdrop").hidden = false;
+    const drawer = document.getElementById("reportDrawer");
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+
+  function closeDrawer() {
+    activeRoomId = null;
+    renderQuickDock();
+    document.getElementById("drawerBackdrop").hidden = true;
+    const drawer = document.getElementById("reportDrawer");
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+
+  function renderDrawerContent() {
+    const room = state.rooms.find((r) => r.id === activeRoomId);
+    if (!room) return;
+
+    document.getElementById("drawerAvatar").innerHTML = EXPERT_SVGS[room.svgKey] || "";
+    document.getElementById("drawerCode").textContent = `${room.floor} · ${room.code}`;
+    document.getElementById("drawerTitle").textContent = room.name;
+    document.getElementById("drawerExpertName").textContent = `駐守專家：${room.expertName}`;
+    const speakerEl = document.getElementById("dialogueSpeakerName");
+    if (speakerEl) speakerEl.textContent = room.expertName;
+    document.getElementById("drawerGreeting").textContent = `「${room.greeting}」`;
+
+    const specContainer = document.getElementById("drawerSpecialty");
+    specContainer.innerHTML = room.specialties
+      .map((s) => `<span class="specialty-chip">${escapeHtml(s)}</span>`)
+      .join("");
+
+    // Latest update
+    const sorted = [...room.files].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    if (sorted.length > 0) {
+      document.getElementById("drawerLatestDate").textContent = sorted[0].date || "近期更新";
+      document.getElementById("drawerLatestSummary").textContent = sorted[0].title;
+    } else {
+      document.getElementById("drawerLatestDate").textContent = "尚無更新紀錄";
+      document.getElementById("drawerLatestSummary").textContent = "可透過下方表單新增筆記，或使用「Markdown 同步」批次匯入。";
+    }
+
+    // Files list
+    const query = document.getElementById("globalSearch").value.trim().toLowerCase();
+    document.getElementById("drawerFileCount").textContent = String(room.files.length);
+    const listEl = document.getElementById("drawerFilesList");
+
+    if (room.files.length === 0) {
+      listEl.innerHTML = `<div class="empty-files">此房間目前沒有已儲存的文件。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    room.files.forEach((file) => {
+      const card = document.createElement("article");
+      const fileHaystack = `${file.title} ${file.summary} ${file.type} ${(file.tags || []).join(" ")}`.toLowerCase();
+      card.className = "file-card" + (query && fileHaystack.includes(query) ? " match" : "");
+
+      const titleHtml = file.url
+        ? `<a href="${escapeAttr(file.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(file.title)}</a>`
+        : escapeHtml(file.title);
+
+      const tagsHtml = (file.tags || [])
+        .map((t) => `<span class="file-tag">${escapeHtml(t)}</span>`)
+        .join("");
+
+      card.innerHTML = `
+        <div class="file-card-top">
+          <span class="file-type-pill">${escapeHtml(file.type || "Note")}</span>
+          <div class="file-card-actions">
+            <button type="button" class="icon-btn edit-file-btn" title="編輯">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn delete-file-btn" title="刪除">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <h4 class="file-title">${titleHtml}</h4>
+        ${file.summary ? `<p class="file-summary">${escapeHtml(file.summary)}</p>` : ""}
+        <div class="file-footer">
+          <div class="file-tags">${tagsHtml}</div>
+          <span class="file-date">${escapeHtml(file.date || "")}</span>
+        </div>
+      `;
+
+      card.querySelector(".edit-file-btn").addEventListener("click", () => startEditFile(file));
+      card.querySelector(".delete-file-btn").addEventListener("click", () => deleteFile(file.id));
+      listEl.appendChild(card);
+    });
+  }
+
+  function startEditFile(file) {
+    document.getElementById("editFileId").value = file.id;
+    document.getElementById("fileTitleInput").value = file.title || "";
+    document.getElementById("fileTypeInput").value = file.type || "Note";
+    document.getElementById("fileDateInput").value = file.date || todayDateStr();
+    document.getElementById("fileUrlInput").value = file.url || "";
+    document.getElementById("fileSummaryInput").value = file.summary || "";
+    document.getElementById("fileTagsInput").value = (file.tags || []).join(", ");
+    document.getElementById("formModeTitle").textContent = "編輯紀錄";
+    document.getElementById("saveBtnLabel").textContent = "更新紀錄";
+    document.getElementById("cancelEditBtn").hidden = false;
+    document.getElementById("fileTitleInput").focus();
+  }
+
+  function resetFileForm() {
+    document.getElementById("fileForm").reset();
+    document.getElementById("editFileId").value = "";
+    document.getElementById("fileDateInput").value = todayDateStr();
+    document.getElementById("formModeTitle").textContent = "快速新增紀錄";
+    document.getElementById("saveBtnLabel").textContent = "儲存至 localStorage";
+    document.getElementById("cancelEditBtn").hidden = true;
+  }
+
+  function deleteFile(fileId) {
+    const room = state.rooms.find((r) => r.id === activeRoomId);
+    if (!room) return;
+    room.files = room.files.filter((f) => f.id !== fileId);
+    saveState();
+    renderVilla();
+    renderDrawerContent();
+    showToast("已移除該筆文件紀錄。");
+  }
+
+  function handleFileFormSubmit(e) {
+    e.preventDefault();
+    const room = state.rooms.find((r) => r.id === activeRoomId);
+    if (!room) return;
+
+    const editId = document.getElementById("editFileId").value.trim();
+    const title = document.getElementById("fileTitleInput").value.trim();
+    if (!title) return;
+
+    const payload = {
+      id: editId || `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      type: document.getElementById("fileTypeInput").value,
+      date: document.getElementById("fileDateInput").value || todayDateStr(),
+      url: document.getElementById("fileUrlInput").value.trim(),
+      summary: document.getElementById("fileSummaryInput").value.trim(),
+      tags: document
+        .getElementById("fileTagsInput")
+        .value.split(",")
+        .map((t) => t.trim())
+        .filter(Boolean)
+    };
+
+    if (editId) {
+      const idx = room.files.findIndex((f) => f.id === editId);
+      if (idx >= 0) room.files[idx] = payload;
+      showToast("已更新文件紀錄。");
+    } else {
+      room.files.unshift(payload);
+      showToast("已新增文件至本機 localStorage。");
+    }
+
+    saveState();
+    resetFileForm();
+    renderVilla();
+    renderDrawerContent();
+  }
+
+  /* =========================================================
+     JSON Export / Import, Seed Reset & Markdown Sync
+     ========================================================= */
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `virtual-villa-hq-backup-${todayDateStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("已匯出 JSON 備份檔。");
+  }
+
+  function importJsonFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || !Array.isArray(parsed.rooms)) {
+          throw new Error("格式不正確");
+        }
+        saveState({
+          rooms: parsed.rooms,
+          lastSync: formatTimestamp(new Date())
+        });
+        renderVilla();
+        if (activeRoomId) renderDrawerContent();
+        showToast("已成功匯入 JSON 知識庫。");
+      } catch (_) {
+        showToast("匯入失敗：請確認檔案為有效的 JSON 備份。");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetToSeed() {
+    saveState({
+      rooms: deepClone(DEFAULT_ROOMS),
+      lastSync: formatTimestamp(new Date())
+    });
+    renderVilla();
+    if (activeRoomId) renderDrawerContent();
+    showToast("已重新載入預設知識庫。");
+  }
+
+  function openSyncModal() {
+    const select = document.getElementById("syncRoomSelect");
+    select.innerHTML = state.rooms
+      .map((r) => `<option value="${r.id}">${escapeHtml(r.floor)} · ${escapeHtml(r.name)}</option>`)
+      .join("");
+    if (activeRoomId) select.value = activeRoomId;
+    document.getElementById("syncModalBackdrop").hidden = false;
+    document.getElementById("syncModal").hidden = false;
+  }
+
+  function closeSyncModal() {
+    document.getElementById("syncModalBackdrop").hidden = true;
+    document.getElementById("syncModal").hidden = true;
+  }
+
+  function applyMarkdownSync() {
+    const roomId = document.getElementById("syncRoomSelect").value;
+    const raw = document.getElementById("markdownInput").value.trim();
+    const room = state.rooms.find((r) => r.id === roomId);
+    if (!room || !raw) {
+      showToast("請貼上至少一行 Markdown 清單項目。");
+      return;
+    }
+
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    let added = 0;
+
+    lines.forEach((line) => {
+      const cleaned = line.replace(/^[-*]\s+/, "").trim();
+      if (!cleaned) return;
+
+      // Extract inline #tags
+      const tags = [];
+      const textWithoutTags = cleaned.replace(/#([^\s#]+)/g, (_, tag) => {
+        tags.push(tag);
+        return "";
+      }).trim();
+
+      // Match [Title](URL) - Summary
+      const mdLink = textWithoutTags.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)(?:\s*[-–—:]\s*(.*))?$/);
+      if (mdLink) {
+        room.files.unshift({
+          id: `md-${Date.now()}-${added}`,
+          title: mdLink[1].trim(),
+          type: "Bookmark",
+          url: mdLink[2].trim(),
+          date: todayDateStr(),
+          summary: (mdLink[3] || "").trim(),
+          tags
+        });
+      } else {
+        const parts = textWithoutTags.split(/\s+[-–—]\s+/);
+        room.files.unshift({
+          id: `md-${Date.now()}-${added}`,
+          title: parts[0].trim(),
+          type: "Note",
+          url: "",
+          date: todayDateStr(),
+          summary: parts.slice(1).join(" - ").trim(),
+          tags
+        });
+      }
+      added++;
+    });
+
+    if (added > 0) {
+      saveState();
+      renderVilla();
+      if (activeRoomId === room.id) renderDrawerContent();
+      document.getElementById("markdownInput").value = "";
+      closeSyncModal();
+      showToast(`已從 Markdown 同步匯入 ${added} 筆文件卡片。`);
+    }
+  }
+
+  /* =========================================================
+     Two Free-Roaming Dogs (Husky & Golden Retriever)
+     ========================================================= */
+  const DOG_MESSAGES = {
+    husky: [
+      "汪！記得飲水伸展一下。",
+      "今天也在別墅裡隨處巡邏。",
+      "偶爾抬頭看看窗外也很不錯。",
+      "沒有任何待辦事項，心情很好。"
+    ],
+    golden: [
+      "今天在花園曬太陽很舒服。",
+      "搖尾巴休息中，隨時歡迎摸摸。",
+      "散步一下，靈感會更清晰。",
+      "草地很軟，適合發呆五分鐘。"
+    ]
+  };
+
+  const WAYPOINTS = [
+    // 1/F hallway & rooms
+    { left: 10, bottom: 32 },
+    { left: 29, bottom: 32 },
+    { left: 48, bottom: 32 },
+    { left: 66, bottom: 32 },
+    // Garden
+    { left: 82, bottom: 30 },
+    { left: 90, bottom: 30 },
+    // 2/F hallway & rooms
+    { left: 14, bottom: 204 },
+    { left: 38, bottom: 204 },
+    { left: 60, bottom: 204 },
+    // 3/F hallway & rooms
+    { left: 18, bottom: 378 },
+    { left: 42, bottom: 378 },
+    { left: 63, bottom: 378 }
+  ];
+
+  function initDogs() {
+    document.getElementById("spriteHusky").innerHTML = DOG_SVGS.husky;
+    document.getElementById("spriteGolden").innerHTML = DOG_SVGS.golden;
+
+    const huskyEl = document.getElementById("petHusky");
+    const goldenEl = document.getElementById("petGolden");
+
+    const stateHusky = { el: huskyEl, bubble: document.getElementById("bubbleHusky"), left: 29, bottom: 32 };
+    const stateGolden = { el: goldenEl, bubble: document.getElementById("bubbleGolden"), left: 84, bottom: 30 };
+
+    placeDog(stateHusky, stateHusky.left, stateHusky.bottom);
+    placeDog(stateGolden, stateGolden.left, stateGolden.bottom);
+
+    huskyEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakDog(stateHusky, "husky");
+    });
+    goldenEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakDog(stateGolden, "golden");
+    });
+
+    setInterval(() => wanderDog(stateHusky), 6200);
+    setInterval(() => wanderDog(stateGolden), 7400);
+  }
+
+  function placeDog(dog, left, bottom) {
+    dog.el.style.left = `${left}%`;
+    dog.el.style.bottom = `${bottom}px`;
+    dog.left = left;
+    dog.bottom = bottom;
+  }
+
+  function wanderDog(dog) {
+    const isNight = document.body.getAttribute("data-theme") === "night";
+    if (isNight) {
+      dog.el.classList.remove("walking");
+      dog.el.classList.add("sleeping");
+      return;
+    }
+    dog.el.classList.remove("sleeping");
+
+    const target = WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)];
+    dog.el.classList.toggle("facing-left", target.left < dog.left);
+    dog.el.classList.add("walking");
+    placeDog(dog, target.left, target.bottom);
+
+    setTimeout(() => {
+      dog.el.classList.remove("walking");
+    }, 2800);
+  }
+
+  function speakDog(dog, key) {
+    const pool = DOG_MESSAGES[key];
+    const msg = pool[Math.floor(Math.random() * pool.length)];
+    dog.bubble.textContent = msg;
+    dog.bubble.hidden = false;
+    setTimeout(() => {
+      dog.bubble.hidden = true;
+    }, 3200);
+  }
+
+  /* =========================================================
+     Helpers & Event Wiring
+     ========================================================= */
+  function showToast(message) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function escapeAttr(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return escapeHtml(parsed.href);
+      }
+    } catch (_) {
+      return "#";
+    }
+    return "#";
+  }
+
+  function wireEvents() {
+    // Segmented day/night switch
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        themeMode = btn.dataset.mode;
+        safeSetStorage(THEME_KEY, themeMode);
+        applyTheme();
+      });
+    });
+
+    // Global search
+    const searchInput = document.getElementById("globalSearch");
+    const clearBtn = document.getElementById("clearSearchBtn");
+    searchInput.addEventListener("input", () => {
+      clearBtn.hidden = !searchInput.value.trim();
+      renderVilla();
+      if (activeRoomId) renderDrawerContent();
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.hidden = true;
+      renderVilla();
+      if (activeRoomId) renderDrawerContent();
+    });
+
+    // Drawer controls
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+    document.getElementById("fileForm").addEventListener("submit", handleFileFormSubmit);
+    document.getElementById("cancelEditBtn").addEventListener("click", resetFileForm);
+
+    // Export / Import / Seed
+    document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+    const importInput = document.getElementById("importFileInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => importInput.click());
+    importInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importJsonFile(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+    document.getElementById("resetSeedBtn").addEventListener("click", resetToSeed);
+
+    // Markdown sync modal
+    document.getElementById("openSyncModalBtn").addEventListener("click", openSyncModal);
+    document.getElementById("closeSyncModalBtn").addEventListener("click", closeSyncModal);
+    document.getElementById("cancelSyncBtn").addEventListener("click", closeSyncModal);
+    document.getElementById("syncModalBackdrop").addEventListener("click", closeSyncModal);
+    document.getElementById("applySyncBtn").addEventListener("click", applyMarkdownSync);
+
+    // Escape key closes drawer / modal
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("syncModal").hidden) {
+          closeSyncModal();
+        } else if (activeRoomId) {
+          closeDrawer();
+        }
+      }
+    });
+  }
+
+  /* Boot */
+  initStars();
+  applyTheme();
+  updateClock();
+  setInterval(updateClock, 30000);
+  renderVilla();
+  initDogs();
+  wireEvents();
+})();
