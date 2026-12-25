@@ -298,7 +298,77 @@ export function createVilla3D(container, callbacks = {}) {
   addSlab(16.4, 7.5, 0.28, 0.0, 0.0);
   addSlab(15.2, 6.7, 3.5, -0.7, -0.2);
   addSlab(14.0, 6.1, 6.75, 0.65, -0.35);
-  addSlab(14.8, 6.6, 9.85, 0.5, -0.35);
+
+  // Substantial Modern Cantilevered Flat Roof + Rooftop Terrace (no sliced-box look)
+  const roofY = 9.85;
+  const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(15.4, 0.44, 7.2), matPlaster);
+  roofSlab.position.set(0.45, roofY + 0.22, -0.35);
+  roofSlab.castShadow = true;
+  roofSlab.receiveShadow = true;
+  scene.add(roofSlab);
+
+  const roofFascia = new THREE.Mesh(new THREE.BoxGeometry(15.65, 0.28, 7.42), matDarkMetal);
+  roofFascia.position.set(0.45, roofY + 0.34, -0.35);
+  scene.add(roofFascia);
+
+  const roofChampagneTrim = new THREE.Mesh(new THREE.BoxGeometry(15.72, 0.06, 7.5), matChampagne);
+  roofChampagneTrim.position.set(0.45, roofY + 0.49, -0.35);
+  scene.add(roofChampagneTrim);
+
+  // Rooftop indirect 2700K eave LED strip
+  const roofLed = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.04, 0.09), matLed2700K);
+  roofLed.position.set(0.45, roofY - 0.02, 3.05);
+  scene.add(roofLed);
+
+  // Rooftop wooden deck inlay
+  const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.06, 5.8), matLightOak);
+  roofDeck.position.set(0.45, roofY + 0.5, -0.35);
+  roofDeck.receiveShadow = true;
+  scene.add(roofDeck);
+
+  // Rooftop glass balustrade railings
+  const rRailFront = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.72, 0.05), matGlass);
+  rRailFront.position.set(0.45, roofY + 0.88, 2.95);
+  scene.add(rRailFront);
+  const rCapFront = new THREE.Mesh(new THREE.BoxGeometry(14.66, 0.045, 0.08), matChampagne);
+  rCapFront.position.set(0.45, roofY + 1.25, 2.95);
+  scene.add(rCapFront);
+  [-6.8, 7.7].forEach((rx) => {
+    const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 6.4), matGlass);
+    sideR.position.set(rx, roofY + 0.88, -0.25);
+    scene.add(sideR);
+  });
+
+  // Rooftop warm bollards & planters
+  const winterSnowGroup = new THREE.Group();
+  winterSnowGroup.visible = false;
+  scene.add(winterSnowGroup);
+  const matSnow = new THREE.MeshStandardMaterial({ color: "#f2f6fa", roughness: 0.9, metalness: 0.02 });
+  const roofSnow = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.1, 7.25), matSnow);
+  roofSnow.position.set(0.45, roofY + 0.56, -0.35);
+  winterSnowGroup.add(roofSnow);
+
+  [-4.6, 0.6, 5.2].forEach((bx) => {
+    const rPost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.62, 10), matDarkMetal);
+    rPost.position.set(bx, roofY + 0.82, 2.1);
+    scene.add(rPost);
+    const rBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.14, 10), matLed2700K);
+    rBulb.position.set(bx, roofY + 1.12, 2.1);
+    scene.add(rBulb);
+  });
+  [
+    [-5.8, -1.6],
+    [6.1, -1.5]
+  ].forEach(([px, pz]) => {
+    const rp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.42, 0.75), matStone);
+    rp.position.set(px, roofY + 0.7, pz);
+    scene.add(rp);
+    const shrubM = new THREE.MeshStandardMaterial({ color: "#4e6d44", roughness: 0.88 });
+    const sh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.36, 1), shrubM);
+    sh.scale.set(1.2, 0.75, 0.9);
+    sh.position.set(px, roofY + 1.05, pz);
+    scene.add(sh);
+  });
 
   // Back wall + subtle timber louvers
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(16.0, 9.6, 0.34), matPlaster);
@@ -451,18 +521,30 @@ export function createVilla3D(container, callbacks = {}) {
     const tier3 = makeTierGroup(g); // 6+ notes
     const dynamicBooks = [];
 
-    // Rug (tier1)
+    // Complete warm base furnishings (ALWAYS visible even when noteCount === 0!)
     const rug = new THREE.Mesh(
       new THREE.BoxGeometry(3.0, 0.03, 2.3),
       z.kind === "trading" || z.kind === "executive" ? matRugDark : matRugWarm
     );
     rug.position.set(0, 0.015, -0.1);
-    tier1.add(rug);
+    g.add(rug);
 
-    // Base minimalist desk (always visible even at 0 notes)
     const baseDesk = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.08, 0.84), z.kind === "trading" || z.kind === "executive" ? matWalnut : matLightOak);
     baseDesk.position.set(0, 0.72, -0.78);
+    baseDesk.castShadow = true;
     g.add(baseDesk);
+
+    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.44), matIvory);
+    chairSeat.position.set(0, 0.44, -0.16);
+    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.08), matIvory);
+    chairBack.position.set(0, 0.66, 0.04);
+    g.add(chairSeat, chairBack);
+
+    const baseCeilingLed = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.04, 0.08), matLed2700K);
+    baseCeilingLed.position.set(0, 2.48, -1.7);
+    g.add(baseCeilingLed);
+
+    addPottedPlant(g, -1.2, 0, -1.35);
 
     // Room-specific rich furniture layered into growth tiers
     if (z.kind === "ai") {
@@ -618,36 +700,122 @@ export function createVilla3D(container, callbacks = {}) {
     });
   }
 
-  // ── Rounded Layered Autumn Maple Trees ──
-  const treeFoliageMats = [];
-  const trunkMat = new THREE.MeshStandardMaterial({ color: "#4e392a", roughness: 0.85 });
-  [
-    [-11.8, 0, -2.0, 1.25],
-    [-10.5, 0, 3.8, 1.0],
-    [11.2, 0, -1.0, 1.35],
-    [11.5, 0, 4.4, 0.95],
-    [-7.4, 0, 6.8, 0.85]
-  ].forEach(([tx, ty, tz, s]) => {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * s, 0.18 * s, 2.7 * s, 10), trunkMat);
-    trunk.position.set(tx, ty + 1.35 * s, tz);
-    trunk.castShadow = true;
-    scene.add(trunk);
-
-    const crownMat = new THREE.MeshStandardMaterial({ color: "#8c422f", roughness: 0.84 });
-    [
-      [0, 3.3, 0, 1.25],
-      [-0.72, 2.8, 0.35, 0.88],
-      [0.75, 2.9, -0.3, 0.92],
-      [0.12, 2.55, 0.62, 0.78]
-    ].forEach(([ox, oy, oz, r]) => {
-      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 2), crownMat);
-      puff.scale.set(1.15, 0.68, 1.05);
-      puff.position.set(tx + ox * s, ty + oy * s, tz + oz * s);
-      puff.castShadow = true;
-      scene.add(puff);
-    });
-    treeFoliageMats.push(crownMat);
+  // ── Elegant Architectural Branching Trees with InstancedMesh Leaf Canopies (ZERO Spheres!) ──
+  const leafGeo = new THREE.PlaneGeometry(0.32, 0.2);
+  const leafMat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    roughness: 0.78,
+    metalness: 0.02,
+    side: THREE.DoubleSide
   });
+  const treeFoliageInstances = [];
+  const trunkMat = new THREE.MeshStandardMaterial({ color: "#4e392a", roughness: 0.88 });
+  const dummy = new THREE.Object3D();
+
+  const treeSpecs = [
+    [-11.6, 0, -2.0, 1.35],
+    [-10.4, 0, 3.8, 1.08],
+    [11.0, 0, -1.2, 1.4],
+    [11.4, 0, 4.4, 1.0],
+    [-7.4, 0, 7.2, 0.88],
+    [8.2, 0, -5.2, 1.25],
+    [-4.8, 0, -6.2, 1.3]
+  ];
+
+  treeSpecs.forEach(([tx, ty, tz, s]) => {
+    // Slender multi-segment slightly curved trunk
+    const trunkLower = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.2 * s, 1.9 * s, 8), trunkMat);
+    trunkLower.position.set(tx, ty + 0.95 * s, tz);
+    trunkLower.rotation.z = (Math.random() - 0.5) * 0.1;
+    trunkLower.castShadow = true;
+    scene.add(trunkLower);
+
+    const trunkUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * s, 0.11 * s, 1.5 * s, 7), trunkMat);
+    trunkUpper.position.set(tx + 0.12 * s, ty + 2.4 * s, tz);
+    trunkUpper.rotation.z = -0.14;
+    trunkUpper.castShadow = true;
+    scene.add(trunkUpper);
+
+    // Forking limbs
+    for (let b = 0; b < 3; b++) {
+      const angle = (b / 3) * Math.PI * 2 + 0.4;
+      const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * s, 0.065 * s, 1.4 * s, 6), trunkMat);
+      limb.position.set(tx + Math.cos(angle) * 0.55 * s, ty + 2.75 * s, tz + Math.sin(angle) * 0.55 * s);
+      limb.rotation.z = Math.cos(angle) * -0.68;
+      limb.rotation.x = Math.sin(angle) * 0.58;
+      scene.add(limb);
+    }
+
+    // Airy InstancedMesh leaf canopy (~90 small tilted flat blades per tree)
+    const leafCount = 90;
+    const inst = new THREE.InstancedMesh(leafGeo, leafMat.clone(), leafCount);
+    inst.castShadow = true;
+    const offsets = [];
+    for (let i = 0; i < leafCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const rad = (0.35 + Math.random() * 1.45) * s;
+      const ly = ty + (2.6 + Math.random() * 1.65) * s;
+      dummy.position.set(tx + Math.cos(a) * rad, ly, tz + Math.sin(a) * rad * 0.9);
+      dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      const ls = (0.75 + Math.random() * 0.75) * s;
+      dummy.scale.set(ls, ls, ls);
+      dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+      offsets.push(Math.random());
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    scene.add(inst);
+    treeFoliageInstances.push({ inst, offsets });
+  });
+
+  // ── 4-Season Dynamic Particle Atmosphere ──
+  const PARTICLE_COUNT = 120;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(PARTICLE_COUNT * 3);
+  const pVel = [];
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    pPos[i * 3] = (Math.random() - 0.5) * 30;
+    pPos[i * 3 + 1] = Math.random() * 14;
+    pPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+    pVel.push({ sx: (Math.random() - 0.5) * 0.6, sy: 0.55 + Math.random() * 0.75, phase: Math.random() * Math.PI * 2 });
+  }
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({ color: "#e07a3d", size: 0.24, transparent: true, opacity: 0.9 });
+  const seasonalParticles = new THREE.Points(pGeo, pMat);
+  scene.add(seasonalParticles);
+
+  // Subtle autumn drizzle lines
+  const rainCount = 90;
+  const rPos = new Float32Array(rainCount * 6);
+  for (let i = 0; i < rainCount; i++) {
+    const rx = (Math.random() - 0.5) * 30;
+    const ry = Math.random() * 14;
+    const rz = (Math.random() - 0.5) * 18;
+    rPos[i * 6] = rx; rPos[i * 6 + 1] = ry; rPos[i * 6 + 2] = rz;
+    rPos[i * 6 + 3] = rx - 0.12; rPos[i * 6 + 4] = ry - 0.65; rPos[i * 6 + 5] = rz;
+  }
+  const rGeo = new THREE.BufferGeometry();
+  rGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3));
+  const rainLines = new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({ color: "#c8d8e8", transparent: true, opacity: 0.22 }));
+  scene.add(rainLines);
+
+  // Minimal white gliding birds for Spring
+  const birdsGroup = new THREE.Group();
+  birdsGroup.visible = false;
+  const birdMat = new THREE.MeshBasicMaterial({ color: "#f8f6f0", side: THREE.DoubleSide });
+  [0, 1].forEach((bi) => {
+    const b = new THREE.Group();
+    const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), birdMat);
+    wL.position.x = -0.22; wL.rotation.z = 0.28;
+    const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), birdMat);
+    wR.position.x = 0.22; wR.rotation.z = -0.28;
+    b.add(wL, wR);
+    b.position.set(-8 + bi * 6, 12.2 + bi * 1.1, -3 + bi * 2);
+    birdsGroup.add(b);
+  });
+  scene.add(birdsGroup);
+
+  let currentSeasonName = "autumn";
 
   // ── Two Clearly Visible Courtyard Dogs (Husky & Golden Retriever) ──
   function makeCourtyardDog(key, coatHex, patchHex, eyeHex) {
@@ -761,15 +929,32 @@ export function createVilla3D(container, callbacks = {}) {
   }
 
   const SEASON_COLORS = {
-    spring: { lawn: "#587346", tree: ["#c9969e", "#768f5d", "#b88a96", "#6a8252", "#849e6b"] },
-    summer: { lawn: "#3f5830", tree: ["#3c5430", "#496338", "#354a2a", "#506b3d", "#405832"] },
-    autumn: { lawn: "#485d3a", tree: ["#8c422f", "#b36234", "#b8864a", "#7a3529", "#636b42"] },
-    winter: { lawn: "#7a8285", tree: ["#a4acb0", "#8f989c", "#b4bcbf", "#99a2a6", "#818a8e"] }
+    spring: { lawn: "#5e7849", particle: "#f5b8c8", pSize: 0.22, pOpacity: 0.9, leaves: ["#f2a6b8", "#f7c9d4", "#8db56d", "#e8b4c4"] },
+    summer: { lawn: "#3f5830", particle: "#ffe082", pSize: 0.2, pOpacity: 0.85, leaves: ["#3c6632", "#4e7c3e", "#335429", "#5c8c48"] },
+    autumn: { lawn: "#4b5b3a", particle: "#e07a3d", pSize: 0.24, pOpacity: 0.92, leaves: ["#8c2f27", "#b84a27", "#d48332", "#e0a448"] },
+    winter: { lawn: "#8b9499", particle: "#f4f8fc", pSize: 0.22, pOpacity: 0.88, leaves: ["#d6dfe6", "#c4d0d9", "#e6edf2", "#b8c7d1"] }
   };
+
   function setSeason(season) {
+    currentSeasonName = season;
     const sc = SEASON_COLORS[season] || SEASON_COLORS.autumn;
     matLawn.color.set(sc.lawn);
-    treeFoliageMats.forEach((m, i) => m.color.set(sc.tree[i % sc.tree.length]));
+    pMat.color.set(sc.particle);
+    pMat.size = sc.pSize;
+    pMat.opacity = sc.pOpacity;
+    winterSnowGroup.visible = season === "winter";
+    rainLines.visible = season === "autumn";
+    birdsGroup.visible = season === "spring";
+
+    const tmpC = new THREE.Color();
+    treeFoliageInstances.forEach(({ inst, offsets }) => {
+      for (let i = 0; i < offsets.length; i++) {
+        const hex = sc.leaves[i % sc.leaves.length];
+        tmpC.set(hex).offsetHSL(0, 0, (offsets[i] - 0.5) * 0.08);
+        inst.setColorAt(i, tmpC);
+      }
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    });
   }
   setSeason("autumn");
 
@@ -836,6 +1021,47 @@ export function createVilla3D(container, callbacks = {}) {
     specialists.forEach((sp) => {
       sp.group.position.y = Math.sin(elapsed * 2.2 + sp.phase) * 0.05;
     });
+
+    // Seasonal dynamic particle animation
+    const posArr = pGeo.attributes.position.array;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const v = pVel[i];
+      if (currentSeasonName === "summer") {
+        // Gentle drifting fireflies
+        posArr[i * 3] += Math.sin(elapsed * 0.9 + v.phase) * dt * 0.45;
+        posArr[i * 3 + 1] = 0.8 + (Math.sin(elapsed * 1.1 + v.phase) * 0.5 + 0.5) * 4.2;
+      } else {
+        posArr[i * 3] += Math.sin(elapsed * 0.8 + v.phase) * dt * (currentSeasonName === "autumn" ? 0.9 : 0.45);
+        posArr[i * 3 + 1] -= dt * v.sy * (currentSeasonName === "winter" ? 0.7 : 1.0);
+        if (posArr[i * 3 + 1] < 0.05) {
+          posArr[i * 3 + 1] = 12.5 + Math.random() * 2;
+          posArr[i * 3] = (Math.random() - 0.5) * 30;
+        }
+      }
+    }
+    pGeo.attributes.position.needsUpdate = true;
+
+    if (rainLines.visible) {
+      const ra = rGeo.attributes.position.array;
+      for (let i = 0; i < rainCount; i++) {
+        ra[i * 6 + 1] -= dt * 11;
+        ra[i * 6 + 4] -= dt * 11;
+        if (ra[i * 6 + 1] < 0) {
+          const ny = 13 + Math.random() * 2;
+          ra[i * 6 + 1] = ny;
+          ra[i * 6 + 4] = ny - 0.65;
+        }
+      }
+      rGeo.attributes.position.needsUpdate = true;
+    }
+
+    if (birdsGroup.visible) {
+      birdsGroup.children.forEach((b, idx) => {
+        b.position.x = ((elapsed * (1.2 + idx * 0.35) + idx * 8) % 32) - 16;
+        b.children[0].rotation.z = 0.25 + Math.sin(elapsed * 5 + idx) * 0.28;
+        b.children[1].rotation.z = -0.25 - Math.sin(elapsed * 5 + idx) * 0.28;
+      });
+    }
 
     dogs.forEach((d) => {
       d.t = (d.t + dt * d.speed) % 1;
