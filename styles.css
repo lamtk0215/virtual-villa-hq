@@ -1474,3 +1474,228 @@ body[data-theme="night"] .garden-bollard-mini {
     font-size: 9.5px;
   }
 }
+
+/* =========================================================
+   Second Brain · Glass Villa — Full-Screen Floating Glass HUD
+   ========================================================= */
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #141926;
+}
+
+.fullscreen-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+.villa-3d-fullscreen {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.villa-3d-fullscreen canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Top-Left Minimal Floating Brand Pill */
+.hud-top-left {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 30;
+  pointer-events: auto;
+}
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  background: rgba(18, 20, 26, 0.56);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(216, 184, 130, 0.18);
+  border: 1px solid rgba(216, 184, 130, 0.55);
+  color: #e6cb99;
+  display: grid;
+  place-items: center;
+}
+.brand-dot svg { width: 15px; height: 15px; }
+.brand-copy h1 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f6f2eb;
+}
+.brand-copy p {
+  margin: 1px 0 0;
+  font-size: 10.5px;
+  color: rgba(235, 229, 219, 0.72);
+}
+.brand-copy strong { color: #e6cb99; font-weight: 600; }
+
+/* Top-Right Circular Frosted Icon Buttons */
+.hud-top-right {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.circle-glass-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 20, 26, 0.56);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #f6f2eb;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: all 0.2s ease;
+}
+.circle-glass-btn:hover {
+  border-color: rgba(216, 184, 130, 0.75);
+  color: #e6cb99;
+}
+.circle-glass-btn svg { width: 17px; height: 17px; }
+
+/* Expandable Search & Settings Popovers */
+.hud-popover {
+  position: fixed;
+  top: 64px;
+  right: 14px;
+  width: min(300px, calc(100vw - 28px));
+  z-index: 35;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(18, 20, 26, 0.76);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hud-popover[hidden] { display: none; }
+
+.search-wrap-hud {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-wrap-hud input {
+  width: 100%;
+  height: 38px;
+  padding: 0 32px 0 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.search-wrap-hud input:focus { border-color: #d8b882; }
+
+.popover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.popover-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(235, 229, 219, 0.7);
+  letter-spacing: 0.04em;
+}
+.popover-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Floating Bottom Glass Capsule Navigation Dock */
+.hud-bottom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(640px, calc(100vw - 20px));
+  padding: 8px 10px;
+  border-radius: 20px;
+  background: rgba(16, 18, 24, 0.66);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cam-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.cam-row .cam-pill {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eae4da;
+}
+.cam-row .cam-pill.active {
+  background: #d8b882;
+  color: #18181b;
+  font-weight: 700;
+  border-color: transparent;
+}
+.quick-dock-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.quick-dock-inner::-webkit-scrollbar { display: none; }
+.quick-dock-inner .dock-pill {
+  padding: 4px 10px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.quick-dock-inner .dock-pill:hover,
+.quick-dock-inner .dock-pill.active {
+  background: rgba(216, 184, 130, 0.24);
+  color: #f3dcab;
+  border-color: rgba(216, 184, 130, 0.65);
+}
+.quick-dock-inner .dock-pill .dock-dot { background: #d8b882; }

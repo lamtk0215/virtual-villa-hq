@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Second Brain 虛擬別墅總部 | Gaudí 3D Villa HQ</title>
-  <meta name="description" content="西班牙高蒂有機建築風格 3D 互動 Second Brain 虛擬別墅總部（Three.js + localStorage + 四季與 24 小時日夜光影）。" />
+  <title>Second Brain · Glass Villa</title>
+  <meta name="description" content="極簡電影級建築展廳 — Second Brain 3D Glass Villa，Local-First 知識庫，零伺服器依賴。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225h" />
+  <link rel="stylesheet" href="styles.css?v=20261225i" />
   <script type="importmap">
     {
       "imports": {
@@ -18,109 +18,118 @@
     }
   </script>
 </head>
-<body data-theme="day">
-  <!-- Minimal Compact Top Control Bar -->
-  <header class="top-bar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
+<body data-theme="dusk">
+  <!-- Full-Viewport Edge-to-Edge 3D Canvas (100vw x 100vh) -->
+  <main class="fullscreen-stage">
+    <div id="villa3dContainer" class="villa-3d-fullscreen" aria-label="Second Brain Glass Villa 3D 建築展廳">
+      <div class="loading-3d">正在載入建築光影...</div>
+    </div>
+  </main>
+
+  <!-- Minimal Floating Top-Left Brand Pill -->
+  <header class="hud-top-left">
+    <div class="brand-pill">
+      <span class="brand-dot" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 11Q12 2 21 11" />
-          <path d="M5 10v10h14V10" />
-          <path d="M9 20v-5a3 3 0 016 0v5" />
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20h14V9.5" />
         </svg>
-      </div>
-      <div class="brand-text">
-        <h1>Second Brain <span>高蒂 3D 別墅</span></h1>
-        <p><span id="liveClockLabel">--:--</span> &middot; <span id="activeModeLabel">日間模式</span> &middot; <strong id="statRooms">9</strong> 區 / <strong id="statFiles">0</strong> 份筆記</p>
+      </span>
+      <div class="brand-copy">
+        <h1>Second Brain &middot; Glass Villa</h1>
+        <p><span id="liveClockLabel">--:--</span> &middot; <span id="activeSeasonLabel">秋</span><span id="activeModeShort">暮</span> &middot; <strong id="statFiles">0</strong> 筆記</p>
       </div>
     </div>
+    <span class="hud-hidden-stats" hidden><strong id="statRooms">9</strong><strong id="statLastSync">尚未同步</strong><span id="activeModeLabel">黃昏模式</span></span>
+  </header>
 
-    <div class="search-wrap">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Minimal Floating Top-Right Circular Icon Buttons -->
+  <div class="hud-top-right">
+    <button type="button" class="circle-glass-btn" id="toggleSearchBtn" title="搜尋知識庫" aria-label="搜尋知識庫">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="7" />
         <path d="M21 21l-4.35-4.35" />
       </svg>
-      <input
-        type="search"
-        id="globalSearch"
-        placeholder="搜尋知識庫（OpenBB、GS-001、demolab）"
-        autocomplete="off"
-        aria-label="搜尋知識庫"
-      />
-      <button type="button" id="clearSearchBtn" class="icon-btn clear-btn" title="清除搜尋" hidden aria-label="清除搜尋">
+    </button>
+    <button type="button" class="circle-glass-btn" id="toggleSettingsBtn" title="設定與同步" aria-label="設定與同步">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Expandable Floating Search Drawer -->
+  <div class="hud-popover search-popover" id="searchPopover" hidden>
+    <div class="search-wrap-hud">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.35-4.35" />
+      </svg>
+      <input type="search" id="globalSearch" placeholder="搜尋知識庫（OpenBB、GS-001、demolab）" autocomplete="off" />
+      <button type="button" id="clearSearchBtn" class="icon-btn clear-btn" hidden aria-label="清除搜尋">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </button>
     </div>
+    <div class="search-summary" id="searchSummary" hidden></div>
+  </div>
 
-    <div class="toolbar-actions">
-      <!-- Day / Night Segmented Switch -->
+  <!-- Expandable Floating Settings & Sync Popover -->
+  <div class="hud-popover settings-popover" id="settingsPopover" hidden>
+    <div class="popover-section">
+      <span class="popover-label">日夜光影</span>
       <div class="segmented-switch" role="group" aria-label="晝夜光影模式">
         <button type="button" class="seg-btn active" data-mode="auto"><span>自動</span></button>
         <button type="button" class="seg-btn" data-mode="day"><span>日</span></button>
         <button type="button" class="seg-btn" data-mode="dusk"><span>暮</span></button>
         <button type="button" class="seg-btn" data-mode="night"><span>夜</span></button>
       </div>
-
-      <!-- 4-Season Switch -->
+    </div>
+    <div class="popover-section">
+      <span class="popover-label">四季氛圍</span>
       <div class="segmented-switch season-switch" role="group" aria-label="四季切換">
         <button type="button" class="season-btn" data-season="spring"><span>春</span></button>
         <button type="button" class="season-btn" data-season="summer"><span>夏</span></button>
         <button type="button" class="season-btn active" data-season="autumn"><span>秋</span></button>
         <button type="button" class="season-btn" data-season="winter"><span>冬</span></button>
       </div>
-
-      <div class="action-buttons">
-        <button type="button" class="ghost-btn" id="openSyncModalBtn" title="貼上 Markdown 同步"><span>同步</span></button>
-        <button type="button" class="ghost-btn" id="exportJsonBtn" title="匯出 JSON 備份"><span>匯出</span></button>
-        <button type="button" class="ghost-btn" id="importJsonBtn" title="匯入 JSON 備份"><span>匯入</span></button>
-        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
-        <button type="button" class="ghost-btn subtle" id="resetSeedBtn" title="載入預設知識庫">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-        </button>
-      </div>
     </div>
-  </header>
-
-  <!-- Camera Preset Capsule Bar -->
-  <div class="camera-bar" role="group" aria-label="3D 鏡頭快速切換">
-    <button type="button" class="cam-pill active" data-cam="all">全屋</button>
-    <button type="button" class="cam-pill" data-cam="3/F">三樓</button>
-    <button type="button" class="cam-pill" data-cam="2/F">二樓</button>
-    <button type="button" class="cam-pill" data-cam="1/F">一樓</button>
-    <button type="button" class="cam-pill" data-cam="garden">花園</button>
-    <span class="cam-hint">單指旋轉 &middot; 雙指縮放 &middot; 點擊房間或狗狗互動</span>
+    <div class="popover-section popover-actions">
+      <button type="button" class="ghost-btn" id="openSyncModalBtn">Markdown 同步</button>
+      <button type="button" class="ghost-btn" id="exportJsonBtn">匯出 JSON</button>
+      <button type="button" class="ghost-btn" id="importJsonBtn">匯入 JSON</button>
+      <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      <button type="button" class="ghost-btn subtle" id="resetSeedBtn">載入預設</button>
+    </div>
   </div>
 
-  <!-- Full-Viewport 3D Gaudí Organic Villa Stage -->
-  <main class="scene-3d-wrap">
-    <div id="villa3dContainer" class="villa-3d-container" aria-label="高蒂有機風格 3D 互動別墅">
-      <div class="loading-3d">正在建構高蒂 3D 有機別墅...</div>
+  <!-- Floating Bottom Glass Capsule Navigation Dock -->
+  <div class="hud-bottom-dock">
+    <div class="cam-row" role="group" aria-label="3D 視角切換">
+      <button type="button" class="cam-pill active" data-cam="all">全屋</button>
+      <button type="button" class="cam-pill" data-cam="3/F">3F</button>
+      <button type="button" class="cam-pill" data-cam="2/F">2F</button>
+      <button type="button" class="cam-pill" data-cam="1/F">1F</button>
+      <button type="button" class="cam-pill" data-cam="garden">花園</button>
     </div>
-    <div class="search-summary floating-search-badge" id="searchSummary" hidden></div>
-    <div class="status-sync-pill">最後同步：<strong id="statLastSync">尚未同步</strong></div>
-  </main>
-
-  <!-- Floating Bottom Quick-Jump Specialist Dock -->
-  <nav class="quick-dock" id="quickDock" aria-label="快速跳轉房間與專家"></nav>
+    <nav class="quick-dock-inner" id="quickDock" aria-label="角色快速跳轉"></nav>
+  </div>
 
   <!-- Hidden placeholder so legacy renderVilla references remain safe -->
   <div id="villaFloors" hidden></div>
 
-  <!-- Immersive Inside-Room Study Modal -->
+  <!-- Refined Dark Frosted-Glass Room Report Modal -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-  <aside class="report-drawer room-scene-modal" id="reportDrawer" aria-hidden="true" aria-label="專家房間沉浸視角">
+  <aside class="report-drawer room-scene-modal" id="reportDrawer" aria-hidden="true" aria-label="專家房間筆記面板">
     <div class="drawer-header scene-header">
       <div class="drawer-title-group">
         <div class="drawer-code" id="drawerCode">3/F &middot; AI Lab</div>
         <h2 id="drawerTitle">房間名稱</h2>
         <p class="drawer-expert-name" id="drawerExpertName">駐守專家</p>
       </div>
-      <button type="button" class="icon-btn close-drawer-btn" id="closeDrawerBtn" aria-label="離開房間">
+      <button type="button" class="icon-btn close-drawer-btn" id="closeDrawerBtn" aria-label="關閉面板">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
@@ -147,9 +156,7 @@
 
       <div class="drawer-body">
         <section class="latest-update-card">
-          <div class="section-eyebrow">
-            <span>最新更新 (Latest Update)</span>
-          </div>
+          <div class="section-eyebrow"><span>最新更新 (Latest Update)</span></div>
           <div class="latest-update-meta" id="drawerLatestDate">尚無更新</div>
           <p class="latest-update-text" id="drawerLatestSummary">此資料夾目前尚未有紀錄。</p>
         </section>
@@ -223,7 +230,7 @@
       </button>
     </div>
     <div class="modal-body">
-      <p class="modal-desc">選擇目標房間並貼上 Markdown 項目（支援 `- [標題](https://...) - 摘要` 或 `- 標題`），系統會自動解析為文件卡片。</p>
+      <p class="modal-desc">選擇目標房間並貼上 Markdown 項目，系統會自動解析為文件卡片。</p>
       <div class="form-row">
         <label for="syncRoomSelect">目標房間</label>
         <select id="syncRoomSelect"></select>
@@ -242,9 +249,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225h"></script>
+  <script src="app.js?v=20261225i"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225h";
+    import { createVilla3D } from "./villa3d.js?v=20261225i";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
@@ -262,10 +269,24 @@
     });
     window.villa3d = villa3d;
 
-    // Sync initial theme
-    villa3d.setTheme(document.body.getAttribute("data-theme") || "day");
+    villa3d.setTheme(document.body.getAttribute("data-theme") || "dusk");
 
-    // Camera preset buttons
+    // Top-right Search & Settings Popovers
+    const searchPop = document.getElementById("searchPopover");
+    const settingsPop = document.getElementById("settingsPopover");
+    document.getElementById("toggleSearchBtn").addEventListener("click", () => {
+      const open = searchPop.hidden;
+      searchPop.hidden = !open;
+      settingsPop.hidden = true;
+      if (open) document.getElementById("globalSearch").focus();
+    });
+    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+      const open = settingsPop.hidden;
+      settingsPop.hidden = !open;
+      searchPop.hidden = true;
+    });
+
+    // Camera presets
     document.querySelectorAll(".cam-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".cam-pill").forEach((b) => b.classList.remove("active"));
@@ -274,12 +295,15 @@
       });
     });
 
-    // Season buttons
+    // Seasons
+    const seasonNames = { spring: "春", summer: "夏", autumn: "秋", winter: "冬" };
     document.querySelectorAll(".season-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".season-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         villa3d.setSeason(btn.dataset.season);
+        const sLabel = document.getElementById("activeSeasonLabel");
+        if (sLabel) sLabel.textContent = seasonNames[btn.dataset.season] || "秋";
       });
     });
   </script>
