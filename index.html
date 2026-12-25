@@ -2,41 +2,36 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Second Brain 虛擬別墅總部 | Virtual Villa HQ</title>
-  <meta name="description" content="Local-First 白色落地玻璃 3 層獨立別墅 Second Brain 知識總部，零伺服器依賴，支援 JSON 匯出匯入與 Markdown 同步。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Second Brain 虛擬別墅總部 | Gaudí 3D Villa HQ</title>
+  <meta name="description" content="西班牙高蒂有機建築風格 3D 互動 Second Brain 虛擬別墅總部（Three.js + localStorage + 四季與 24 小時日夜光影）。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225e" />
+  <link rel="stylesheet" href="styles.css?v=20261225f" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body data-theme="day">
-  <!-- Ambient Sky Layer -->
-  <div class="sky-layer" id="skyLayer" aria-hidden="true">
-    <div class="sun-moon" id="sunMoon"></div>
-    <div class="stars-field" id="starsField"></div>
-    <svg class="cloud cloud-1" viewBox="0 0 180 60" fill="none">
-      <path d="M25 46H150C161 46 169 38 169 28C169 19 162 11 153 10C148 4 140 1 131 1C119 1 108 8 103 18C99 15 94 14 88 14C76 14 66 22 63 32C60 30 56 29 52 29C42 29 34 36 33 45H25Z" fill="currentColor"/>
-    </svg>
-    <svg class="cloud cloud-2" viewBox="0 0 140 48" fill="none">
-      <path d="M18 38H118C127 38 134 31 134 23C134 15 128 9 120 8C115 3 108 0 100 0C89 0 80 6 76 14C72 12 68 11 63 11C53 11 45 18 42 26C39 25 36 24 32 24C24 24 17 30 16 37H18Z" fill="currentColor"/>
-    </svg>
-  </div>
-
   <!-- Minimal Compact Top Control Bar -->
   <header class="top-bar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5L12 3l9 7.5" />
-          <path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5" />
-          <path d="M9 21v-6h6v6" />
-          <path d="M9 11h6" />
+          <path d="M3 11Q12 2 21 11" />
+          <path d="M5 10v10h14V10" />
+          <path d="M9 20v-5a3 3 0 016 0v5" />
         </svg>
       </div>
       <div class="brand-text">
-        <h1>Second Brain <span>虛擬別墅總部</span></h1>
-        <p><span id="liveClockLabel">--:--</span> &middot; <span id="activeModeLabel">日間模式</span> &middot; <strong id="statRooms">9</strong> 間房 / <strong id="statFiles">0</strong> 份筆記</p>
+        <h1>Second Brain <span>高蒂 3D 別墅</span></h1>
+        <p><span id="liveClockLabel">--:--</span> &middot; <span id="activeModeLabel">日間模式</span> &middot; <strong id="statRooms">9</strong> 區 / <strong id="statFiles">0</strong> 份筆記</p>
       </div>
     </div>
 
@@ -62,56 +57,24 @@
     <div class="toolbar-actions">
       <!-- Day / Night Segmented Switch -->
       <div class="segmented-switch" role="group" aria-label="晝夜光影模式">
-        <button type="button" class="seg-btn active" data-mode="auto" title="自動跟隨本機時間">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-          <span>自動</span>
-        </button>
-        <button type="button" class="seg-btn" data-mode="day" title="日間模式">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2" />
-          </svg>
-          <span>日</span>
-        </button>
-        <button type="button" class="seg-btn" data-mode="dusk" title="黃昏模式">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 10V2M2 18h2M20 18h2M22 22H2M16 18a4 4 0 00-8 0" />
-          </svg>
-          <span>暮</span>
-        </button>
-        <button type="button" class="seg-btn" data-mode="night" title="夜間模式">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-          </svg>
-          <span>夜</span>
-        </button>
+        <button type="button" class="seg-btn active" data-mode="auto"><span>自動</span></button>
+        <button type="button" class="seg-btn" data-mode="day"><span>日</span></button>
+        <button type="button" class="seg-btn" data-mode="dusk"><span>暮</span></button>
+        <button type="button" class="seg-btn" data-mode="night"><span>夜</span></button>
+      </div>
+
+      <!-- 4-Season Switch -->
+      <div class="segmented-switch season-switch" role="group" aria-label="四季切換">
+        <button type="button" class="season-btn" data-season="spring"><span>春</span></button>
+        <button type="button" class="season-btn" data-season="summer"><span>夏</span></button>
+        <button type="button" class="season-btn active" data-season="autumn"><span>秋</span></button>
+        <button type="button" class="season-btn" data-season="winter"><span>冬</span></button>
       </div>
 
       <div class="action-buttons">
-        <button type="button" class="ghost-btn" id="openSyncModalBtn" title="貼上 Markdown 同步">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-            <path d="M14 2v6h6M9 15l2 2 4-4" />
-          </svg>
-          <span>同步</span>
-        </button>
-        <button type="button" class="ghost-btn" id="exportJsonBtn" title="匯出 JSON 備份">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-            <path d="M7 10l5 5 5-5M12 15V3" />
-          </svg>
-          <span>匯出</span>
-        </button>
-        <button type="button" class="ghost-btn" id="importJsonBtn" title="匯入 JSON 備份">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-            <path d="M17 8l-5-5-5 5M12 3v12" />
-          </svg>
-          <span>匯入</span>
-        </button>
+        <button type="button" class="ghost-btn" id="openSyncModalBtn" title="貼上 Markdown 同步"><span>同步</span></button>
+        <button type="button" class="ghost-btn" id="exportJsonBtn" title="匯出 JSON 備份"><span>匯出</span></button>
+        <button type="button" class="ghost-btn" id="importJsonBtn" title="匯入 JSON 備份"><span>匯入</span></button>
         <input type="file" id="importFileInput" accept="application/json,.json" hidden />
         <button type="button" class="ghost-btn subtle" id="resetSeedBtn" title="載入預設知識庫">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -123,140 +86,34 @@
     </div>
   </header>
 
-  <!-- Main Mansion Hero Viewport (All 9 Rooms Clearly Visible Immediately) -->
-  <main class="scene-viewport">
-    <div class="estate-wrapper">
-      <!-- Floating Status Callout Card (Inspired by Reference #1) -->
-      <div class="hero-status-bar">
-        <div class="floating-status-pill">
-          <span class="pulse-dot"></span>
-          <span class="pill-title">別墅總部樓層</span>
-          <span class="pill-sub">3 層 × 3 間房 &middot; 最後同步：<strong id="statLastSync">尚未同步</strong></span>
-        </div>
-        <div class="search-summary" id="searchSummary" hidden></div>
-      </div>
+  <!-- Camera Preset Capsule Bar -->
+  <div class="camera-bar" role="group" aria-label="3D 鏡頭快速切換">
+    <button type="button" class="cam-pill active" data-cam="all">全屋</button>
+    <button type="button" class="cam-pill" data-cam="3/F">三樓</button>
+    <button type="button" class="cam-pill" data-cam="2/F">二樓</button>
+    <button type="button" class="cam-pill" data-cam="1/F">一樓</button>
+    <button type="button" class="cam-pill" data-cam="garden">花園</button>
+    <span class="cam-hint">單指旋轉 &middot; 雙指縮放 &middot; 點擊房間或狗狗互動</span>
+  </div>
 
-      <!-- The Mansion Stage (Mansion Centerpiece + Subtle Courtyard Strip) -->
-      <div class="estate-stage" id="estateStage">
-        <section class="villa-shell" aria-label="Second Brain 3層現代獨立別墅">
-          <!-- Pitched Gabled Roof Silhouette (Unmistakably a House!) -->
-          <div class="gable-roof" aria-hidden="true">
-            <svg viewBox="0 0 1000 84" preserveAspectRatio="none">
-              <polygon points="0,84 500,6 1000,84" class="gable-fill" />
-              <polyline points="0,84 500,6 1000,84" class="gable-outline" fill="none" />
-              <rect x="760" y="18" width="46" height="44" class="gable-chimney" />
-              <circle cx="500" cy="48" r="14" class="gable-window" />
-              <line x1="486" y1="48" x2="514" y2="48" stroke="#1F2124" stroke-width="2.5" />
-              <line x1="500" y1="34" x2="500" y2="62" stroke="#1F2124" stroke-width="2.5" />
-            </svg>
-            <span class="roof-signage">VIRTUAL VILLA HQ &middot; SECOND BRAIN</span>
-          </div>
-
-          <!-- Vertical Natural Wood-Slat Cladding Volumes -->
-          <div class="villa-wood-cladding wing-top-left" aria-hidden="true"></div>
-          <div class="villa-wood-cladding wing-mid-right" aria-hidden="true"></div>
-
-          <!-- Villa Body (3 Floors x 3 Rooms Clearly Rendered) -->
-          <div class="villa-body" id="villaFloors"></div>
-
-          <!-- Raised Stepped Entrance, Smoked Glass Railing & Canopy -->
-          <div class="villa-entry-strip" aria-hidden="true">
-            <div class="garage-wood-panel">
-              <span class="garage-label">STUDIO BASE &middot; 01</span>
-            </div>
-            <div class="entry-canopy">
-              <div class="canopy-fascia"></div>
-              <div class="canopy-soffit"></div>
-            </div>
-            <div class="entry-steps">
-              <div class="smoked-railing">
-                <div class="handrail-black"></div>
-                <div class="glass-balustrade"></div>
-              </div>
-              <div class="step-tier step-1"></div>
-              <div class="step-tier step-2"></div>
-            </div>
-          </div>
-
-          <!-- Stone-Paved Front Courtyard -->
-          <div class="courtyard-driveway" aria-hidden="true"></div>
-
-          <!-- Restored Private Garden (Always Visible on Desktop & Mobile!) -->
-          <div class="garden-yard" id="gardenZone" aria-label="私人花園與狗狗活動區">
-            <div class="garden-fence" aria-hidden="true"></div>
-            <div class="garden-tree-left" aria-hidden="true">
-              <svg viewBox="0 0 80 100" fill="none">
-                <rect x="36" y="58" width="8" height="36" fill="#6E523A" stroke="#2D2218" stroke-width="2"/>
-                <circle cx="40" cy="40" r="24" fill="#6C8C4E" stroke="#2D3D20" stroke-width="2"/>
-                <circle cx="28" cy="48" r="14" fill="#89A865"/>
-              </svg>
-            </div>
-            <div class="garden-tree-right" aria-hidden="true">
-              <svg viewBox="0 0 90 105" fill="none">
-                <rect x="41" y="60" width="8" height="38" fill="#6E523A" stroke="#2D2218" stroke-width="2"/>
-                <circle cx="45" cy="42" r="26" fill="#B5653A" stroke="#4D2A1A" stroke-width="2"/>
-                <circle cx="58" cy="48" r="14" fill="#D48B45"/>
-              </svg>
-            </div>
-            <div class="garden-bench-mini" aria-hidden="true">
-              <svg viewBox="0 0 80 34" fill="none">
-                <rect x="8" y="10" width="64" height="6" fill="#C7A782" stroke="#2D2218" stroke-width="1.5"/>
-                <rect x="8" y="18" width="64" height="5" fill="#B08D66" stroke="#2D2218" stroke-width="1.5"/>
-                <rect x="14" y="16" width="5" height="16" fill="#1F2124"/>
-                <rect x="61" y="16" width="5" height="16" fill="#1F2124"/>
-              </svg>
-            </div>
-            <div class="garden-bollard-mini b-left" aria-hidden="true"></div>
-            <div class="garden-bollard-mini b-right" aria-hidden="true"></div>
-            <div class="garden-stone-walk" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-            <span class="garden-yard-label">GARDEN &middot; 兩隻狗狗散步區</span>
-          </div>
-        </section>
-
-        <!-- Free-Roaming Dogs Layer (Husky & Golden Retriever) -->
-        <div class="pets-layer" id="petsLayer" aria-label="兩隻自由散步的狗狗">
-          <button type="button" class="pet-actor pet-husky" id="petHusky" title="哈士奇 (點擊互動)" aria-label="點擊哈士奇互動">
-            <span class="pet-bubble" id="bubbleHusky" hidden></span>
-            <span class="sleep-zzz" aria-hidden="true">
-              <svg viewBox="0 0 36 30" fill="none">
-                <text x="2" y="26" font-size="9" font-weight="700" fill="currentColor">z</text>
-                <text x="12" y="18" font-size="11" font-weight="700" fill="currentColor">z</text>
-                <text x="22" y="10" font-size="13" font-weight="700" fill="currentColor">Z</text>
-              </svg>
-            </span>
-            <span class="pet-sprite" id="spriteHusky"></span>
-          </button>
-
-          <button type="button" class="pet-actor pet-golden" id="petGolden" title="金毛尋回犬 (點擊互動)" aria-label="點擊金毛尋回犬互動">
-            <span class="pet-bubble" id="bubbleGolden" hidden></span>
-            <span class="sleep-zzz" aria-hidden="true">
-              <svg viewBox="0 0 36 30" fill="none">
-                <text x="2" y="26" font-size="9" font-weight="700" fill="currentColor">z</text>
-                <text x="12" y="18" font-size="11" font-weight="700" fill="currentColor">z</text>
-                <text x="22" y="10" font-size="13" font-weight="700" fill="currentColor">Z</text>
-              </svg>
-            </span>
-            <span class="pet-sprite" id="spriteGolden"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Subtle Autumn Edge Accents (Not overpowering the mansion) -->
-      <div class="ground-slab" aria-hidden="true">
-        <div class="stone-walkway-strip"></div>
-      </div>
+  <!-- Full-Viewport 3D Gaudí Organic Villa Stage -->
+  <main class="scene-3d-wrap">
+    <div id="villa3dContainer" class="villa-3d-container" aria-label="高蒂有機風格 3D 互動別墅">
+      <div class="loading-3d">正在建構高蒂 3D 有機別墅...</div>
     </div>
+    <div class="search-summary floating-search-badge" id="searchSummary" hidden></div>
+    <div class="status-sync-pill">最後同步：<strong id="statLastSync">尚未同步</strong></div>
   </main>
 
-  <!-- Floating Quick-Jump Specialist Dock (Inspired by Reference #1) -->
+  <!-- Floating Bottom Quick-Jump Specialist Dock -->
   <nav class="quick-dock" id="quickDock" aria-label="快速跳轉房間與專家"></nav>
 
-  <!-- Immersive Inside-Room Scene Overlay (Inspired by Reference #2) -->
+  <!-- Hidden placeholder so legacy renderVilla references remain safe -->
+  <div id="villaFloors" hidden></div>
+
+  <!-- Immersive Inside-Room Study Modal -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="report-drawer room-scene-modal" id="reportDrawer" aria-hidden="true" aria-label="專家房間沉浸視角">
-    <!-- Top Floating Close & Room Pill -->
     <div class="drawer-header scene-header">
       <div class="drawer-title-group">
         <div class="drawer-code" id="drawerCode">3/F &middot; AI Lab</div>
@@ -270,9 +127,7 @@
       </button>
     </div>
 
-    <!-- Split Layout: Left Cinematic Study Stage, Right Glass Knowledge Panel -->
     <div class="scene-split">
-      <!-- Cinematic Room Stage with Expert Portrait & VN Dialogue Box -->
       <div class="scene-stage">
         <div class="scene-window-bg" aria-hidden="true">
           <div class="scene-lattice"></div>
@@ -290,13 +145,9 @@
         </div>
       </div>
 
-      <!-- Knowledge Files & Quick Add Panel -->
       <div class="drawer-body">
         <section class="latest-update-card">
           <div class="section-eyebrow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-            </svg>
             <span>最新更新 (Latest Update)</span>
           </div>
           <div class="latest-update-meta" id="drawerLatestDate">尚無更新</div>
@@ -305,12 +156,7 @@
 
         <section class="drawer-section">
           <div class="section-head">
-            <div class="section-eyebrow">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
-              </svg>
-              <span>已儲存文件清單 (Saved Files)</span>
-            </div>
+            <div class="section-eyebrow"><span>已儲存文件清單 (Saved Files)</span></div>
             <span class="count-badge" id="drawerFileCount">0</span>
           </div>
           <div class="files-list" id="drawerFilesList"></div>
@@ -318,12 +164,7 @@
 
         <section class="drawer-section add-form-section">
           <div class="section-head">
-            <div class="section-eyebrow">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span id="formModeTitle">快速新增紀錄</span>
-            </div>
+            <div class="section-eyebrow"><span id="formModeTitle">快速新增紀錄</span></div>
             <button type="button" class="text-btn" id="cancelEditBtn" hidden>取消編輯</button>
           </div>
           <form id="fileForm" class="quick-form">
@@ -362,10 +203,6 @@
               <input type="text" id="fileTagsInput" placeholder="AI, OpenBB, Research" />
             </div>
             <button type="submit" class="primary-btn" id="saveFileBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-                <path d="M17 21v-8H7v8M7 3v5h8" />
-              </svg>
               <span id="saveBtnLabel">儲存至 localStorage</span>
             </button>
           </form>
@@ -393,7 +230,7 @@
       </div>
       <div class="form-row">
         <label for="markdownInput">Markdown 內容</label>
-        <textarea id="markdownInput" rows="7" placeholder="- [OpenBB Platform](https://github.com/OpenBB-finance/OpenBB) - 開源投資研究平台&#10;- Wyckoff 吸籌階段檢核清單 #Trading #Wyckoff"></textarea>
+        <textarea id="markdownInput" rows="7" placeholder="- [OpenBB Platform](https://github.com/OpenBB-finance/OpenBB) - 開源投資研究平台"></textarea>
       </div>
       <div class="modal-actions">
         <button type="button" class="ghost-btn" id="cancelSyncBtn">取消</button>
@@ -405,6 +242,46 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225a"></script>
+  <script src="app.js?v=20261225f"></script>
+  <script type="module">
+    import { createVilla3D } from "./villa3d.js?v=20261225f";
+
+    const container = document.getElementById("villa3dContainer");
+    const dogToastMap = {
+      husky: "哈士奇開心地跳了一下（汪！記得飲水伸展一下）",
+      golden: "金毛尋回犬搖尾巴望住你（今天在花園曬太陽很舒服）"
+    };
+
+    const villa3d = createVilla3D(container, {
+      onSelectRoom: (roomId) => {
+        if (window.openVillaRoom) window.openVillaRoom(roomId);
+      },
+      onSelectDog: (dogKey) => {
+        if (window.showVillaToast) window.showVillaToast(dogToastMap[dogKey] || "汪！");
+      }
+    });
+    window.villa3d = villa3d;
+
+    // Sync initial theme
+    villa3d.setTheme(document.body.getAttribute("data-theme") || "day");
+
+    // Camera preset buttons
+    document.querySelectorAll(".cam-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cam-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        villa3d.focusCamera(btn.dataset.cam);
+      });
+    });
+
+    // Season buttons
+    document.querySelectorAll(".season-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".season-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        villa3d.setSeason(btn.dataset.season);
+      });
+    });
+  </script>
 </body>
 </html>

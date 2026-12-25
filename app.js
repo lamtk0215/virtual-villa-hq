@@ -515,6 +515,9 @@
     document.querySelectorAll(".pet-actor").forEach((pet) => {
       pet.classList.toggle("sleeping", isNight);
     });
+    if (window.villa3d && typeof window.villa3d.setTheme === "function") {
+      window.villa3d.setTheme(effective);
+    }
   }
 
   function updateClock() {
@@ -1144,6 +1147,11 @@
   updateClock();
   setInterval(updateClock, 30000);
   renderVilla();
-  initDogs();
+  if (document.getElementById("spriteHusky") && document.getElementById("spriteGolden")) {
+    initDogs();
+  }
   wireEvents();
+
+  window.openVillaRoom = openDrawer;
+  window.showVillaToast = showToast;
 })();
