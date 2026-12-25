@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225z" />
+  <link rel="stylesheet" href="styles.css?v=20261226a" />
   <script type="importmap">
     {
       "imports": {
@@ -161,6 +161,13 @@
         <button type="button" class="rv-btn active" data-room-view="room">房間視圖</button>
         <button type="button" class="rv-btn" data-room-view="list">清單視圖</button>
       </div>
+      <button type="button" id="wealthEnvelopeBtn" class="envelope-btn header-envelope-btn" hidden title="每日整合提示（未讀信封）" aria-label="每日整合提示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="3" />
+          <path d="M2 7l10 6 10-6" />
+        </svg>
+        <span class="env-badge" hidden>0</span>
+      </button>
       <button type="button" class="icon-btn close-drawer-btn" id="closeDrawerBtn" aria-label="關閉面板">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M18 6L6 18M6 6l12 12" />
@@ -183,25 +190,6 @@
           <div class="interior-zone-label">Memo 牆 &middot; 筆記與最新更新</div>
           <div class="memo-grid" id="roomMemoBoard"></div>
         </div>
-      </div>
-
-      <!-- Center Focal Point: Specialist at Desk + Frosted Speech Bubble -->
-      <div class="interior-center-stage">
-        <div class="interior-avatar" id="interiorAvatar"></div>
-        <div class="interior-bubble">
-          <div class="dialogue-speaker">
-            <span class="diamond-accent"></span>
-            <span id="interiorSpeakerName">專家</span>
-          </div>
-          <p id="interiorGreeting"></p>
-        </div>
-        <button type="button" id="wealthEnvelopeBtn" class="envelope-btn" hidden title="每日整合提示（未讀信封）" aria-label="每日整合提示">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="3" />
-            <path d="M2 7l10 6 10-6" />
-          </svg>
-          <span class="env-badge" hidden>0</span>
-        </button>
       </div>
 
       <!-- Slide-up Selection Panel when clicking a Book or Memo -->
@@ -345,6 +333,17 @@
         <input type="text" id="bookTitleInput" required />
       </div>
       <div class="form-row">
+        <label>書脊顏色</label>
+        <div class="book-color-picker" id="bookColorPicker" role="radiogroup" aria-label="選擇書脊顏色">
+          <button type="button" class="book-color-swatch active" data-color="#334a66" style="background:#334a66;" aria-label="海藍"></button>
+          <button type="button" class="book-color-swatch" data-color="#7a3b3e" style="background:#7a3b3e;" aria-label="酒紅"></button>
+          <button type="button" class="book-color-swatch" data-color="#9e8562" style="background:#9e8562;" aria-label="暖沙"></button>
+          <button type="button" class="book-color-swatch" data-color="#47545e" style="background:#47545e;" aria-label="石板灰"></button>
+          <button type="button" class="book-color-swatch" data-color="#4d6448" style="background:#4d6448;" aria-label="鼠尾草綠"></button>
+          <button type="button" class="book-color-swatch" data-color="#5f4c69" style="background:#5f4c69;" aria-label="灰紫"></button>
+        </div>
+      </div>
+      <div class="form-row">
         <label for="bookUrlInput">Google Drive 或外部連結（選填）</label>
         <input type="url" id="bookUrlInput" placeholder="https://drive.google.com/drive/folders/..." />
       </div>
@@ -440,10 +439,33 @@
     <div class="ht-meta" id="htMeta"></div>
   </div>
 
+  <!-- Memo Article Reader Modal -->
+  <div class="modal-backdrop" id="articleModalBackdrop" hidden></div>
+  <div class="modal-dialog article-modal" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="articleModalTitle" hidden>
+    <div class="modal-header">
+      <div class="article-head-meta">
+        <span class="article-type-badge" id="articleTypeBadge">Note</span>
+        <span class="article-date" id="articleDate"></span>
+      </div>
+      <button type="button" class="icon-btn" id="closeArticleModalBtn" aria-label="關閉閱讀視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <h2 id="articleModalTitle" class="article-title">筆記標題</h2>
+      <div id="articleBody" class="article-body"></div>
+      <div class="article-actions">
+        <a id="articleOpenUrlBtn" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer" hidden style="text-decoration:none;display:inline-flex;align-items:center;">前往原始連結</a>
+        <button type="button" class="ghost-btn" id="articleEditBtn">編輯</button>
+        <button type="button" class="ghost-btn subtle" id="articleDeleteBtn">刪除</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261225z"></script>
+  <script type="module" src="app.js?v=20261226a"></script>
   <script type="module">
     import { createVilla3D } from "./villa3d.js?v=20261225y";
 

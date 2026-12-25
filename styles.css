@@ -2690,3 +2690,160 @@ button.brand-pill:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* =========================================================
+   Room Detail View Upgrades: Add Book, Shelf Trinkets,
+   Article Reader Modal & Header-Pinned Unread Envelope
+   ========================================================= */
+.header-envelope-btn {
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+}
+
+.header-envelope-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.book-add-slot {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1.5px dashed rgba(246, 213, 152, 0.5) !important;
+  color: rgba(246, 213, 152, 0.9);
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.book-add-slot:hover {
+  background: rgba(246, 213, 152, 0.14) !important;
+  border-color: #f6d598 !important;
+}
+
+.book-add-plus {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.shelf-decor-group {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  padding-left: 10px;
+  opacity: 0.92;
+}
+
+.shelf-trinket {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  transition: transform 0.2s ease;
+}
+
+.shelf-trinket:hover {
+  transform: translateY(-3px);
+}
+
+.shelf-trinket svg {
+  width: 100%;
+  height: 100%;
+}
+
+.book-color-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.book-color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.book-color-swatch.active {
+  border-color: #ffffff;
+  transform: scale(1.14);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+/* Article Reader Modal */
+.article-modal {
+  max-width: 560px;
+  width: min(94vw, 560px);
+}
+
+.article-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.article-type-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(246, 213, 152, 0.2);
+  color: #f6d598;
+}
+
+.article-date {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.article-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.article-body {
+  max-height: 52vh;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(241, 245, 249, 0.9);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.article-body h3,
+.article-body h4 {
+  margin: 10px 0 4px;
+  color: #f6d598;
+}
+
+.article-body p {
+  margin: 0 0 6px;
+}
+
+.article-body .md-bullet {
+  padding-left: 8px;
+  margin-bottom: 4px;
+}
+
+.article-body code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}

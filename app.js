@@ -725,21 +725,57 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     });
   }
 
+  /* =========================================================
+     Themed Minimalist SVG Shelf Trinkets (Zero Mobile Emojis)
+     ========================================================= */
+  const SHELF_DECOR_SVGS = {
+    "ai-lab": [
+      `<svg viewBox="0 0 48 48" fill="none"><rect x="12" y="14" width="24" height="20" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><line x1="24" y1="7" x2="24" y2="14" stroke="#334155" stroke-width="2"/><circle cx="24" cy="6" r="3" fill="#38bdf8"/><rect x="17" y="21" width="5" height="5" rx="1.5" fill="#0ea5e9"/><rect x="26" y="21" width="5" height="5" rx="1.5" fill="#0ea5e9"/><rect x="16" y="34" width="16" height="8" rx="3" fill="#94a3b8"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="10" stroke="#94a3b8" stroke-width="4" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="4" fill="#38bdf8"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><path d="M24 8l6 14v10l-6 4-6-4V22l6-14Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><circle cx="24" cy="22" r="3" fill="#38bdf8"/><path d="M18 28l-4 5h4M30 28l4 5h-4" stroke="#f97316" stroke-width="2"/></svg>`
+    ],
+    australia: [
+      `<svg viewBox="0 0 48 48" fill="none"><circle cx="14" cy="18" r="6" fill="#94a3b8"/><circle cx="34" cy="18" r="6" fill="#94a3b8"/><circle cx="24" cy="25" r="11" fill="#cbd5e1"/><ellipse cx="24" cy="28" rx="3.5" ry="5" fill="#334155"/><circle cx="19" cy="23" r="1.8" fill="#1e293b"/><circle cx="29" cy="23" r="1.8" fill="#1e293b"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><rect x="18" y="30" width="12" height="10" rx="2" fill="#b45309"/><path d="M24 30V18M24 22c-5-2-8-6-6-10 4 1 6 5 6 10ZM24 24c5-2 8-6 6-10-4 1-6 5-6 10Z" fill="#6ee7b7" stroke="#065f46" stroke-width="1.5"/></svg>`
+    ],
+    trading: [
+      `<svg viewBox="0 0 48 48" fill="none"><circle cx="16" cy="15" r="4" fill="#92400e"/><circle cx="32" cy="15" r="4" fill="#92400e"/><circle cx="24" cy="24" r="11" fill="#b45309"/><ellipse cx="24" cy="27" rx="5" ry="3.5" fill="#fde68a"/><circle cx="24" cy="26" r="1.6" fill="#451a03"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="34" rx="11" ry="4" fill="#eab308"/><ellipse cx="24" cy="28" rx="11" ry="4" fill="#facc15"/><ellipse cx="24" cy="22" rx="11" ry="4" fill="#fde047"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><path d="M14 10h20l-8 14 8 14H14l8-14-8-14Z" fill="rgba(251,191,36,0.28)" stroke="#fbbf24" stroke-width="2"/></svg>`
+    ],
+    "career-brand": [
+      `<svg viewBox="0 0 48 48" fill="none"><path d="M15 20l3-9 6 6 6-6 3 9" fill="#d97706"/><circle cx="24" cy="26" r="11" fill="#f59e0b"/><path d="M14 28c2 6 6 9 10 9s8-3 10-9c-4 1-7-1-10-4-3 3-6 5-10 4Z" fill="#fef3c7"/><circle cx="24" cy="26" r="2" fill="#451a03"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><path d="M16 12h16v8a8 8 0 0 1-16 0v-8Z" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><path d="M24 28v8M18 36h12" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>`
+    ],
+    wealth: [
+      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="26" rx="10" ry="13" fill="#334155"/><ellipse cx="24" cy="29" rx="6.5" ry="9" fill="#f8fafc"/><path d="M21 21l3 3 3-3Z" fill="#f59e0b"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><rect x="11" y="18" width="26" height="18" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1.8"/><circle cx="24" cy="27" r="3" fill="#fbbf24"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><circle cx="17" cy="24" r="6" stroke="#fbbf24" stroke-width="2.8"/><path d="M23 24h14M32 24v5M36 24v4" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/></svg>`
+    ],
+    articulation: [
+      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="26" rx="11" ry="12" fill="#92400e"/><circle cx="20" cy="23" r="3.5" fill="#fef3c7"/><circle cx="28" cy="23" r="3.5" fill="#fef3c7"/><path d="M22 27l2 3 2-3Z" fill="#f59e0b"/></svg>`,
+      `<svg viewBox="0 0 48 48" fill="none"><rect x="13" y="12" width="22" height="26" rx="3" fill="#64748b"/><path d="M18 20h12M18 26h9" stroke="#f8fafc" stroke-width="2"/></svg>`
+    ],
+    philosophy: [
+      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="30" rx="12" ry="6" fill="#cbd5e1"/><path d="M14 28c0-6 5-10 10-10s10 4 10 10" fill="#e2e8f0"/><path d="M20 13c0-2 2-3 2-5M27 13c0-2 2-3 2-5" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>`
+    ],
+    tax: [
+      `<svg viewBox="0 0 48 48" fill="none"><circle cx="21" cy="21" r="8" stroke="#cbd5e1" stroke-width="2.5"/><path d="M27 27l8 8" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/></svg>`
+    ],
+    "travel-life": [
+      `<svg viewBox="0 0 48 48" fill="none"><rect x="10" y="17" width="28" height="19" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.8"/><circle cx="24" cy="26.5" r="5.5" fill="#38bdf8" stroke="#f8fafc" stroke-width="2"/></svg>`
+    ]
+  };
+
   function renderRoomInterior(room) {
-    const av = document.getElementById("interiorAvatar");
-    const sp = document.getElementById("interiorSpeakerName");
-    const gr = document.getElementById("interiorGreeting");
     const shelf = document.getElementById("roomBookshelf");
     const board = document.getElementById("roomMemoBoard");
     const selPanel = document.getElementById("roomSelectionPanel");
     const envBtn = document.getElementById("wealthEnvelopeBtn");
     if (!shelf || !board) return;
     if (selPanel) selPanel.hidden = true;
-    if (av) av.innerHTML = EXPERT_SVGS[room.svgKey] || "";
-    if (sp) sp.textContent = room.expertName;
-    if (gr) gr.textContent = `「${room.greeting}」`;
 
-    // Wealth HQ glowing unread envelope
+    // Wealth HQ glowing unread envelope (always pinned at top-right header)
     if (envBtn) {
       const isWealth = room.id === "wealth";
       envBtn.hidden = !isWealth;
@@ -758,82 +794,75 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     const spinePalette = ["#334a66", "#7a3b3e", "#9e8562", "#47545e", "#4d6448", "#5f4c69"];
     shelf.innerHTML = "";
 
-    if (Array.isArray(room.books) && room.books.length > 0) {
-      room.books.forEach((book, i) => {
-        const wrap = document.createElement("div");
-        wrap.className = "book-spine-wrap";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "book-spine" + (book.url ? " is-bound" : "");
-        btn.style.background = spinePalette[i % spinePalette.length];
-        btn.style.height = `${96 + (i % 3) * 12}px`;
-        btn.title = book.url
-          ? `${book.title} — 點擊開啟已綁定連結`
-          : book.isAppPortfolio
-            ? `${book.title} — 點擊開啟 App 卡片牆`
-            : `${book.title} — 尚未綁定連結，點擊設定`;
+    const books = Array.isArray(room.books) ? room.books : [];
+    books.forEach((book, i) => {
+      const wrap = document.createElement("div");
+      wrap.className = "book-spine-wrap";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "book-spine" + (book.url ? " is-bound" : "");
+      btn.style.background = book.color || spinePalette[i % spinePalette.length];
+      btn.style.height = `${96 + (i % 3) * 12}px`;
+      btn.title = book.url
+        ? `${book.title} — 點擊開啟已綁定連結`
+        : book.isAppPortfolio
+          ? `${book.title} — 點擊開啟 App 卡片牆`
+          : `${book.title} — 尚未綁定連結，點擊設定`;
 
-        const countText = book.isAppPortfolio
-          ? `${(book.apps || []).length}`
-          : book.url ? "LINK" : "+";
+      const countText = book.isAppPortfolio
+        ? `${(book.apps || []).length}`
+        : book.url ? "LINK" : "+";
 
-        btn.innerHTML = `
-          ${book.url ? `<span class="book-bound-dot" aria-label="已綁定連結"></span>` : ""}
-          <span class="book-spine-title">${escapeHtml(book.title)}</span>
-          <span class="book-spine-count">${escapeHtml(countText)}</span>
-        `;
-        btn.addEventListener("click", () => {
-          if (book.isAppPortfolio) {
-            openAppPortfolioPanel(room, book);
-          } else if (book.url && book.url.trim()) {
-            window.open(book.url.trim(), "_blank", "noopener,noreferrer");
-          } else {
-            openBookModal(room, book);
-          }
-        });
-
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "book-edit-trigger";
-        editBtn.title = "重新命名或綁定連結";
-        editBtn.setAttribute("aria-label", `編輯 ${book.title}`);
-        editBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
-        editBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
+      btn.innerHTML = `
+        ${book.url ? `<span class="book-bound-dot" aria-label="已綁定連結"></span>` : ""}
+        <span class="book-spine-title">${escapeHtml(book.title)}</span>
+        <span class="book-spine-count">${escapeHtml(countText)}</span>
+      `;
+      btn.addEventListener("click", () => {
+        if (book.isAppPortfolio) {
+          openAppPortfolioPanel(room, book);
+        } else if (book.url && book.url.trim()) {
+          window.open(book.url.trim(), "_blank", "noopener,noreferrer");
+        } else {
           openBookModal(room, book);
-        });
+        }
+      });
 
-        wrap.appendChild(btn);
-        wrap.appendChild(editBtn);
-        shelf.appendChild(wrap);
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "book-edit-trigger";
+      editBtn.title = "重新命名或綁定連結";
+      editBtn.setAttribute("aria-label", `編輯 ${book.title}`);
+      editBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openBookModal(room, book);
       });
-    } else {
-      const groups = new Map();
-      room.files.forEach((f) => {
-        const key = (f.tags && f.tags.length > 0 ? f.tags[0] : f.type || "Note").trim();
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(f);
-      });
-      if (groups.size === 0) {
-        shelf.innerHTML = `<div class="empty-files" style="width:100%;margin-bottom:12px;">書櫃暫時空白</div>`;
-      } else {
-        let i = 0;
-        groups.forEach((files, label) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "book-spine";
-          btn.style.background = spinePalette[i % spinePalette.length];
-          btn.style.height = `${88 + (i % 3) * 14}px`;
-          btn.innerHTML = `<span class="book-spine-title">${escapeHtml(label)}</span><span class="book-spine-count">${files.length}</span>`;
-          btn.addEventListener("click", () => {
-            shelf.querySelectorAll(".book-spine").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            openSelPanel(`分類書本：${label}（${files.length} 份）`, files);
-          });
-          shelf.appendChild(btn);
-          i++;
-        });
-      }
+
+      wrap.appendChild(btn);
+      wrap.appendChild(editBtn);
+      shelf.appendChild(wrap);
+    });
+
+    // "＋ 新增書本" dashed book slot (available in ALL rooms)
+    const addBookBtn = document.createElement("button");
+    addBookBtn.type = "button";
+    addBookBtn.className = "book-spine book-add-slot";
+    addBookBtn.style.height = "96px";
+    addBookBtn.title = "新增書本 / 資料夾";
+    addBookBtn.innerHTML = `<span class="book-add-plus">+</span><span class="book-spine-title">新增書本</span>`;
+    addBookBtn.addEventListener("click", () => openBookModal(room, null));
+    shelf.appendChild(addBookBtn);
+
+    // Dynamic themed SVG figurines filling empty shelf space
+    const decorList = SHELF_DECOR_SVGS[room.id] || [];
+    const maxDecor = Math.max(0, decorList.length - Math.max(0, books.length - 4));
+    if (maxDecor > 0) {
+      const decorWrap = document.createElement("div");
+      decorWrap.className = "shelf-decor-group";
+      decorWrap.setAttribute("aria-hidden", "true");
+      decorWrap.innerHTML = decorList.slice(0, maxDecor).map((svg) => `<span class="shelf-trinket">${svg}</span>`).join("");
+      shelf.appendChild(decorWrap);
     }
 
     const activeQuery = (document.getElementById("globalSearch").value || "").trim().toLowerCase();
@@ -857,7 +886,7 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
           <span class="memo-note-title">${escapeHtml(f.title)}</span>
           <span class="memo-note-date">${escapeHtml(f.date || "")}</span>
         `;
-        note.addEventListener("click", () => openSelPanel(`Memo 便條：${f.title}`, [f]));
+        note.addEventListener("click", () => openArticleModal(room, f));
         board.appendChild(note);
       });
     }
@@ -868,20 +897,81 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
   }
 
   /* =========================================================
-     Book Edit / Bind Google Drive Link Modal
+     Memo Article Reader Modal (simple Markdown rendering)
+     ========================================================= */
+  let activeArticleCtx = null;
+
+  function renderSimpleMarkdown(text) {
+    const safe = escapeHtml(text || "");
+    const lines = safe.split(/\r?\n/);
+    return lines.map((line) => {
+      if (line.startsWith("### ")) return `<h4>${line.slice(4)}</h4>`;
+      if (line.startsWith("## ")) return `<h3>${line.slice(3)}</h3>`;
+      if (line.startsWith("# ")) return `<h3>${line.slice(2)}</h3>`;
+      if (line.startsWith("- ") || line.startsWith("* ")) return `<div class="md-bullet">&bull; ${line.slice(2)}</div>`;
+      const formatted = line
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+      return formatted.trim() === "" ? "<br/>" : `<p>${formatted}</p>`;
+    }).join("");
+  }
+
+  function openArticleModal(room, file) {
+    activeArticleCtx = { room, file };
+    const modal = document.getElementById("articleModal");
+    const backdrop = document.getElementById("articleModalBackdrop");
+    if (!modal || !backdrop) return;
+    document.getElementById("articleTypeBadge").textContent = file.type || "Note";
+    document.getElementById("articleDate").textContent = file.date || "";
+    document.getElementById("articleModalTitle").textContent = file.title || "";
+    const content = file.content || file.summary || "（此筆記尚未填寫詳細內文）";
+    document.getElementById("articleBody").innerHTML = renderSimpleMarkdown(content);
+    const urlBtn = document.getElementById("articleOpenUrlBtn");
+    if (urlBtn) {
+      if (file.url && file.url.trim()) {
+        urlBtn.href = file.url.trim();
+        urlBtn.hidden = false;
+      } else {
+        urlBtn.hidden = true;
+      }
+    }
+    backdrop.hidden = false;
+    modal.hidden = false;
+  }
+
+  function closeArticleModal() {
+    const modal = document.getElementById("articleModal");
+    const backdrop = document.getElementById("articleModalBackdrop");
+    if (modal) modal.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    activeArticleCtx = null;
+  }
+
+  /* =========================================================
+     Book Edit / Create / Bind Google Drive Link Modal
      ========================================================= */
   let editingBookCtx = null;
+  let selectedBookColor = "#334a66";
+
+  function syncBookColorSwatches(color) {
+    selectedBookColor = color || "#334a66";
+    document.querySelectorAll(".book-color-swatch").forEach((sw) => {
+      sw.classList.toggle("active", sw.dataset.color === selectedBookColor);
+    });
+  }
 
   function openBookModal(room, book) {
     editingBookCtx = { room, book };
     const modal = document.getElementById("bookModal");
     const backdrop = document.getElementById("bookModalBackdrop");
     if (!modal || !backdrop) return;
-    document.getElementById("bookTitleInput").value = book.title || "";
-    document.getElementById("bookUrlInput").value = book.url || "";
-    document.getElementById("bookDescInput").value = book.description || "";
+    document.getElementById("bookModalTitle").textContent = book ? "編輯書本 / 綁定 Google Drive 連結" : "新增書本 / 資料夾";
+    document.getElementById("bookTitleInput").value = book ? (book.title || "") : "";
+    document.getElementById("bookUrlInput").value = book ? (book.url || "") : "";
+    document.getElementById("bookDescInput").value = book ? (book.description || "") : "";
+    syncBookColorSwatches(book && book.color ? book.color : "#334a66");
     const openLinkBtn = document.getElementById("bookOpenLinkBtn");
-    if (openLinkBtn) openLinkBtn.hidden = !(book.url && book.url.trim());
+    if (openLinkBtn) openLinkBtn.hidden = !(book && book.url && book.url.trim());
     backdrop.hidden = false;
     modal.hidden = false;
   }
@@ -1596,18 +1686,66 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
         if (u) window.open(u, "_blank", "noopener,noreferrer");
       });
     }
+    document.querySelectorAll(".book-color-swatch").forEach((sw) => {
+      sw.addEventListener("click", () => syncBookColorSwatches(sw.dataset.color));
+    });
     if (bookForm) {
       bookForm.addEventListener("submit", (e) => {
         e.preventDefault();
         if (!editingBookCtx) return;
         const { room, book } = editingBookCtx;
-        book.title = document.getElementById("bookTitleInput").value.trim() || book.title;
-        book.url = document.getElementById("bookUrlInput").value.trim();
-        book.description = document.getElementById("bookDescInput").value.trim();
+        const title = document.getElementById("bookTitleInput").value.trim();
+        const url = document.getElementById("bookUrlInput").value.trim();
+        const description = document.getElementById("bookDescInput").value.trim();
+        if (!title) return;
+        if (book) {
+          book.title = title;
+          book.url = url;
+          book.description = description;
+          book.color = selectedBookColor;
+        } else {
+          if (!Array.isArray(room.books)) room.books = [];
+          room.books.push({
+            id: `bk-${Date.now()}`,
+            title,
+            url,
+            description,
+            color: selectedBookColor
+          });
+        }
         saveState();
         renderRoomInterior(room);
         closeBookModal();
-        showToast("已儲存書本設定至本機 localStorage");
+        showToast(book ? "已更新書本設定（localStorage）" : "已新增書本至本機書櫃");
+      });
+    }
+
+    // Memo Article Reader Modal
+    const closeArtBtn = document.getElementById("closeArticleModalBtn");
+    const artBackdrop = document.getElementById("articleModalBackdrop");
+    const artEditBtn = document.getElementById("articleEditBtn");
+    const artDeleteBtn = document.getElementById("articleDeleteBtn");
+    if (closeArtBtn) closeArtBtn.addEventListener("click", closeArticleModal);
+    if (artBackdrop) artBackdrop.addEventListener("click", closeArticleModal);
+    if (artEditBtn) {
+      artEditBtn.addEventListener("click", () => {
+        if (!activeArticleCtx) return;
+        const { file } = activeArticleCtx;
+        closeArticleModal();
+        setRoomViewMode("list");
+        if (typeof startEditFile === "function") startEditFile(file);
+      });
+    }
+    if (artDeleteBtn) {
+      artDeleteBtn.addEventListener("click", () => {
+        if (!activeArticleCtx) return;
+        const { room, file } = activeArticleCtx;
+        room.files = (room.files || []).filter((f) => f.id !== file.id);
+        saveState();
+        closeArticleModal();
+        renderRoomInterior(room);
+        renderVilla();
+        showToast("已刪除筆記");
       });
     }
 
