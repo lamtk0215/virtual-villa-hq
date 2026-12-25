@@ -2847,3 +2847,38 @@ button.brand-pill:hover {
   gap: 8px;
   margin-top: 14px;
 }
+
+/* =========================================================
+   3D Glass Voxel Figurine Slots on Bookshelf Right Side
+   ========================================================= */
+.shelf-decor-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-left: auto;
+  padding-left: 12px;
+  padding-bottom: 0;
+}
+
+.shelf-figurine {
+  height: 124px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  transition: transform 0.22s ease, filter 0.22s ease;
+  pointer-events: auto;
+}
+
+.shelf-figurine:hover {
+  transform: translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55)) brightness(1.05);
+}
+
+@media (max-width: 520px) {
+  .shelf-figurine {
+    height: 110px;
+    max-width: 96px;
+  }
+}

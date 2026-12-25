@@ -726,44 +726,37 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
   }
 
   /* =========================================================
-     Themed Minimalist SVG Shelf Trinkets (Zero Mobile Emojis)
+     3D Glass Voxel Figurine Image Slots (Front-facing PNGs)
+     Drop transparent PNGs into public/assets/decor/<room-id>/
      ========================================================= */
-  const SHELF_DECOR_SVGS = {
+  const SHELF_DECOR_IMAGES = {
     "ai-lab": [
-      `<svg viewBox="0 0 48 48" fill="none"><rect x="12" y="14" width="24" height="20" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><line x1="24" y1="7" x2="24" y2="14" stroke="#334155" stroke-width="2"/><circle cx="24" cy="6" r="3" fill="#38bdf8"/><rect x="17" y="21" width="5" height="5" rx="1.5" fill="#0ea5e9"/><rect x="26" y="21" width="5" height="5" rx="1.5" fill="#0ea5e9"/><rect x="16" y="34" width="16" height="8" rx="3" fill="#94a3b8"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="10" stroke="#94a3b8" stroke-width="4" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="4" fill="#38bdf8"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><path d="M24 8l6 14v10l-6 4-6-4V22l6-14Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><circle cx="24" cy="22" r="3" fill="#38bdf8"/><path d="M18 28l-4 5h4M30 28l4 5h-4" stroke="#f97316" stroke-width="2"/></svg>`
-    ],
-    australia: [
-      `<svg viewBox="0 0 48 48" fill="none"><circle cx="14" cy="18" r="6" fill="#94a3b8"/><circle cx="34" cy="18" r="6" fill="#94a3b8"/><circle cx="24" cy="25" r="11" fill="#cbd5e1"/><ellipse cx="24" cy="28" rx="3.5" ry="5" fill="#334155"/><circle cx="19" cy="23" r="1.8" fill="#1e293b"/><circle cx="29" cy="23" r="1.8" fill="#1e293b"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><rect x="18" y="30" width="12" height="10" rx="2" fill="#b45309"/><path d="M24 30V18M24 22c-5-2-8-6-6-10 4 1 6 5 6 10ZM24 24c5-2 8-6 6-10-4 1-6 5-6 10Z" fill="#6ee7b7" stroke="#065f46" stroke-width="1.5"/></svg>`
-    ],
-    trading: [
-      `<svg viewBox="0 0 48 48" fill="none"><circle cx="16" cy="15" r="4" fill="#92400e"/><circle cx="32" cy="15" r="4" fill="#92400e"/><circle cx="24" cy="24" r="11" fill="#b45309"/><ellipse cx="24" cy="27" rx="5" ry="3.5" fill="#fde68a"/><circle cx="24" cy="26" r="1.6" fill="#451a03"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="34" rx="11" ry="4" fill="#eab308"/><ellipse cx="24" cy="28" rx="11" ry="4" fill="#facc15"/><ellipse cx="24" cy="22" rx="11" ry="4" fill="#fde047"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><path d="M14 10h20l-8 14 8 14H14l8-14-8-14Z" fill="rgba(251,191,36,0.28)" stroke="#fbbf24" stroke-width="2"/></svg>`
-    ],
-    "career-brand": [
-      `<svg viewBox="0 0 48 48" fill="none"><path d="M15 20l3-9 6 6 6-6 3 9" fill="#d97706"/><circle cx="24" cy="26" r="11" fill="#f59e0b"/><path d="M14 28c2 6 6 9 10 9s8-3 10-9c-4 1-7-1-10-4-3 3-6 5-10 4Z" fill="#fef3c7"/><circle cx="24" cy="26" r="2" fill="#451a03"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><path d="M16 12h16v8a8 8 0 0 1-16 0v-8Z" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><path d="M24 28v8M18 36h12" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>`
-    ],
-    wealth: [
-      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="26" rx="10" ry="13" fill="#334155"/><ellipse cx="24" cy="29" rx="6.5" ry="9" fill="#f8fafc"/><path d="M21 21l3 3 3-3Z" fill="#f59e0b"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><rect x="11" y="18" width="26" height="18" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1.8"/><circle cx="24" cy="27" r="3" fill="#fbbf24"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><circle cx="17" cy="24" r="6" stroke="#fbbf24" stroke-width="2.8"/><path d="M23 24h14M32 24v5M36 24v4" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/></svg>`
+      { file: "robot-figurine.png", alt: "小智機械人 3D 玻璃公仔" },
+      { file: "mini-rocket.png", alt: "迷你火箭 3D 玻璃擺設" }
     ],
     articulation: [
-      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="26" rx="11" ry="12" fill="#92400e"/><circle cx="20" cy="23" r="3.5" fill="#fef3c7"/><circle cx="28" cy="23" r="3.5" fill="#fef3c7"/><path d="M22 27l2 3 2-3Z" fill="#f59e0b"/></svg>`,
-      `<svg viewBox="0 0 48 48" fill="none"><rect x="13" y="12" width="22" height="26" rx="3" fill="#64748b"/><path d="M18 20h12M18 26h9" stroke="#f8fafc" stroke-width="2"/></svg>`
+      { file: "owl-figurine.png", alt: "博士貓頭鷹 3D 玻璃公仔" }
     ],
     philosophy: [
-      `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="30" rx="12" ry="6" fill="#cbd5e1"/><path d="M14 28c0-6 5-10 10-10s10 4 10 10" fill="#e2e8f0"/><path d="M20 13c0-2 2-3 2-5M27 13c0-2 2-3 2-5" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>`
+      { file: "fox-figurine.png", alt: "禪意小狐狸 3D 玻璃公仔" }
+    ],
+    trading: [
+      { file: "bear-figurine.png", alt: "交易員小熊 3D 玻璃公仔" }
     ],
     tax: [
-      `<svg viewBox="0 0 48 48" fill="none"><circle cx="21" cy="21" r="8" stroke="#cbd5e1" stroke-width="2.5"/><path d="M27 27l8 8" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/></svg>`
+      { file: "cat-figurine.png", alt: "軍師貓咪 3D 玻璃公仔" }
+    ],
+    wealth: [
+      { file: "penguin-figurine.png", alt: "管家企鵝 3D 玻璃公仔" }
+    ],
+    "career-brand": [
+      { file: "shiba-figurine.png", alt: "經紀人柴犬 3D 玻璃公仔" }
+    ],
+    australia: [
+      { file: "koala-figurine.png", alt: "澳洲樹熊 3D 玻璃公仔" }
     ],
     "travel-life": [
-      `<svg viewBox="0 0 48 48" fill="none"><rect x="10" y="17" width="28" height="19" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.8"/><circle cx="24" cy="26.5" r="5.5" fill="#38bdf8" stroke="#f8fafc" stroke-width="2"/></svg>`
+      { file: "redpanda-figurine.png", alt: "探險家小熊貓 3D 玻璃公仔" }
     ]
   };
 
@@ -854,14 +847,22 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     addBookBtn.addEventListener("click", () => openBookModal(room, null));
     shelf.appendChild(addBookBtn);
 
-    // Dynamic themed SVG figurines filling empty shelf space
-    const decorList = SHELF_DECOR_SVGS[room.id] || [];
-    const maxDecor = Math.max(0, decorList.length - Math.max(0, books.length - 4));
-    if (maxDecor > 0) {
+    // Dynamic 3D glass voxel figurine PNG slots on right side of shelf
+    const decorList = SHELF_DECOR_IMAGES[room.id] || [];
+    if (decorList.length > 0) {
       const decorWrap = document.createElement("div");
       decorWrap.className = "shelf-decor-group";
-      decorWrap.setAttribute("aria-hidden", "true");
-      decorWrap.innerHTML = decorList.slice(0, maxDecor).map((svg) => `<span class="shelf-trinket">${svg}</span>`).join("");
+      decorList.forEach((item) => {
+        const img = document.createElement("img");
+        img.className = "shelf-figurine";
+        img.src = `./public/assets/decor/${room.id}/${item.file}`;
+        img.alt = item.alt || "";
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+        });
+        decorWrap.appendChild(img);
+      });
       shelf.appendChild(decorWrap);
     }
 
