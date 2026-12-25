@@ -1372,14 +1372,14 @@ body[data-theme="night"] .garden-bollard-mini {
 }
 .cam-pill:hover,
 .cam-pill.active {
-  background: #E2A856;
-  color: #1A1B1E;
+  background: #d8b882;
+  color: #1c1c1e;
   border-color: transparent;
 }
 .cam-hint {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(24, 26, 34, 0.52);
+  color: rgba(244, 241, 234, 0.85);
+  background: rgba(24, 24, 27, 0.62);
   padding: 4px 10px;
   border-radius: 999px;
 }
@@ -1399,8 +1399,8 @@ body[data-theme="night"] .garden-bollard-mini {
   cursor: pointer;
 }
 .season-btn.active {
-  background: #2a9d8f;
-  color: #ffffff;
+  background: #d8b882;
+  color: #1c1c1e;
   font-weight: 700;
 }
 
