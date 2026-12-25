@@ -663,11 +663,126 @@
   /* =========================================================
      Glassmorphism Expert Report Drawer
      ========================================================= */
+  let roomViewMode = "room";
+
+  function setRoomViewMode(mode) {
+    roomViewMode = mode === "list" ? "list" : "room";
+    const interiorEl = document.getElementById("roomInteriorView");
+    const listEl = document.getElementById("roomListView");
+    if (interiorEl) interiorEl.hidden = roomViewMode !== "room";
+    if (listEl) listEl.hidden = roomViewMode !== "list";
+    document.querySelectorAll(".rv-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.roomView === roomViewMode);
+    });
+  }
+
+  function renderRoomInterior(room) {
+    const av = document.getElementById("interiorAvatar");
+    const sp = document.getElementById("interiorSpeakerName");
+    const gr = document.getElementById("interiorGreeting");
+    const shelf = document.getElementById("roomBookshelf");
+    const board = document.getElementById("roomMemoBoard");
+    const selPanel = document.getElementById("roomSelectionPanel");
+    if (!shelf || !board) return;
+    if (selPanel) selPanel.hidden = true;
+    if (av) av.innerHTML = EXPERT_SVGS[room.svgKey] || "";
+    if (sp) sp.textContent = room.expertName;
+    if (gr) gr.textContent = `「${room.greeting}」`;
+
+    const groups = new Map();
+    room.files.forEach((f) => {
+      const key = (f.tags && f.tags.length > 0 ? f.tags[0] : f.type || "Note").trim();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(f);
+    });
+    const spinePalette = ["#334a66", "#7a3b3e", "#9e8562", "#47545e", "#4d6448", "#5f4c69"];
+    shelf.innerHTML = "";
+    if (groups.size === 0) {
+      shelf.innerHTML = `<div class="empty-files" style="width:100%;margin-bottom:12px;">書櫃暫時空白</div>`;
+    } else {
+      let i = 0;
+      groups.forEach((files, label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "book-spine";
+        btn.style.background = spinePalette[i % spinePalette.length];
+        btn.style.height = `${88 + (i % 3) * 14}px`;
+        btn.innerHTML = `<span class="book-spine-title">${escapeHtml(label)}</span><span class="book-spine-count">${files.length}</span>`;
+        btn.addEventListener("click", () => {
+          shelf.querySelectorAll(".book-spine").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          openSelPanel(`分類書本：${label}（${files.length} 份）`, files);
+        });
+        shelf.appendChild(btn);
+        i++;
+      });
+    }
+
+    board.innerHTML = "";
+    if (room.files.length === 0) {
+      board.innerHTML = `<div class="empty-files" style="grid-column:1/-1;">尚未貼上任何 Memo 便條紙</div>`;
+    } else {
+      room.files.forEach((f, idx) => {
+        const deg = [-2, 1.5, -1, 2, -1.5][idx % 5];
+        const note = document.createElement("button");
+        note.type = "button";
+        note.className = "memo-note";
+        note.style.transform = `rotate(${deg}deg)`;
+        note.innerHTML = `
+          <span class="memo-note-type">${escapeHtml(f.type || "Note")}</span>
+          <span class="memo-note-title">${escapeHtml(f.title)}</span>
+          <span class="memo-note-date">${escapeHtml(f.date || "")}</span>
+        `;
+        note.addEventListener("click", () => openSelPanel(`Memo 便條：${f.title}`, [f]));
+        board.appendChild(note);
+      });
+    }
+  }
+
+  function openSelPanel(title, files) {
+    const panel = document.getElementById("roomSelectionPanel");
+    const list = document.getElementById("selPanelList");
+    const headTitle = document.getElementById("selPanelTitle");
+    if (!panel || !list) return;
+    headTitle.textContent = title;
+    list.innerHTML = "";
+    files.forEach((file) => {
+      const card = document.createElement("article");
+      card.className = "file-card";
+      const titleHtml = file.url
+        ? `<a href="${escapeAttr(file.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(file.title)}</a>`
+        : escapeHtml(file.title);
+      card.innerHTML = `
+        <div class="file-card-top">
+          <span class="file-type-pill">${escapeHtml(file.type || "Note")}</span>
+          <div class="file-card-actions">
+            <button type="button" class="icon-btn edit-file-btn" title="編輯">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+            <button type="button" class="icon-btn delete-file-btn" title="刪除">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <h4 class="file-title">${titleHtml}</h4>
+        ${file.summary ? `<p class="file-summary">${escapeHtml(file.summary)}</p>` : ""}
+      `;
+      card.querySelector(".edit-file-btn").addEventListener("click", () => {
+        setRoomViewMode("list");
+        startEditFile(file);
+      });
+      card.querySelector(".delete-file-btn").addEventListener("click", () => deleteFile(file.id));
+      list.appendChild(card);
+    });
+    panel.hidden = false;
+  }
+
   function openDrawer(roomId) {
     activeRoomId = roomId;
     if (window.villa3d && typeof window.villa3d.focusRoom === "function") {
       window.villa3d.focusRoom(roomId);
     }
+    setRoomViewMode("room");
     resetFileForm();
     renderDrawerContent();
     renderQuickDock();
@@ -702,6 +817,8 @@
     specContainer.innerHTML = room.specialties
       .map((s) => `<span class="specialty-chip">${escapeHtml(s)}</span>`)
       .join("");
+
+    renderRoomInterior(room);
 
     // Latest update
     const sorted = [...room.files].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
@@ -1096,6 +1213,25 @@
   }
 
   function wireEvents() {
+    // Room View / List View toggle
+    document.querySelectorAll(".rv-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setRoomViewMode(btn.dataset.roomView));
+    });
+    const closeSelBtn = document.getElementById("closeSelPanelBtn");
+    if (closeSelBtn) {
+      closeSelBtn.addEventListener("click", () => {
+        const panel = document.getElementById("roomSelectionPanel");
+        if (panel) panel.hidden = true;
+      });
+    }
+    const addSelBtn = document.getElementById("selPanelAddBtn");
+    if (addSelBtn) {
+      addSelBtn.addEventListener("click", () => {
+        setRoomViewMode("list");
+        document.getElementById("fileTitleInput").focus();
+      });
+    }
+
     // Segmented day/night switch
     document.querySelectorAll(".seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {

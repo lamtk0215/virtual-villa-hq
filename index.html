@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225n" />
+  <link rel="stylesheet" href="styles.css?v=20261225p" />
   <script type="importmap">
     {
       "imports": {
@@ -136,6 +136,10 @@
         <h2 id="drawerTitle">房間名稱</h2>
         <p class="drawer-expert-name" id="drawerExpertName">駐守專家</p>
       </div>
+      <div class="room-view-toggle" role="group" aria-label="房間顯示模式">
+        <button type="button" class="rv-btn active" data-room-view="room">房間視圖</button>
+        <button type="button" class="rv-btn" data-room-view="list">清單視圖</button>
+      </div>
       <button type="button" class="icon-btn close-drawer-btn" id="closeDrawerBtn" aria-label="關閉面板">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M18 6L6 18M6 6l12 12" />
@@ -143,7 +147,51 @@
       </button>
     </div>
 
-    <div class="scene-split">
+    <!-- Interactive Room Interior View (Default) -->
+    <div id="roomInteriorView" class="room-interior-view">
+      <div class="interior-backdrop-wall">
+        <div class="interior-cove-light" aria-hidden="true"></div>
+        <!-- Left/Back Knowledge Bookshelf (Subfolders by Tag/Type) -->
+        <div class="bookshelf-unit">
+          <div class="interior-zone-label">知識書櫃 &middot; 分類合集</div>
+          <div class="shelf-ledge" id="roomBookshelf"></div>
+        </div>
+
+        <!-- Right/Back Memo Pinboard (Individual Notes & Latest Update) -->
+        <div class="memo-pinboard">
+          <div class="interior-zone-label">Memo 牆 &middot; 筆記與最新更新</div>
+          <div class="memo-grid" id="roomMemoBoard"></div>
+        </div>
+      </div>
+
+      <!-- Center Focal Point: Specialist at Desk + Frosted Speech Bubble -->
+      <div class="interior-center-stage">
+        <div class="interior-avatar" id="interiorAvatar"></div>
+        <div class="interior-bubble">
+          <div class="dialogue-speaker">
+            <span class="diamond-accent"></span>
+            <span id="interiorSpeakerName">專家</span>
+          </div>
+          <p id="interiorGreeting"></p>
+        </div>
+      </div>
+
+      <!-- Slide-up Selection Panel when clicking a Book or Memo -->
+      <div id="roomSelectionPanel" class="room-selection-panel" hidden>
+        <div class="sel-panel-head">
+          <span id="selPanelTitle">分類內容</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="text-btn" id="selPanelAddBtn">新增筆記</button>
+            <button type="button" class="icon-btn" id="closeSelPanelBtn" style="width:24px;height:24px;" aria-label="關閉">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="selPanelList" class="files-list"></div>
+      </div>
+    </div>
+
+    <div class="scene-split" id="roomListView" hidden>
       <div class="scene-stage">
         <div class="scene-window-bg" aria-hidden="true">
           <div class="scene-lattice"></div>
@@ -263,9 +311,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225o"></script>
+  <script src="app.js?v=20261225p"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225o";
+    import { createVilla3D } from "./villa3d.js?v=20261225p";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
