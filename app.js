@@ -1,7 +1,10 @@
+import { getDefaultBooksForRoom, DEFAULT_WEALTH_INBOX } from "./data/blueprint.js?v=20261225v";
+import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225v";
+
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "virtual_villa_hq_v1";
+  const STORAGE_KEY = "virtual_villa_hq_v2";
   const THEME_KEY = "virtual_villa_hq_theme_mode";
 
   /* =========================================================
@@ -245,7 +248,7 @@
           id: "seed-ai-1",
           title: "google-gemini/demolab",
           type: "Bookmark",
-          url: "https://github.com/google-gemini/demolab",
+          url: "",
           date: "2026-12-24",
           summary: "官方 GitHub 代理技能庫與前沿 Gemini 應用實驗室書籤。",
           tags: ["GitHub", "Gemini", "demolab"]
@@ -399,22 +402,20 @@
   ];
 
   /* =========================================================
-     State Management (localStorage)
+     State Management (localStorage via services/storage.js)
      ========================================================= */
-  function safeGetStorage(key) {
-    try {
-      return window.localStorage ? window.localStorage.getItem(key) : null;
-    } catch (_) {
-      return null;
+  function hydrateState(parsed) {
+    parsed.rooms.forEach((r) => {
+      if (!Array.isArray(r.books) || r.books.length === 0) {
+        const bp = getDefaultBooksForRoom(r.id);
+        if (bp.length > 0) r.books = bp;
+      }
+      if (!Array.isArray(r.files)) r.files = [];
+    });
+    if (!Array.isArray(parsed.wealthInbox)) {
+      parsed.wealthInbox = deepClone(DEFAULT_WEALTH_INBOX);
     }
-  }
-
-  function safeSetStorage(key, value) {
-    try {
-      if (window.localStorage) window.localStorage.setItem(key, value);
-    } catch (_) {
-      // Ignore storage errors in sandboxed preview iframes
-    }
+    return parsed;
   }
 
   let state = null;
@@ -429,20 +430,21 @@
 
   function loadState() {
     try {
-      const raw = safeGetStorage(STORAGE_KEY);
+      const raw = safeGetStorage(STORAGE_KEY) || safeGetStorage("virtual_villa_hq_v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.rooms) && parsed.rooms.length === 9) {
-          return parsed;
+          return hydrateState(parsed);
         }
       }
     } catch (_) {
       // Fallback to seed data
     }
-    const seed = {
+    const seed = hydrateState({
       rooms: deepClone(DEFAULT_ROOMS),
+      wealthInbox: deepClone(DEFAULT_WEALTH_INBOX),
       lastSync: formatTimestamp(new Date())
-    };
+    });
     safeSetStorage(STORAGE_KEY, JSON.stringify(seed));
     return seed;
   }
@@ -724,49 +726,119 @@
     const shelf = document.getElementById("roomBookshelf");
     const board = document.getElementById("roomMemoBoard");
     const selPanel = document.getElementById("roomSelectionPanel");
+    const envBtn = document.getElementById("wealthEnvelopeBtn");
     if (!shelf || !board) return;
     if (selPanel) selPanel.hidden = true;
     if (av) av.innerHTML = EXPERT_SVGS[room.svgKey] || "";
     if (sp) sp.textContent = room.expertName;
     if (gr) gr.textContent = `「${room.greeting}」`;
 
-    const groups = new Map();
-    room.files.forEach((f) => {
-      const key = (f.tags && f.tags.length > 0 ? f.tags[0] : f.type || "Note").trim();
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(f);
-    });
+    // Wealth HQ glowing unread envelope
+    if (envBtn) {
+      const isWealth = room.id === "wealth";
+      envBtn.hidden = !isWealth;
+      if (isWealth) {
+        const unreadCount = (state.wealthInbox || []).filter((it) => !it.done).length;
+        envBtn.classList.toggle("has-unread", unreadCount > 0);
+        const badge = envBtn.querySelector(".env-badge");
+        if (badge) {
+          badge.textContent = String(unreadCount);
+          badge.hidden = unreadCount === 0;
+        }
+        envBtn.onclick = () => openEnvelopeModal();
+      }
+    }
+
     const spinePalette = ["#334a66", "#7a3b3e", "#9e8562", "#47545e", "#4d6448", "#5f4c69"];
     shelf.innerHTML = "";
-    if (groups.size === 0) {
-      shelf.innerHTML = `<div class="empty-files" style="width:100%;margin-bottom:12px;">書櫃暫時空白</div>`;
-    } else {
-      let i = 0;
-      groups.forEach((files, label) => {
+
+    if (Array.isArray(room.books) && room.books.length > 0) {
+      room.books.forEach((book, i) => {
+        const wrap = document.createElement("div");
+        wrap.className = "book-spine-wrap";
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "book-spine";
+        btn.className = "book-spine" + (book.url ? " is-bound" : "");
         btn.style.background = spinePalette[i % spinePalette.length];
-        btn.style.height = `${88 + (i % 3) * 14}px`;
-        btn.innerHTML = `<span class="book-spine-title">${escapeHtml(label)}</span><span class="book-spine-count">${files.length}</span>`;
+        btn.style.height = `${96 + (i % 3) * 12}px`;
+        btn.title = book.url
+          ? `${book.title} — 點擊開啟已綁定連結`
+          : book.isAppPortfolio
+            ? `${book.title} — 點擊開啟 App 卡片牆`
+            : `${book.title} — 尚未綁定連結，點擊設定`;
+
+        const countText = book.isAppPortfolio
+          ? `${(book.apps || []).length}`
+          : book.url ? "LINK" : "+";
+
+        btn.innerHTML = `
+          ${book.url ? `<span class="book-bound-dot" aria-label="已綁定連結"></span>` : ""}
+          <span class="book-spine-title">${escapeHtml(book.title)}</span>
+          <span class="book-spine-count">${escapeHtml(countText)}</span>
+        `;
         btn.addEventListener("click", () => {
-          shelf.querySelectorAll(".book-spine").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          openSelPanel(`分類書本：${label}（${files.length} 份）`, files);
+          if (book.isAppPortfolio) {
+            openAppPortfolioPanel(room, book);
+          } else if (book.url && book.url.trim()) {
+            window.open(book.url.trim(), "_blank", "noopener,noreferrer");
+          } else {
+            openBookModal(room, book);
+          }
         });
-        shelf.appendChild(btn);
-        i++;
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "book-edit-trigger";
+        editBtn.title = "重新命名或綁定連結";
+        editBtn.setAttribute("aria-label", `編輯 ${book.title}`);
+        editBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openBookModal(room, book);
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(editBtn);
+        shelf.appendChild(wrap);
       });
+    } else {
+      const groups = new Map();
+      room.files.forEach((f) => {
+        const key = (f.tags && f.tags.length > 0 ? f.tags[0] : f.type || "Note").trim();
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(f);
+      });
+      if (groups.size === 0) {
+        shelf.innerHTML = `<div class="empty-files" style="width:100%;margin-bottom:12px;">書櫃暫時空白</div>`;
+      } else {
+        let i = 0;
+        groups.forEach((files, label) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "book-spine";
+          btn.style.background = spinePalette[i % spinePalette.length];
+          btn.style.height = `${88 + (i % 3) * 14}px`;
+          btn.innerHTML = `<span class="book-spine-title">${escapeHtml(label)}</span><span class="book-spine-count">${files.length}</span>`;
+          btn.addEventListener("click", () => {
+            shelf.querySelectorAll(".book-spine").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            openSelPanel(`分類書本：${label}（${files.length} 份）`, files);
+          });
+          shelf.appendChild(btn);
+          i++;
+        });
+      }
     }
 
     const activeQuery = (document.getElementById("globalSearch").value || "").trim().toLowerCase();
     const matchedFiles = [];
+    const sortedFiles = [...room.files].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 8);
 
     board.innerHTML = "";
-    if (room.files.length === 0) {
+    if (sortedFiles.length === 0) {
       board.innerHTML = `<div class="empty-files" style="grid-column:1/-1;">尚未貼上任何 Memo 便條紙</div>`;
     } else {
-      room.files.forEach((f, idx) => {
+      sortedFiles.forEach((f, idx) => {
         const deg = [-2, 1.5, -1, 2, -1.5][idx % 5];
         const isMatch = activeQuery && `${f.title} ${f.summary} ${f.type} ${(f.tags || []).join(" ")}`.toLowerCase().includes(activeQuery);
         if (isMatch) matchedFiles.push(f);
@@ -786,6 +858,175 @@
 
     if (activeQuery && matchedFiles.length > 0) {
       openSelPanel(`搜尋結果「${activeQuery}」（${matchedFiles.length} 份）`, matchedFiles);
+    }
+  }
+
+  /* =========================================================
+     Book Edit / Bind Google Drive Link Modal
+     ========================================================= */
+  let editingBookCtx = null;
+
+  function openBookModal(room, book) {
+    editingBookCtx = { room, book };
+    const modal = document.getElementById("bookModal");
+    const backdrop = document.getElementById("bookModalBackdrop");
+    if (!modal || !backdrop) return;
+    document.getElementById("bookTitleInput").value = book.title || "";
+    document.getElementById("bookUrlInput").value = book.url || "";
+    document.getElementById("bookDescInput").value = book.description || "";
+    const openLinkBtn = document.getElementById("bookOpenLinkBtn");
+    if (openLinkBtn) openLinkBtn.hidden = !(book.url && book.url.trim());
+    backdrop.hidden = false;
+    modal.hidden = false;
+  }
+
+  function closeBookModal() {
+    const modal = document.getElementById("bookModal");
+    const backdrop = document.getElementById("bookModalBackdrop");
+    if (modal) modal.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    editingBookCtx = null;
+  }
+
+  function openAppPortfolioPanel(room, book) {
+    const panel = document.getElementById("roomSelectionPanel");
+    const list = document.getElementById("selPanelList");
+    const headTitle = document.getElementById("selPanelTitle");
+    if (!panel || !list) return;
+    headTitle.textContent = `${book.title} · App Portfolio（${(book.apps || []).length}）`;
+    const apps = book.apps || [];
+    list.innerHTML = `
+      <div class="app-portfolio-grid">
+        ${apps.length === 0
+          ? `<div class="empty-files" style="grid-column:1/-1;">尚未新增任何 AI App。下方可直接新增你的作品卡片。</div>`
+          : apps.map((a, idx) => `
+              <div class="app-card">
+                <div class="app-card-head">
+                  <strong>${escapeHtml(a.name)}</strong>
+                  <button type="button" class="icon-btn app-del-btn" data-app-idx="${idx}" aria-label="刪除">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+                <p>${escapeHtml(a.summary || "")}</p>
+                ${a.url ? `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="text-btn">開啟 App →</a>` : ""}
+              </div>
+            `).join("")}
+      </div>
+      <form id="addAppInlineForm" class="quick-form" style="margin-top:10px;">
+        <div class="form-row two-col">
+          <input type="text" id="newAppName" placeholder="App 名稱" required />
+          <input type="url" id="newAppUrl" placeholder="網址 https://... (選填)" />
+        </div>
+        <div class="form-row">
+          <input type="text" id="newAppSummary" placeholder="簡短簡介" />
+        </div>
+        <button type="submit" class="primary-btn">新增 App 卡片</button>
+      </form>
+    `;
+    list.querySelectorAll(".app-del-btn").forEach((del) => {
+      del.addEventListener("click", () => {
+        const idx = Number(del.dataset.appIdx);
+        book.apps.splice(idx, 1);
+        saveState();
+        openAppPortfolioPanel(room, book);
+        renderRoomInterior(room);
+      });
+    });
+    const form = list.querySelector("#addAppInlineForm");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = list.querySelector("#newAppName").value.trim();
+        const url = list.querySelector("#newAppUrl").value.trim();
+        const summary = list.querySelector("#newAppSummary").value.trim();
+        if (!name) return;
+        if (!Array.isArray(book.apps)) book.apps = [];
+        book.apps.push({ id: `app-${Date.now()}`, name, url, summary });
+        saveState();
+        openAppPortfolioPanel(room, book);
+        renderRoomInterior(room);
+      });
+    }
+    panel.hidden = false;
+  }
+
+  /* =========================================================
+     Wealth HQ Unread Envelope Modal (Daily Consolidated Digest)
+     ========================================================= */
+  function openEnvelopeModal() {
+    const modal = document.getElementById("envelopeModal");
+    const backdrop = document.getElementById("envelopeModalBackdrop");
+    if (!modal || !backdrop) return;
+    renderEnvelopeModal();
+    backdrop.hidden = false;
+    modal.hidden = false;
+  }
+
+  function closeEnvelopeModal() {
+    const modal = document.getElementById("envelopeModal");
+    const backdrop = document.getElementById("envelopeModalBackdrop");
+    if (modal) modal.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    const room = state.rooms.find((r) => r.id === activeRoomId);
+    if (room) renderRoomInterior(room);
+  }
+
+  function renderEnvelopeModal() {
+    const wealthRoom = state.rooms.find((r) => r.id === "wealth");
+    const reportBook = wealthRoom && wealthRoom.books ? wealthRoom.books.find((b) => b.id === "w-report") : null;
+    const reportBox = document.getElementById("envReportShortcut");
+    if (reportBox) {
+      if (reportBook && reportBook.url && reportBook.url.trim()) {
+        reportBox.innerHTML = `<a href="${escapeHtml(reportBook.url.trim())}" target="_blank" rel="noopener noreferrer" class="primary-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;">開啟今日 Report 資料夾 →</a>`;
+      } else {
+        reportBox.innerHTML = `<button type="button" class="ghost-btn" id="envBindReportBtn" style="width:100%;">尚未綁定 Report 連結 · 點擊綁定</button>`;
+        const b = document.getElementById("envBindReportBtn");
+        if (b && wealthRoom && reportBook) {
+          b.onclick = () => {
+            closeEnvelopeModal();
+            openBookModal(wealthRoom, reportBook);
+          };
+        }
+      }
+    }
+
+    const listEl = document.getElementById("envChecklist");
+    if (!listEl) return;
+    const items = state.wealthInbox || [];
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="empty-files">目前沒有待處理的 Data 截圖或檔案。</div>`;
+    } else {
+      listEl.innerHTML = items.map((it, idx) => `
+        <div class="inbox-row ${it.done ? "is-done" : ""}">
+          <label class="inbox-check">
+            <input type="checkbox" data-inbox-idx="${idx}" ${it.done ? "checked" : ""} />
+            <span>${escapeHtml(it.text)}</span>
+          </label>
+          <button type="button" class="icon-btn inbox-del-btn" data-inbox-del="${idx}" aria-label="刪除">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join("");
+      listEl.querySelectorAll("input[data-inbox-idx]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const i = Number(cb.dataset.inboxIdx);
+          state.wealthInbox[i].done = cb.checked;
+          saveState();
+          renderEnvelopeModal();
+          const room = state.rooms.find((r) => r.id === activeRoomId);
+          if (room) renderRoomInterior(room);
+        });
+      });
+      listEl.querySelectorAll("button[data-inbox-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.inboxDel);
+          state.wealthInbox.splice(i, 1);
+          saveState();
+          renderEnvelopeModal();
+          const room = state.rooms.find((r) => r.id === activeRoomId);
+          if (room) renderRoomInterior(room);
+        });
+      });
     }
   }
 
@@ -1334,10 +1575,66 @@
     document.getElementById("syncModalBackdrop").addEventListener("click", closeSyncModal);
     document.getElementById("applySyncBtn").addEventListener("click", applyMarkdownSync);
 
+    // Book Edit / Bind Link Modal
+    const closeBookBtn = document.getElementById("closeBookModalBtn");
+    const cancelBookBtn = document.getElementById("cancelBookBtn");
+    const bookBackdrop = document.getElementById("bookModalBackdrop");
+    const bookForm = document.getElementById("bookForm");
+    const bookOpenLinkBtn = document.getElementById("bookOpenLinkBtn");
+    if (closeBookBtn) closeBookBtn.addEventListener("click", closeBookModal);
+    if (cancelBookBtn) cancelBookBtn.addEventListener("click", closeBookModal);
+    if (bookBackdrop) bookBackdrop.addEventListener("click", closeBookModal);
+    if (bookOpenLinkBtn) {
+      bookOpenLinkBtn.addEventListener("click", () => {
+        const u = document.getElementById("bookUrlInput").value.trim();
+        if (u) window.open(u, "_blank", "noopener,noreferrer");
+      });
+    }
+    if (bookForm) {
+      bookForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!editingBookCtx) return;
+        const { room, book } = editingBookCtx;
+        book.title = document.getElementById("bookTitleInput").value.trim() || book.title;
+        book.url = document.getElementById("bookUrlInput").value.trim();
+        book.description = document.getElementById("bookDescInput").value.trim();
+        saveState();
+        renderRoomInterior(room);
+        closeBookModal();
+        showToast("已儲存書本設定至本機 localStorage");
+      });
+    }
+
+    // Wealth HQ Unread Envelope Modal
+    const closeEnvBtn = document.getElementById("closeEnvelopeModalBtn");
+    const envBackdrop = document.getElementById("envelopeModalBackdrop");
+    const envAddForm = document.getElementById("envAddForm");
+    if (closeEnvBtn) closeEnvBtn.addEventListener("click", closeEnvelopeModal);
+    if (envBackdrop) envBackdrop.addEventListener("click", closeEnvelopeModal);
+    if (envAddForm) {
+      envAddForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("envNewItemInput");
+        const text = input.value.trim();
+        if (!text) return;
+        if (!Array.isArray(state.wealthInbox)) state.wealthInbox = [];
+        state.wealthInbox.unshift({ id: `inb-${Date.now()}`, text, done: false });
+        input.value = "";
+        saveState();
+        renderEnvelopeModal();
+        const room = state.rooms.find((r) => r.id === activeRoomId);
+        if (room) renderRoomInterior(room);
+      });
+    }
+
     // Escape key closes drawer / modal
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (!document.getElementById("syncModal").hidden) {
+        if (document.getElementById("bookModal") && !document.getElementById("bookModal").hidden) {
+          closeBookModal();
+        } else if (document.getElementById("envelopeModal") && !document.getElementById("envelopeModal").hidden) {
+          closeEnvelopeModal();
+        } else if (!document.getElementById("syncModal").hidden) {
           closeSyncModal();
         } else if (activeRoomId) {
           closeDrawer();

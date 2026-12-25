@@ -1,0 +1,15 @@
+# Local backups & private exports (never push personal data!)
+*-backup-*.json
+*.backup.json
+my-villa-data.json
+private/
+
+# Environment & credentials
+.env
+.env.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

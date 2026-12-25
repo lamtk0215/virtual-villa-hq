@@ -38,10 +38,14 @@ export function createVilla3D(container, callbacks = {}) {
   // ── Mobile Portrait Adaptive Camera Distance ──
   const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 260);
   const controls = new OrbitControls(camera, renderer.domElement);
+  renderer.domElement.style.touchAction = "none";
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
-  controls.maxPolarAngle = Math.PI * 0.48;
-  controls.minPolarAngle = 0.12;
+  controls.enableRotate = true;
+  controls.enableZoom = true;
+  controls.enablePan = true;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minPolarAngle = 0.1;
   controls.minDistance = 6.5;
   controls.maxDistance = 85;
 
@@ -1163,7 +1167,138 @@ export function createVilla3D(container, callbacks = {}) {
     d.queue = [];
     d.pauseTimer = idx * 1.1; // staggered so they don't queue up together
     d.moveSpeed = 1.9 + idx * 0.25;
+    d.state = "walk"; // 'walk' | 'sleep' | 'play' | 'eat'
+    d.stateTimer = 4 + Math.random() * 6;
+    d.playPartner = null;
+    d.playCooldown = 0;
+
+    // Minimalist SVG-style 'Z' Sprite for sleeping state (zero mobile emojis)
+    const zCanvas = document.createElement("canvas");
+    zCanvas.width = 64;
+    zCanvas.height = 64;
+    const zCtx = zCanvas.getContext("2d");
+    zCtx.fillStyle = "rgba(255, 240, 200, 0.95)";
+    zCtx.font = "700 42px Inter, sans-serif";
+    zCtx.textAlign = "center";
+    zCtx.textBaseline = "middle";
+    zCtx.fillText("Z", 32, 34);
+    const zTex = new THREE.CanvasTexture(zCanvas);
+    const zMat = new THREE.SpriteMaterial({ map: zTex, transparent: true, opacity: 0.9, depthWrite: false });
+    const zSprite = new THREE.Sprite(zMat);
+    zSprite.scale.set(0.55, 0.55, 1);
+    zSprite.position.set(0.25, 1.35, 0);
+    zSprite.visible = false;
+    d.group.add(zSprite);
+    d.zSprite = zSprite;
   });
+
+  /* ── Upgrade 2: Stepping-Stone Path, Low Bollards, Colorful Flower Field & 1/F Dog Bowl ── */
+  const gardenUpgradeGroup = new THREE.Group();
+  scene.add(gardenUpgradeGroup);
+
+  // Configurable flower palette & dog state transition frequencies
+  const FLOWER_COLORS = ["#d9534f", "#f2c14e", "#ea86a4", "#9b72cf", "#5c9ce6"];
+  const DOG_BEHAVIOR_CONFIG = {
+    sleepChance: 0.22,
+    eatChance: 0.18,
+    playChance: 0.008, // checked per frame when two dogs are close
+    playDistance: 2.6
+  };
+
+  // Curved stepping-stone path extending forward from front entrance
+  const stoneMatPath = new THREE.MeshStandardMaterial({ color: "#b8bec4", roughness: 0.88, metalness: 0.04 });
+  const stonePts = [
+    [0.0, 3.8], [0.25, 4.9], [-0.1, 6.0], [-0.45, 7.1],
+    [-0.15, 8.2], [0.35, 9.3], [0.55, 10.4]
+  ];
+  stonePts.forEach(([sx, sz], i) => {
+    const stone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62 + (i % 2) * 0.1, 0.68, 0.08, 7),
+      stoneMatPath
+    );
+    stone.position.set(sx, 0.04, sz);
+    stone.rotation.y = i * 0.45;
+    stone.scale.set(1.15, 1, 0.85);
+    stone.receiveShadow = true;
+    gardenUpgradeGroup.add(stone);
+  });
+
+  // Low warm-glowing garden bollard lights along both sides of the path
+  const bollardPostMat = new THREE.MeshStandardMaterial({ color: "#2b3038", roughness: 0.45, metalness: 0.65 });
+  const bollardGlowMat = new THREE.MeshStandardMaterial({
+    color: "#ffe4b5",
+    emissive: "#ffbe6b",
+    emissiveIntensity: 1.6,
+    roughness: 0.2
+  });
+  const pathBollards = [];
+  const bollardCoords = [
+    [-1.4, 4.5], [1.5, 5.2], [-1.7, 6.8], [1.3, 7.6], [-1.4, 9.1], [1.8, 9.8]
+  ];
+  bollardCoords.forEach(([bx, bz]) => {
+    const post = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.62, 8), bollardPostMat);
+    base.position.y = 0.31;
+    base.castShadow = true;
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.14, 8), bollardGlowMat);
+    lamp.position.y = 0.64;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 8), bollardPostMat);
+    cap.position.y = 0.73;
+    const pl = new THREE.PointLight("#ffd080", 0.55, 3.8, 2);
+    pl.position.y = 0.66;
+    post.add(base, lamp, cap, pl);
+    post.position.set(bx, 0.02, bz);
+    gardenUpgradeGroup.add(post);
+    pathBollards.push(pl);
+  });
+
+  // Dense colorful swaying flower clusters in front lawn & sides
+  const flowerStems = [];
+  const stemMat = new THREE.MeshStandardMaterial({ color: "#4d7a44", roughness: 0.85 });
+  const flowerGeo = new THREE.DodecahedronGeometry(0.13, 0);
+  const flowerZones = [
+    { xMin: -8.5, xMax: -1.9, zMin: 4.0, zMax: 9.8, count: 38 },
+    { xMin: 1.9, xMax: 8.5, zMin: 4.0, zMax: 9.8, count: 38 },
+    { xMin: -10.5, xMax: -6.5, zMin: 1.0, zMax: 4.5, count: 18 },
+    { xMin: 6.5, xMax: 10.5, zMin: 1.0, zMax: 4.5, count: 18 }
+  ];
+  flowerZones.forEach((zone) => {
+    for (let i = 0; i < zone.count; i++) {
+      const fx = zone.xMin + Math.random() * (zone.xMax - zone.xMin);
+      const fz = zone.zMin + Math.random() * (zone.zMax - zone.zMin);
+      const h = 0.22 + Math.random() * 0.26;
+      const cluster = new THREE.Group();
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, h, 5), stemMat);
+      stem.position.y = h * 0.5;
+      const col = FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)];
+      const head = new THREE.Mesh(
+        flowerGeo,
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.65, metalness: 0.02 })
+      );
+      head.position.y = h;
+      const s = 0.75 + Math.random() * 0.7;
+      head.scale.set(s, s * 0.75, s);
+      cluster.add(stem, head);
+      cluster.position.set(fx, 0.02, fz);
+      cluster.userData = { phase: Math.random() * Math.PI * 2, swaySpeed: 1.2 + Math.random() * 0.8 };
+      gardenUpgradeGroup.add(cluster);
+      flowerStems.push(cluster);
+    }
+  });
+
+  // 1/F Dog Bowl with Kibble (dogs walk here during 'eat' state)
+  const DOG_BOWL_POS = new THREE.Vector3(-3.2, 0.06, 2.2);
+  const bowlGroup = new THREE.Group();
+  const bowlMat = new THREE.MeshStandardMaterial({ color: "#d8cfc2", roughness: 0.45, metalness: 0.1 });
+  const bowlRim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.14, 16), bowlMat);
+  bowlRim.position.y = 0.07;
+  bowlRim.castShadow = true;
+  const kibbleMat = new THREE.MeshStandardMaterial({ color: "#6e472b", roughness: 0.9 });
+  const kibble = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 12), kibbleMat);
+  kibble.position.y = 0.12;
+  bowlGroup.add(bowlRim, kibble);
+  bowlGroup.position.copy(DOG_BOWL_POS);
+  gardenUpgradeGroup.add(bowlGroup);
 
   let targetCamPos = null;
   let targetLookAt = null;
@@ -1421,36 +1556,148 @@ export function createVilla3D(container, callbacks = {}) {
       });
     }
 
+    // Gentle wind sway for front garden flower field
+    for (let i = 0; i < flowerStems.length; i++) {
+      const f = flowerStems[i];
+      f.rotation.z = Math.sin(elapsed * f.userData.swaySpeed + f.userData.phase) * 0.1;
+      f.rotation.x = Math.cos(elapsed * (f.userData.swaySpeed * 0.7) + f.userData.phase) * 0.06;
+    }
+
+    // Subtle day/dusk/night intensity for path bollard lights
+    const curTheme = document.body.getAttribute("data-theme") || "dusk";
+    const bollardTarget = curTheme === "day" ? 0.05 : curTheme === "dusk" ? 0.75 : 1.35;
+    bollardGlowMat.emissiveIntensity += (bollardTarget * 1.4 - bollardGlowMat.emissiveIntensity) * 0.05;
+    for (let i = 0; i < pathBollards.length; i++) {
+      pathBollards[i].intensity += (bollardTarget - pathBollards[i].intensity) * 0.05;
+    }
+
+    // Play-fight proximity check between pairs of dogs on the same level
+    for (let a = 0; a < dogs.length; a++) {
+      for (let b = a + 1; b < dogs.length; b++) {
+        const dA = dogs[a];
+        const dB = dogs[b];
+        if (
+          dA.state === "walk" &&
+          dB.state === "walk" &&
+          dA.playCooldown <= 0 &&
+          dB.playCooldown <= 0 &&
+          Math.abs(dA.group.position.y - dB.group.position.y) < 0.6 &&
+          dA.group.position.distanceTo(dB.group.position) < DOG_BEHAVIOR_CONFIG.playDistance &&
+          Math.random() < DOG_BEHAVIOR_CONFIG.playChance
+        ) {
+          dA.state = "play";
+          dB.state = "play";
+          dA.playPartner = dB;
+          dB.playPartner = dA;
+          dA.stateTimer = 3.2 + Math.random() * 1.5;
+          dB.stateTimer = dA.stateTimer;
+        }
+      }
+    }
+
     dogs.forEach((d) => {
+      if (d.playCooldown > 0) d.playCooldown -= dt;
       d.jumpY += d.jumpVel;
       if (d.jumpY > 0) d.jumpVel -= 0.012;
       else { d.jumpY = 0; d.jumpVel = 0; }
 
       let moving = false;
-      if (d.pauseTimer > 0) {
-        d.pauseTimer -= dt;
-      } else if (d.queue && d.queue.length > 0) {
+      if (d.zSprite) d.zSprite.visible = false;
+
+      if (d.state === "sleep") {
+        d.stateTimer -= dt;
+        // Lie low with gentle breathing pulse
+        d.group.scale.y += (0.76 + Math.sin(elapsed * 2.2) * 0.03 - d.group.scale.y) * 0.1;
+        d.group.rotation.z += (0.14 - d.group.rotation.z) * 0.1;
+        if (d.zSprite) {
+          d.zSprite.visible = true;
+          d.zSprite.position.y = 1.25 + ((elapsed * 0.35) % 0.45);
+          d.zSprite.material.opacity = 0.45 + Math.sin(elapsed * 2.8) * 0.4;
+        }
+        if (d.stateTimer <= 0) {
+          d.state = "walk";
+          d.pauseTimer = 0.4;
+        }
+      } else if (d.state === "play" && d.playPartner) {
+        d.stateTimer -= dt;
+        d.group.scale.y += (1.0 - d.group.scale.y) * 0.15;
+        d.group.rotation.z *= 0.85;
+        // Circle & hop excitedly facing play partner
+        d.group.lookAt(d.playPartner.group.position.x, d.group.position.y, d.playPartner.group.position.z);
+        const angle = elapsed * 4.5 + (d.key === "husky" ? 0 : Math.PI);
+        d.group.position.x += Math.cos(angle) * 0.015;
+        d.group.position.z += Math.sin(angle) * 0.015;
+        if (d.jumpY <= 0 && Math.random() < 0.06) d.jumpVel = 0.095;
         moving = true;
-        const target = d.queue[0];
-        const dx = target.x - d.group.position.x;
-        const dy = target.y - (d.group.position.y - d.jumpY);
-        const dz = target.z - d.group.position.z;
-        const dist = Math.hypot(dx, dy, dz);
-        const stepLen = d.moveSpeed * dt;
-        if (dist <= stepLen + 0.05) {
-          d.group.position.set(target.x, target.y + d.jumpY, target.z);
-          d.queue.shift();
-          if (d.queue.length === 0) {
-            d.pauseTimer = 1.6 + Math.random() * 2.8;
-          }
+        if (d.stateTimer <= 0) {
+          d.state = "walk";
+          d.playPartner = null;
+          d.playCooldown = 12;
+          assignNextDogRoute(d);
+        }
+      } else if (d.state === "eat") {
+        d.group.scale.y += (1.0 - d.group.scale.y) * 0.15;
+        d.group.rotation.z *= 0.85;
+        const distToBowl = d.group.position.distanceTo(DOG_BOWL_POS);
+        if (distToBowl > 0.72) {
+          moving = true;
+          const dx = DOG_BOWL_POS.x - d.group.position.x;
+          const dz = DOG_BOWL_POS.z - d.group.position.z;
+          const stepLen = d.moveSpeed * dt;
+          const len = Math.hypot(dx, dz);
+          d.group.position.x += (dx / len) * stepLen;
+          d.group.position.z += (dz / len) * stepLen;
+          d.group.lookAt(DOG_BOWL_POS.x, d.group.position.y, DOG_BOWL_POS.z);
         } else {
-          d.group.position.x += (dx / dist) * stepLen;
-          d.group.position.y = (d.group.position.y - d.jumpY) + (dy / dist) * stepLen + d.jumpY;
-          d.group.position.z += (dz / dist) * stepLen;
-          d.group.lookAt(target.x, target.y + d.jumpY, target.z);
+          // Bob head down repeatedly to eat
+          d.stateTimer -= dt;
+          d.group.lookAt(DOG_BOWL_POS.x, d.group.position.y, DOG_BOWL_POS.z);
+          if (d.head) d.head.rotation.x = 0.35 + Math.sin(elapsed * 9) * 0.22;
+          if (d.stateTimer <= 0) {
+            if (d.head) d.head.rotation.x = 0;
+            d.state = "walk";
+            assignNextDogRoute(d);
+          }
         }
       } else {
-        assignNextDogRoute(d);
+        // 'walk' state
+        d.group.scale.y += (1.0 - d.group.scale.y) * 0.12;
+        d.group.rotation.z *= 0.85;
+        if (d.head) d.head.rotation.x *= 0.9;
+        if (d.pauseTimer > 0) {
+          d.pauseTimer -= dt;
+        } else if (d.queue && d.queue.length > 0) {
+          moving = true;
+          const target = d.queue[0];
+          const dx = target.x - d.group.position.x;
+          const dy = target.y - (d.group.position.y - d.jumpY);
+          const dz = target.z - d.group.position.z;
+          const dist = Math.hypot(dx, dy, dz);
+          const stepLen = d.moveSpeed * dt;
+          if (dist <= stepLen + 0.05) {
+            d.group.position.set(target.x, target.y + d.jumpY, target.z);
+            d.queue.shift();
+            if (d.queue.length === 0) {
+              const r = Math.random();
+              if (r < DOG_BEHAVIOR_CONFIG.sleepChance) {
+                d.state = "sleep";
+                d.stateTimer = 4.5 + Math.random() * 4.5;
+              } else if (d.level === "1/F" && r < DOG_BEHAVIOR_CONFIG.sleepChance + DOG_BEHAVIOR_CONFIG.eatChance) {
+                d.state = "eat";
+                d.stateTimer = 3.2 + Math.random() * 2.0;
+              } else {
+                d.pauseTimer = 1.6 + Math.random() * 2.8;
+              }
+            }
+          } else {
+            d.group.position.x += (dx / dist) * stepLen;
+            d.group.position.y = (d.group.position.y - d.jumpY) + (dy / dist) * stepLen + d.jumpY;
+            d.group.position.z += (dz / dist) * stepLen;
+            d.group.lookAt(target.x, target.y + d.jumpY, target.z);
+          }
+        } else {
+          assignNextDogRoute(d);
+        }
       }
 
       if (moving) {
@@ -1466,7 +1713,7 @@ export function createVilla3D(container, callbacks = {}) {
         if (d.frontRightLeg) d.frontRightLeg.rotation.x *= 0.85;
         if (d.backLeftLeg) d.backLeftLeg.rotation.x *= 0.85;
       }
-      d.tail.rotation.y = Math.sin(elapsed * (moving ? 12 : 5.5)) * 0.52;
+      d.tail.rotation.y = Math.sin(elapsed * (d.state === "sleep" ? 1.5 : moving || d.state === "eat" ? 12 : 5.5)) * (d.state === "sleep" ? 0.12 : 0.52);
 
       if (d.heart) {
         if (d.heartTimer > 0) {

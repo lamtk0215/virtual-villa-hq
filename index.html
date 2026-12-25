@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225t" />
+  <link rel="stylesheet" href="styles.css?v=20261225v" />
   <script type="importmap">
     {
       "imports": {
@@ -185,6 +185,13 @@
           </div>
           <p id="interiorGreeting"></p>
         </div>
+        <button type="button" id="wealthEnvelopeBtn" class="envelope-btn" hidden title="每日整合提示（未讀信封）" aria-label="每日整合提示">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M2 7l10 6 10-6" />
+          </svg>
+          <span class="env-badge" hidden>0</span>
+        </button>
       </div>
 
       <!-- Slide-up Selection Panel when clicking a Book or Memo -->
@@ -312,6 +319,62 @@
     </div>
   </div>
 
+  <!-- Book Edit / Bind Google Drive Link Modal -->
+  <div class="modal-backdrop" id="bookModalBackdrop" hidden></div>
+  <div class="modal-dialog" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle" hidden>
+    <div class="modal-header">
+      <h3 id="bookModalTitle">編輯書本 / 綁定 Google Drive 連結</h3>
+      <button type="button" class="icon-btn" id="closeBookModalBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="bookForm" class="modal-body">
+      <p class="modal-desc">所有設定只會儲存在你的瀏覽器 localStorage，絕不會上傳至 GitHub。</p>
+      <div class="form-row">
+        <label for="bookTitleInput">書本 / 資料夾名稱</label>
+        <input type="text" id="bookTitleInput" required />
+      </div>
+      <div class="form-row">
+        <label for="bookUrlInput">Google Drive 或外部連結（選填）</label>
+        <input type="url" id="bookUrlInput" placeholder="https://drive.google.com/drive/folders/..." />
+      </div>
+      <div class="form-row">
+        <label for="bookDescInput">簡短說明 / 備註</label>
+        <textarea id="bookDescInput" rows="2" placeholder="這個資料夾存放什麼內容..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="bookOpenLinkBtn" hidden>開啟連結</button>
+        <button type="button" class="ghost-btn" id="cancelBookBtn">取消</button>
+        <button type="submit" class="primary-btn">儲存設定</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Wealth HQ Daily Consolidated Unread Envelope Modal -->
+  <div class="modal-backdrop" id="envelopeModalBackdrop" hidden></div>
+  <div class="modal-dialog" id="envelopeModal" role="dialog" aria-modal="true" aria-labelledby="envelopeModalTitle" hidden>
+    <div class="modal-header">
+      <h3 id="envelopeModalTitle">每日整合提示 · Wealth HQ</h3>
+      <button type="button" class="icon-btn" id="closeEnvelopeModalBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>1. 今日最新 Report 快捷入口</label>
+        <div id="envReportShortcut"></div>
+      </div>
+      <div class="form-row">
+        <label>2. Data 待處理截圖 / 檔案清單</label>
+        <div id="envChecklist" class="inbox-list"></div>
+      </div>
+      <form id="envAddForm" class="inbox-add-form">
+        <input type="text" id="envNewItemInput" placeholder="新增待處理項目（例如：12月對帳單截圖）" />
+        <button type="submit" class="primary-btn">新增</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Floating Glassmorphism Hover Tooltip -->
   <div id="hoverTooltip" class="hover-tooltip" hidden aria-hidden="true">
     <div class="ht-floor" id="htFloor"></div>
@@ -322,9 +385,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225u"></script>
+  <script type="module" src="app.js?v=20261225v"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225u";
+    import { createVilla3D } from "./villa3d.js?v=20261225v";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
