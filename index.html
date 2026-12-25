@@ -78,8 +78,15 @@
 
   <!-- Expandable Floating Settings & Sync Popover -->
   <div class="hud-popover settings-popover" id="settingsPopover" hidden>
+    <div class="popover-section" style="flex-direction:row;align-items:center;justify-content:space-between;">
+      <span class="popover-label">日夜光影與設定</span>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="關閉設定" style="width:24px;height:24px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
     <div class="popover-section">
-      <span class="popover-label">日夜光影</span>
       <div class="segmented-switch" role="group" aria-label="晝夜光影模式">
         <button type="button" class="seg-btn active" data-mode="auto"><span>自動</span></button>
         <button type="button" class="seg-btn" data-mode="day"><span>日</span></button>
@@ -249,9 +256,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=20261225j"></script>
+  <script src="app.js?v=20261225k"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225j";
+    import { createVilla3D } from "./villa3d.js?v=20261225k";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
@@ -270,20 +277,51 @@
     window.villa3d = villa3d;
 
     villa3d.setTheme(document.body.getAttribute("data-theme") || "dusk");
+    if (window.getVillaRoomCounts) {
+      villa3d.updateRoomGrowth(window.getVillaRoomCounts());
+    }
 
-    // Top-right Search & Settings Popovers
+    // Top-right Search & Settings Popovers (with reliable close on X or tap outside)
     const searchPop = document.getElementById("searchPopover");
     const settingsPop = document.getElementById("settingsPopover");
-    document.getElementById("toggleSearchBtn").addEventListener("click", () => {
+    const searchBtn = document.getElementById("toggleSearchBtn");
+    const settingsBtn = document.getElementById("toggleSettingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+
+    function closeAllPopovers() {
+      searchPop.hidden = true;
+      settingsPop.hidden = true;
+    }
+
+    searchBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       const open = searchPop.hidden;
       searchPop.hidden = !open;
       settingsPop.hidden = true;
       if (open) document.getElementById("globalSearch").focus();
     });
-    document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+    settingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       const open = settingsPop.hidden;
       settingsPop.hidden = !open;
       searchPop.hidden = true;
+    });
+    if (closeSettingsBtn) {
+      closeSettingsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        settingsPop.hidden = true;
+      });
+    }
+    searchPop.addEventListener("click", (e) => e.stopPropagation());
+    settingsPop.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("pointerdown", (e) => {
+      if (!searchPop.contains(e.target) && !settingsPop.contains(e.target) &&
+          !searchBtn.contains(e.target) && !settingsBtn.contains(e.target)) {
+        closeAllPopovers();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllPopovers();
     });
 
     // Camera presets

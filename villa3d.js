@@ -432,6 +432,13 @@ export function createVilla3D(container, callbacks = {}) {
   const roomLights = [];
   const specialists = [];
   const zoneGroups = new Map();
+  const roomGrowthMap = new Map();
+
+  function makeTierGroup(parent) {
+    const tg = new THREE.Group();
+    parent.add(tg);
+    return tg;
+  }
 
   ZONES.forEach((z) => {
     const g = new THREE.Group();
@@ -439,103 +446,145 @@ export function createVilla3D(container, callbacks = {}) {
     scene.add(g);
     zoneGroups.set(z.id, g);
 
-    // Rug
+    const tier1 = makeTierGroup(g); // 1–2 notes
+    const tier2 = makeTierGroup(g); // 3–5 notes
+    const tier3 = makeTierGroup(g); // 6+ notes
+    const dynamicBooks = [];
+
+    // Rug (tier1)
     const rug = new THREE.Mesh(
       new THREE.BoxGeometry(3.0, 0.03, 2.3),
       z.kind === "trading" || z.kind === "executive" ? matRugDark : matRugWarm
     );
     rug.position.set(0, 0.015, -0.1);
-    g.add(rug);
+    tier1.add(rug);
 
-    // Room-specific rich furniture
+    // Base minimalist desk (always visible even at 0 notes)
+    const baseDesk = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.08, 0.84), z.kind === "trading" || z.kind === "executive" ? matWalnut : matLightOak);
+    baseDesk.position.set(0, 0.72, -0.78);
+    g.add(baseDesk);
+
+    // Room-specific rich furniture layered into growth tiers
     if (z.kind === "ai") {
-      // White tech desk + glowing server rack + hologram prism
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.88), matIvory);
-      desk.position.set(-0.2, 0.72, -0.8);
-      g.add(desk);
+      // Lv.1 starter screen
+      const scr = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.44, 0.04), new THREE.MeshBasicMaterial({ color: "#4cc9f0" }));
+      scr.position.set(-0.2, 1.06, -0.95);
+      tier1.add(scr);
+      // Lv.2 glowing server rack + hologram prism
       const rack = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.0, 0.55), matDarkMetal);
       rack.position.set(1.15, 1.0, -1.65);
-      g.add(rack);
+      tier2.add(rack);
       for (let i = 0; i < 4; i++) {
         const led = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: "#4cc9f0" }));
         led.position.set(1.15, 0.55 + i * 0.36, -1.36);
-        g.add(led);
+        tier2.add(led);
       }
       const holo = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.24, 0),
         new THREE.MeshBasicMaterial({ color: "#5ce1e6", wireframe: true })
       );
-      holo.position.set(-0.2, 1.25, -0.8);
-      g.add(holo);
+      holo.position.set(-0.2, 1.38, -0.78);
+      tier2.add(holo);
+      // Lv.3 extra plant + warm LED strip
+      addPottedPlant(tier3, -1.18, 0, -0.8);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     } else if (z.kind === "trading") {
-      // Dark financial desk + curved K-line candlestick monitors
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.09, 0.92), matDarkMetal);
-      desk.position.set(0, 0.72, -0.8);
-      g.add(desk);
       const monMat = new THREE.MeshBasicMaterial({ map: klineTex });
+      // Lv.1 single monitor
       const mon1 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 0.05), monMat);
       mon1.position.set(-0.3, 1.15, -1.02);
+      tier1.add(mon1);
+      // Lv.2 dual angled monitor + big K-line data wall
       const mon2 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.54, 0.05), monMat);
       mon2.position.set(0.68, 1.12, -0.88);
       mon2.rotation.y = -0.35;
-      g.add(mon1, mon2);
+      tier2.add(mon2);
       const wallBar = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.4, 0.06), monMat);
       wallBar.position.set(0, 1.65, -2.0);
-      g.add(wallBar);
+      tier2.add(wallBar);
+      // Lv.3 warm ambient strip + plant
+      addPottedPlant(tier3, 1.15, 0, -0.5);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     } else if (z.kind === "zen") {
-      // Round woven rug, low tea table, teapot, paper lantern & lush plant
       const tatami = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.04, 24), matRugWarm);
       tatami.position.set(0, 0.025, 0.1);
-      g.add(tatami);
+      tier1.add(tatami);
       const table = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.52, 0.28, 18), matLightOak);
       table.position.set(-0.4, 0.18, -0.55);
-      g.add(table);
+      tier2.add(table);
       const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), matLed2700K);
       lantern.position.set(1.05, 1.1, -1.4);
-      g.add(lantern);
-      addPottedPlant(g, -1.15, 0, -1.35);
+      tier2.add(lantern);
+      addPottedPlant(tier3, -1.15, 0, -1.35);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     } else if (z.kind === "travel") {
-      // Map wall + vintage suitcase + coffee table + sofa
-      const mapWall = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.35, 0.06), new THREE.MeshBasicMaterial({ map: mapTex }));
-      mapWall.position.set(0, 1.65, -2.0);
-      g.add(mapWall);
       const caseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.28), new THREE.MeshStandardMaterial({ color: "#8c5230", roughness: 0.6 }));
       caseMesh.position.set(1.05, 0.21, -0.6);
-      g.add(caseMesh);
-      addPottedPlant(g, -1.1, 0, -1.2);
+      tier1.add(caseMesh);
+      const mapWall = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.35, 0.06), new THREE.MeshBasicMaterial({ map: mapTex }));
+      mapWall.position.set(0, 1.65, -2.0);
+      tier2.add(mapWall);
+      addPottedPlant(tier3, -1.1, 0, -1.2);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     } else if (z.kind === "studio") {
-      // Inspiration board + studio light + desk
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 0.08), matIvory);
-      board.position.set(0, 1.5, -1.95);
-      g.add(board);
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.8), matLightOak);
-      desk.position.set(0, 0.72, -0.8);
-      g.add(desk);
       const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), matLed2700K);
       lamp.position.set(1.1, 1.45, -0.7);
-      g.add(lamp);
+      tier1.add(lamp);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 0.08), matIvory);
+      board.position.set(0, 1.5, -1.95);
+      tier2.add(board);
+      addPottedPlant(tier3, -1.15, 0, -1.1);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     } else if (z.kind === "radar") {
-      // Lounge sofa + brass globe + warm lamp
       const sofa = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.36, 0.7), matIvory);
       sofa.position.set(-0.2, 0.22, -0.7);
-      g.add(sofa);
+      tier1.add(sofa);
       const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), new THREE.MeshStandardMaterial({ color: "#3b6e8c", roughness: 0.45 }));
       globe.position.set(0.95, 0.95, -0.9);
-      g.add(globe);
-      addPottedPlant(g, -1.1, 0, -1.2);
+      tier2.add(globe);
+      addPottedPlant(tier3, -1.1, 0, -1.2);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     } else {
-      // Rich Study / Executive (articulation, tax, wealth)
-      addBookcase(g, 0, 0, -1.9, z.kind === "executive" ? matWalnut : matSlate);
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.08, 0.82), z.kind === "executive" ? matWalnut : matLightOak);
-      desk.position.set(0, 0.72, -0.78);
-      g.add(desk);
+      // Study / Executive (articulation, tax, wealth) with dynamic per-note book scaling
+      const frameMat = z.kind === "executive" ? matWalnut : matSlate;
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.2, 0.3), frameMat);
+      shelf.position.set(0, 1.1, -1.9);
+      tier1.add(shelf);
+      const bookColors = ["#b55239", "#3b6e8c", "#d8b882", "#557a55", "#7a5b82", "#d9894a"];
+      for (let row = 0; row < 3; row++) {
+        for (let b = 0; b < 7; b++) {
+          const bh = 0.24 + ((row * 7 + b) % 4) * 0.04;
+          const book = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, bh, 0.18),
+            new THREE.MeshStandardMaterial({ color: bookColors[(row * 7 + b) % bookColors.length], roughness: 0.75 })
+          );
+          book.position.set(-0.8 + b * 0.26, 0.34 + row * 0.62 + bh / 2, -1.82);
+          tier1.add(book);
+          dynamicBooks.push(book);
+        }
+      }
       const sofa = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 0.62), matIvory);
       sofa.position.set(-0.9, 0.2, 0.45);
-      g.add(sofa);
-      addPottedPlant(g, 1.15, 0, -0.4);
+      tier2.add(sofa);
+      addPottedPlant(tier3, 1.15, 0, -0.4);
+      const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 0.08), matLed2700K);
+      cove3.position.set(0, 2.45, -1.6);
+      tier3.add(cove3);
     }
 
-    // Specialist Figurine
+    // Specialist Figurine (always visible)
     const fig = addSpecialist(g, z.body, z.accent);
     specialists.push({ group: fig, phase: Math.random() * Math.PI * 2 });
 
@@ -546,12 +595,28 @@ export function createVilla3D(container, callbacks = {}) {
     g.add(hit);
     interactiveMeshes.push(hit);
 
-    // Warm 2700K Interior Light
-    const pl = new THREE.PointLight("#ffd28e", 2.4, 9.5);
+    // Warm 2700K Interior Light (intensity scales with room growth)
+    const pl = new THREE.PointLight("#ffd28e", 1.2, 9.5);
     pl.position.set(0, 2.25, 0.25);
     g.add(pl);
     roomLights.push(pl);
+
+    roomGrowthMap.set(z.id, { tier1, tier2, tier3, dynamicBooks, light: pl, count: 0 });
   });
+
+  function updateRoomGrowth(countsMap = {}) {
+    roomGrowthMap.forEach((info, id) => {
+      const n = Number(countsMap[id] || 0);
+      info.count = n;
+      info.tier1.visible = n >= 1;
+      info.tier2.visible = n >= 3;
+      info.tier3.visible = n >= 6;
+      const booksToShow = n >= 6 ? info.dynamicBooks.length : Math.min(info.dynamicBooks.length, n * 3);
+      info.dynamicBooks.forEach((b, idx) => {
+        b.visible = idx < booksToShow;
+      });
+    });
+  }
 
   // ── Rounded Layered Autumn Maple Trees ──
   const treeFoliageMats = [];
@@ -803,6 +868,7 @@ export function createVilla3D(container, callbacks = {}) {
     focusCamera,
     setTheme,
     setSeason,
+    updateRoomGrowth,
     highlightRooms(ids) {
       zoneGroups.forEach((g, id) => {
         const hit = !ids || ids.length === 0 || ids.includes(id);

@@ -632,6 +632,18 @@
     return haystack.includes(query);
   }
 
+  function getRoomCountsMap() {
+    const map = {};
+    state.rooms.forEach((r) => { map[r.id] = r.files.length; });
+    return map;
+  }
+
+  function syncRoomGrowth3D() {
+    if (window.villa3d && typeof window.villa3d.updateRoomGrowth === "function") {
+      window.villa3d.updateRoomGrowth(getRoomCountsMap());
+    }
+  }
+
   function updateStats(query, matchedRoomsCount) {
     const totalFiles = state.rooms.reduce((sum, r) => sum + r.files.length, 0);
     document.getElementById("statRooms").textContent = String(state.rooms.length);
@@ -645,6 +657,7 @@
     } else {
       summaryEl.hidden = true;
     }
+    syncRoomGrowth3D();
   }
 
   /* =========================================================
@@ -1154,4 +1167,5 @@
 
   window.openVillaRoom = openDrawer;
   window.showVillaToast = showToast;
+  window.getVillaRoomCounts = getRoomCountsMap;
 })();
