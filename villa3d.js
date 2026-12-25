@@ -1507,7 +1507,11 @@ export function createVilla3D(container, callbacks = {}) {
   let isZoomedIn = false;
   function toggleZoom() {
     isZoomedIn = !isZoomedIn;
-    focusCamera(isZoomedIn ? "all-in" : "all");
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const ps = getPortraitScale();
+    const dist = isZoomedIn ? 18.5 * ps : 30.5 * ps;
+    targetLookAt = controls.target.clone();
+    targetCamPos = controls.target.clone().addScaledVector(dir, dist);
   }
   renderer.domElement.addEventListener("dblclick", toggleZoom);
 
