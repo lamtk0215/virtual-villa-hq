@@ -387,138 +387,37 @@ export function createVilla3D(container, callbacks = {}) {
     scene.add(louver);
   }
 
-  // ── Left Exterior Concrete Wall: Soft Low-Saturation Infinity (∞) Graffiti Mural (Pure Pattern, Zero Text) ──
-  function createInfinityMuralTexture() {
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 1024;
-    const ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, 1024, 1024);
-
-    // Subtle matte concrete mist backdrop blending into wall gray
-    const bgGrad = ctx.createRadialGradient(512, 512, 80, 512, 512, 460);
-    bgGrad.addColorStop(0, "rgba(138, 168, 188, 0.22)");
-    bgGrad.addColorStop(0.45, "rgba(169, 155, 184, 0.14)");
-    bgGrad.addColorStop(0.75, "rgba(143, 168, 149, 0.08)");
-    bgGrad.addColorStop(1, "rgba(140, 144, 150, 0)");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    // Soft spray-paint color clouds (muted pastel & earth tones)
-    const clouds = [
-      { x: 310, y: 490, r: 190, col: "rgba(138, 168, 188, 0.28)" }, // misty blue
-      { x: 710, y: 520, r: 185, col: "rgba(169, 155, 184, 0.26)" }, // dusty lavender
-      { x: 512, y: 390, r: 165, col: "rgba(201, 177, 159, 0.22)" }, // blush sand
-      { x: 460, y: 630, r: 170, col: "rgba(143, 168, 149, 0.22)" }  // sage green
-    ];
-    clouds.forEach((cl) => {
-      const g = ctx.createRadialGradient(cl.x, cl.y, 12, cl.x, cl.y, cl.r);
-      g.addColorStop(0, cl.col);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Subtle micro-circuit trace lines & nodes (pure geometric, zero text)
-    ctx.strokeStyle = "rgba(220, 217, 212, 0.34)";
-    ctx.lineWidth = 3;
-    const traces = [
-      [[140, 320], [240, 320], [285, 365]],
-      [[880, 330], [770, 330], [725, 375]],
-      [[160, 700], [260, 700], [320, 640]],
-      [[860, 690], [750, 690], [690, 630]],
-      [[512, 180], [512, 270], [470, 312]],
-      [[512, 840], [512, 740], [560, 692]]
-    ];
-    traces.forEach((pts) => {
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.stroke();
-      ctx.fillStyle = "rgba(220, 217, 212, 0.5)";
-      ctx.beginPath();
-      ctx.arc(pts[0][0], pts[0][1], 6, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Flowing symmetrical Infinity (∞) ribbon path
-    function traceInfinityPath(scale) {
-      const cx = 512, cy = 512;
-      const w = 310 * scale;
-      const h = 155 * scale;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.bezierCurveTo(cx + w * 0.45, cy - h * 1.15, cx + w, cy - h * 1.1, cx + w, cy);
-      ctx.bezierCurveTo(cx + w, cy + h * 1.1, cx + w * 0.45, cy + h * 1.15, cx, cy);
-      ctx.bezierCurveTo(cx - w * 0.45, cy - h * 1.15, cx - w, cy - h * 1.1, cx - w, cy);
-      ctx.bezierCurveTo(cx - w, cy + h * 1.1, cx - w * 0.45, cy + h * 1.15, cx, cy);
-      ctx.closePath();
-    }
-
-    // Layered soft spray-paint infinity strokes
-    const ribbonGrad = ctx.createLinearGradient(180, 380, 840, 640);
-    ribbonGrad.addColorStop(0, "rgba(138, 168, 188, 0.85)");   // misty blue
-    ribbonGrad.addColorStop(0.32, "rgba(169, 155, 184, 0.82)"); // dusty lavender
-    ribbonGrad.addColorStop(0.65, "rgba(201, 177, 159, 0.80)"); // blush sand
-    ribbonGrad.addColorStop(1, "rgba(143, 168, 149, 0.85)");   // sage green
-
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(138, 168, 188, 0.20)";
-    ctx.lineWidth = 78;
-    traceInfinityPath(1.0);
-    ctx.stroke();
-
-    ctx.strokeStyle = ribbonGrad;
-    ctx.lineWidth = 44;
-    traceInfinityPath(1.0);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(220, 217, 212, 0.58)";
-    ctx.lineWidth = 10;
-    traceInfinityPath(1.0);
-    ctx.stroke();
-
-    // Subtle geometric 3D voxel squares echoing the villa dollhouse style
-    const voxels = [
-      { x: 205, y: 405, s: 22, c: "rgba(138, 168, 188, 0.58)" },
-      { x: 238, y: 378, s: 14, c: "rgba(220, 217, 212, 0.52)" },
-      { x: 785, y: 605, s: 24, c: "rgba(143, 168, 149, 0.56)" },
-      { x: 750, y: 636, s: 14, c: "rgba(201, 177, 159, 0.50)" },
-      { x: 498, y: 295, s: 18, c: "rgba(169, 155, 184, 0.52)" },
-      { x: 522, y: 715, s: 16, c: "rgba(138, 168, 188, 0.48)" },
-      { x: 640, y: 350, s: 16, c: "rgba(220, 217, 212, 0.46)" },
-      { x: 365, y: 655, s: 18, c: "rgba(169, 155, 184, 0.46)" }
-    ];
-    voxels.forEach((v) => {
-      ctx.fillStyle = v.c;
-      ctx.fillRect(v.x, v.y, v.s, v.s);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(v.x, v.y, v.s, v.s);
-    });
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
-  }
-
+  // ── Back Exterior Concrete Wall: Texture-Mapped Infinity Graffiti Mural Slot ──
+  // Drop your custom pastel spray-paint PNG into: public/assets/graffiti/infinity-wall.png
+  const graffitiLoader = new THREE.TextureLoader();
   const muralMat = new THREE.MeshStandardMaterial({
-    map: createInfinityMuralTexture(),
     transparent: true,
     opacity: 0.9,
-    roughness: 0.9,
+    roughness: 0.92,
     metalness: 0.02,
     depthWrite: false
   });
-  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 8.6), muralMat);
-  muralPlane.position.set(0, 5.1, -3.60);
+  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 6.2), muralMat);
+  muralPlane.position.set(0, 5.1, -3.59);
   muralPlane.rotation.y = Math.PI;
   muralPlane.receiveShadow = true;
+  muralPlane.visible = false;
   scene.add(muralPlane);
+
+  graffitiLoader.load(
+    "./public/assets/graffiti/infinity-wall.png",
+    (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      muralMat.map = tex;
+      muralMat.needsUpdate = true;
+      muralPlane.visible = true;
+    },
+    undefined,
+    () => {
+      // Keep cleanly hidden until user places infinity-wall.png
+      muralPlane.visible = false;
+    }
+  );
 
   // Ultra-slim transparent glass bays
   function addGlassBay(x, y, z, w, h) {

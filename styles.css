@@ -2884,3 +2884,27 @@ button.brand-pill:hover {
     max-width: 92px;
   }
 }
+
+/* =========================================================
+   Force Full-Width Vertical Room Layout: Bookshelf Top, Memo Wall Bottom
+   ========================================================= */
+.interior-backdrop-wall {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 24px !important;
+  width: 100% !important;
+}
+
+.bookshelf-unit,
+.memo-pinboard {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.memo-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
