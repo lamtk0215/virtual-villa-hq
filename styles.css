@@ -3233,3 +3233,10 @@ button.brand-pill:hover {
     max-height: 150px;
   }
 }
+
+/* Ensure hidden attribute always wins over flex/grid display */
+.modal-dialog[hidden],
+.modal-backdrop[hidden],
+.vision-board-modal[hidden] {
+  display: none !important;
+}
