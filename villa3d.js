@@ -652,6 +652,9 @@ export function createVilla3D(container, callbacks = {}) {
   const interactiveMeshes = [];
   const roomLights = [];
   const specialists = [];
+  const serverLedMats = [];
+  const aiHoloMeshes = [];
+  const tradingMonMats = [];
   const zoneGroups = new Map();
   const roomGrowthMap = new Map();
 
@@ -707,10 +710,13 @@ export function createVilla3D(container, callbacks = {}) {
       const rack = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.0, 0.55), matDarkMetal);
       rack.position.set(1.15, 1.0, -1.65);
       tier2.add(rack);
+      const ledColors = ["#00e5ff", "#3bd18b", "#4cc9f0", "#76f2ff"];
       for (let i = 0; i < 4; i++) {
-        const led = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: "#4cc9f0" }));
+        const lm = new THREE.MeshBasicMaterial({ color: ledColors[i % ledColors.length], transparent: true, opacity: 0.9 });
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.04), lm);
         led.position.set(1.15, 0.55 + i * 0.36, -1.36);
         tier2.add(led);
+        serverLedMats.push({ mat: lm, phase: i * 1.4 });
       }
       const holo = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.24, 0),
@@ -718,13 +724,15 @@ export function createVilla3D(container, callbacks = {}) {
       );
       holo.position.set(-0.2, 1.38, -0.78);
       tier2.add(holo);
+      aiHoloMeshes.push(holo);
       // Lv.3 extra plant + warm LED strip
       addPottedPlant(tier3, -1.18, 0, -0.8);
       const cove3 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.08), matLed2700K);
       cove3.position.set(0, 2.45, -1.6);
       tier3.add(cove3);
     } else if (z.kind === "trading") {
-      const monMat = new THREE.MeshBasicMaterial({ map: klineTex });
+      const monMat = new THREE.MeshBasicMaterial({ map: klineTex, color: "#ffffff" });
+      tradingMonMats.push(monMat);
       // Lv.1 single monitor
       const mon1 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 0.05), monMat);
       mon1.position.set(-0.3, 1.15, -1.02);
