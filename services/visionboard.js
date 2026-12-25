@@ -78,12 +78,12 @@ function compressImage(file) {
         ctx.drawImage(img, 0, 0, w, h);
         let dataUrl = "";
         try {
-          dataUrl = c.toDataURL("image/webp", 0.8);
+          dataUrl = c.toDataURL("image/webp", 0.85);
           if (!dataUrl.startsWith("data:image/webp")) {
-            dataUrl = c.toDataURL("image/jpeg", 0.8);
+            dataUrl = c.toDataURL("image/png");
           }
         } catch (_) {
-          dataUrl = c.toDataURL("image/jpeg", 0.8);
+          dataUrl = c.toDataURL("image/png");
         }
         resolve({ dataUrl, width: w, height: h });
       };
@@ -595,6 +595,56 @@ export function initVisionBoard() {
       e.target.value = "";
     });
   }
+
+  // Clipboard Paste Support (iOS Photos long-press cutout stickers, Ctrl+V / Cmd+V)
+  const pasteBtn = document.getElementById("vbPasteBtn");
+  if (pasteBtn) {
+    pasteBtn.addEventListener("click", async () => {
+      if (boardState.items.length >= MAX_ITEMS) {
+        showLocalToast("已達 12 張上限，請先刪除舊貼紙");
+        return;
+      }
+      if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+        showLocalToast("請直接使用 Ctrl+V / Cmd+V 貼上圖片");
+        return;
+      }
+      try {
+        const clipItems = await navigator.clipboard.read();
+        const found = [];
+        for (const ci of clipItems) {
+          const imgType = ci.types.find((t) => t.startsWith("image/"));
+          if (imgType) {
+            const blob = await ci.getType(imgType);
+            found.push(new File([blob], "sticker.png", { type: imgType }));
+          }
+        }
+        if (found.length > 0) {
+          await handleFiles(found);
+        } else {
+          showLocalToast("剪貼簿內未找到圖片，請先於相簿長按複製主體");
+        }
+      } catch (_) {
+        showLocalToast("無法讀取剪貼簿，請直接長按空白處貼上或使用上傳");
+      }
+    });
+  }
+
+  document.addEventListener("paste", async (e) => {
+    if (modal.hidden) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    const found = [];
+    for (const ci of items) {
+      if (ci.type && ci.type.startsWith("image/")) {
+        const file = ci.getAsFile();
+        if (file) found.push(file);
+      }
+    }
+    if (found.length > 0) {
+      e.preventDefault();
+      await handleFiles(found);
+    }
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !modal.hidden) closeModal();

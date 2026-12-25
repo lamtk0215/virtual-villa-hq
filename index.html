@@ -512,7 +512,10 @@
       <aside class="vb-tray">
         <div class="vb-tray-head">
           <span>貼紙托盤</span>
-          <button type="button" class="primary-btn vb-upload-btn" id="vbUploadBtn">上傳圖片</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="ghost-btn vb-upload-btn" id="vbPasteBtn" title="貼上剪貼簿圖片 / 去背貼紙">貼上</button>
+            <button type="button" class="primary-btn vb-upload-btn" id="vbUploadBtn">上傳</button>
+          </div>
           <input type="file" id="vbUploadInput" accept="image/*" multiple hidden />
         </div>
         <div class="vb-limit-hint" id="vbLimitHint" hidden>已達 12 張上限，請先刪除舊貼紙</div>
@@ -524,7 +527,7 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226i"></script>
+  <script type="module" src="app.js?v=20261226k"></script>
   <script type="module">
     import { createVilla3D } from "./villa3d.js?v=20261226h";
 
