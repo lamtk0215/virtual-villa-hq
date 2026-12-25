@@ -690,15 +690,33 @@ export function createVilla3D(container, callbacks = {}) {
     rug.position.set(0, 0.015, -0.1);
     g.add(rug);
 
-    const baseDesk = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.08, 0.84), z.kind === "trading" || z.kind === "executive" ? matWalnut : matLightOak);
-    baseDesk.position.set(0, 0.72, -0.78);
+    const baseDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(1.98, 0.12, 0.78),
+      z.kind === "trading" || z.kind === "executive" ? matWalnut : matLightOak
+    );
+    baseDesk.position.set(0, 0.48, 0.34);
     baseDesk.castShadow = true;
+    baseDesk.receiveShadow = true;
     g.add(baseDesk);
 
+    // 4 solid dark-metal legs grounded at y = 0
+    const legGeo = new THREE.BoxGeometry(0.08, 0.42, 0.08);
+    [
+      [-0.88, 0.21, -0.31],
+      [0.88, 0.21, -0.31],
+      [-0.88, 0.21, 0.31],
+      [0.88, 0.21, 0.31]
+    ].forEach(([lx, ly, lz]) => {
+      const leg = new THREE.Mesh(legGeo, matDarkMetal);
+      leg.position.set(lx, ly, 0.34 + lz);
+      leg.castShadow = true;
+      g.add(leg);
+    });
+
     const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.44), matIvory);
-    chairSeat.position.set(0, 0.44, -0.16);
+    chairSeat.position.set(0, 0.44, -0.45);
     const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.08), matIvory);
-    chairBack.position.set(0, 0.66, 0.04);
+    chairBack.position.set(0, 0.66, -0.65);
     g.add(chairSeat, chairBack);
 
     const baseCeilingLed = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.04, 0.08), matLed2700K);
