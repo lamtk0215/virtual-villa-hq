@@ -1125,20 +1125,32 @@ export function createVilla3D(container, callbacks = {}) {
     return pts;
   }
 
+  const FLOOR_TOP_Y = { "1/F": 0.04, "2/F": 3.76, "3/F": 7.02 };
+
   function assignNextDogRoute(d) {
     const roll = Math.random();
     const q = [];
     let targetLevel = "1/F";
-    if (roll < 0.78) targetLevel = "1/F";
-    else if (roll < 0.92) targetLevel = "2/F";
+    if (roll < 0.89) targetLevel = "1/F";
+    else if (roll < 0.96) targetLevel = "2/F";
     else targetLevel = "3/F";
 
     const currentIdx = d.level === "3/F" ? 18 : d.level === "2/F" ? 9 : 0;
     const targetIdx = targetLevel === "3/F" ? 18 : targetLevel === "2/F" ? 9 : 0;
 
     if (currentIdx !== targetIdx) {
-      // Walk strictly on the real right-side wooden stair treads
+      // Step 1: Walk horizontally on current floor to the right-side stair entrance
+      const entry = stairTreadPositions[currentIdx];
+      if (entry) {
+        q.push(new THREE.Vector3(entry.x, d.group.position.y - d.jumpY, entry.z));
+      }
+      // Step 2: Follow every real tread strictly on the right-side spiral staircase
       q.push(...stairSlice(currentIdx, targetIdx));
+      // Step 3: Step horizontally onto target floor before walking to destination
+      const exit = stairTreadPositions[targetIdx];
+      if (exit) {
+        q.push(new THREE.Vector3(exit.x, FLOOR_TOP_Y[targetLevel], exit.z));
+      }
     }
 
     const pool = targetLevel === "3/F" ? floor3Spots : targetLevel === "2/F" ? floor2Spots : gardenSpots;
@@ -1166,7 +1178,7 @@ export function createVilla3D(container, callbacks = {}) {
     d.level = "1/F";
     d.queue = [];
     d.pauseTimer = idx * 1.1; // staggered so they don't queue up together
-    d.moveSpeed = 1.9 + idx * 0.25;
+    d.moveSpeed = (1.9 + idx * 0.25) * 0.5;
     d.state = "walk"; // 'walk' | 'sleep' | 'play' | 'eat'
     d.stateTimer = 4 + Math.random() * 6;
     d.playPartner = null;
@@ -1713,7 +1725,7 @@ export function createVilla3D(container, callbacks = {}) {
       if (d.group.position.y < 0.04) d.group.position.y = 0.04;
 
       if (moving) {
-        const stride = elapsed * 10.5;
+        const stride = elapsed * 5.25;
         const swing = Math.sin(stride) * 0.45;
         if (d.frontLeftLeg) d.frontLeftLeg.rotation.x = swing;
         if (d.backRightLeg) d.backRightLeg.rotation.x = swing;
@@ -1725,7 +1737,7 @@ export function createVilla3D(container, callbacks = {}) {
         if (d.frontRightLeg) d.frontRightLeg.rotation.x *= 0.85;
         if (d.backLeftLeg) d.backLeftLeg.rotation.x *= 0.85;
       }
-      d.tail.rotation.y = Math.sin(elapsed * (d.state === "sleep" ? 1.5 : moving || d.state === "eat" ? 12 : 5.5)) * (d.state === "sleep" ? 0.12 : 0.52);
+      d.tail.rotation.y = Math.sin(elapsed * (d.state === "sleep" ? 1.2 : moving || d.state === "eat" ? 6 : 3.2)) * (d.state === "sleep" ? 0.12 : 0.45);
 
       if (d.heart) {
         if (d.heartTimer > 0) {

@@ -61,6 +61,12 @@
 
   <!-- Minimal Floating Top-Right Circular Icon Buttons -->
   <div class="hud-top-right">
+    <button type="button" class="circle-glass-btn" id="toggleCalendarBtn" title="月曆與重要日程" aria-label="月曆與重要日程">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="3" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </svg>
+    </button>
     <button type="button" class="circle-glass-btn" id="resetCameraBtn" title="置中還原全屋視角" aria-label="置中還原全屋視角">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3" />
@@ -132,6 +138,10 @@
       <button type="button" class="ghost-btn" id="importJsonBtn">匯入 JSON</button>
       <input type="file" id="importFileInput" accept="application/json,.json" hidden />
       <button type="button" class="ghost-btn subtle" id="resetSeedBtn">載入預設</button>
+    </div>
+    <div class="popover-section">
+      <label class="popover-label" for="gcalClientIdInput">Google Calendar OAuth Client ID（選填・僅存本機）</label>
+      <input type="text" id="gcalClientIdInput" class="popover-input" placeholder="留空即可使用免登入同步" autocomplete="off" />
     </div>
   </div>
 
@@ -375,6 +385,57 @@
     </div>
   </div>
 
+  <!-- Calendar & Important Dates Modal (Local-First + Google Calendar Sync) -->
+  <div class="modal-backdrop" id="calendarModalBackdrop" hidden></div>
+  <div class="modal-dialog calendar-modal" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle" hidden>
+    <div class="modal-header">
+      <h3 id="calendarModalTitle">月曆與重要日程</h3>
+      <button type="button" class="icon-btn" id="closeCalendarModalBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="cal-nav">
+        <button type="button" class="ghost-btn" id="calPrevBtn">上個月</button>
+        <strong id="calMonthLabel">2026 年 12 月</strong>
+        <button type="button" class="ghost-btn" id="calNextBtn">下個月</button>
+        <button type="button" class="ghost-btn subtle" id="calTodayBtn">今日</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i class="cal-dot cat-bill"></i>卡數／交稅</span>
+        <span><i class="cal-dot cat-sub"></i>Subscription</span>
+        <span><i class="cal-dot cat-meet"></i>約會／聚餐</span>
+        <span><i class="cal-dot cat-other"></i>其他</span>
+      </div>
+      <div class="cal-day-panel">
+        <div class="cal-day-head">
+          <strong id="calSelectedDateLabel">已選日期</strong>
+          <button type="button" class="ghost-btn" id="calExportIcsBtn">匯出本月 (.ics)</button>
+        </div>
+        <div id="calDayEvents" class="cal-events-list"></div>
+        <form id="calAddForm" class="quick-form">
+          <div class="form-row two-col">
+            <input type="text" id="calEventTitle" required placeholder="例如：交稅／Netflix 扣款／約食飯" />
+            <select id="calEventCat">
+              <option value="bill">卡數／交稅</option>
+              <option value="sub">Subscription</option>
+              <option value="meet">約會／聚餐</option>
+              <option value="other">其他重要事項</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" id="calEventNote" placeholder="備註（選填）" />
+          </div>
+          <button type="submit" class="primary-btn">新增當日日程</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Glassmorphism Hover Tooltip -->
   <div id="hoverTooltip" class="hover-tooltip" hidden aria-hidden="true">
     <div class="ht-floor" id="htFloor"></div>
@@ -385,9 +446,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261225v"></script>
+  <script type="module" src="app.js?v=20261225x"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261225w";
+    import { createVilla3D } from "./villa3d.js?v=20261225x";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {

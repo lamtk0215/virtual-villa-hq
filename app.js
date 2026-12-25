@@ -415,6 +415,12 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
     if (!Array.isArray(parsed.wealthInbox)) {
       parsed.wealthInbox = deepClone(DEFAULT_WEALTH_INBOX);
     }
+    if (!Array.isArray(parsed.calendarEvents)) {
+      parsed.calendarEvents = [];
+    }
+    if (typeof parsed.gcalClientId !== "string") {
+      parsed.gcalClientId = "";
+    }
     return parsed;
   }
 
@@ -1627,10 +1633,210 @@ import { safeGetStorage, safeSetStorage } from "./services/storage.js?v=20261225
       });
     }
 
+    // Calendar & Important Dates Modal (Local-First + Google Calendar Sync)
+    const calBtn = document.getElementById("toggleCalendarBtn");
+    const calModal = document.getElementById("calendarModal");
+    const calBackdrop = document.getElementById("calendarModalBackdrop");
+    const closeCalBtn = document.getElementById("closeCalendarModalBtn");
+    const calPrevBtn = document.getElementById("calPrevBtn");
+    const calNextBtn = document.getElementById("calNextBtn");
+    const calTodayBtn = document.getElementById("calTodayBtn");
+    const calAddForm = document.getElementById("calAddForm");
+    const calExportIcsBtn = document.getElementById("calExportIcsBtn");
+    const gcalClientInput = document.getElementById("gcalClientIdInput");
+
+    const CAL_CAT_LABEL = {
+      bill: "卡數／交稅",
+      sub: "Subscription",
+      meet: "約會／聚餐",
+      other: "其他"
+    };
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0-indexed
+    let calSelectedDate = todayDateStr();
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function makeDateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
+
+    function buildGoogleCalUrl(ev) {
+      const compact = (ev.date || todayDateStr()).replace(/-/g, "");
+      const dt = new Date((ev.date || todayDateStr()) + "T00:00:00");
+      dt.setDate(dt.getDate() + 1);
+      const nextCompact = `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `[${CAL_CAT_LABEL[ev.cat] || "日程"}] ${ev.title}`,
+        dates: `${compact}/${nextCompact}`,
+        details: ev.note || "由 Second Brain · Glass Villa 建立"
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function exportMonthIcs() {
+      const prefix = `${calYear}-${pad2(calMonth + 1)}-`;
+      const monthEvents = (state.calendarEvents || []).filter((e) => (e.date || "").startsWith(prefix));
+      if (monthEvents.length === 0) {
+        showToast("本月未有可匯出的日程");
+        return;
+      }
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Second Brain Glass Villa//Local-First Calendar//ZH"
+      ];
+      monthEvents.forEach((ev) => {
+        const dStart = ev.date.replace(/-/g, "");
+        const dt = new Date(ev.date + "T00:00:00");
+        dt.setDate(dt.getDate() + 1);
+        const dEnd = `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${ev.id}@virtual-villa-local`,
+          `DTSTART;VALUE=DATE:${dStart}`,
+          `DTEND;VALUE=DATE:${dEnd}`,
+          `SUMMARY:[${CAL_CAT_LABEL[ev.cat] || "日程"}] ${ev.title}`,
+          `DESCRIPTION:${(ev.note || "").replace(/\n/g, "\\n")}`,
+          "END:VEVENT"
+        );
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `villa-calendar-${calYear}-${pad2(calMonth + 1)}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已匯出 ${monthEvents.length} 筆本月日程 (.ics)`);
+    }
+
+    function renderCalendar() {
+      const label = document.getElementById("calMonthLabel");
+      const grid = document.getElementById("calGrid");
+      const dayLabel = document.getElementById("calSelectedDateLabel");
+      const listEl = document.getElementById("calDayEvents");
+      if (!label || !grid || !listEl) return;
+
+      label.textContent = `${calYear} 年 ${calMonth + 1} 月`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = todayDateStr();
+      const events = state.calendarEvents || [];
+
+      grid.innerHTML = "";
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("span");
+        empty.className = "cal-cell is-empty";
+        grid.appendChild(empty);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = makeDateKey(calYear, calMonth, d);
+        const dayEvs = events.filter((e) => e.date === key);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-cell" + (key === todayKey ? " is-today" : "") + (key === calSelectedDate ? " is-selected" : "");
+        const dots = dayEvs.slice(0, 4).map((e) => `<i class="cal-dot cat-${e.cat || "other"}"></i>`).join("");
+        btn.innerHTML = `<span class="cal-num">${d}</span><span class="cal-dots">${dots}</span>`;
+        btn.addEventListener("click", () => {
+          calSelectedDate = key;
+          renderCalendar();
+        });
+        grid.appendChild(btn);
+      }
+
+      if (dayLabel) dayLabel.textContent = calSelectedDate;
+      const selEvs = events.filter((e) => e.date === calSelectedDate);
+      if (selEvs.length === 0) {
+        listEl.innerHTML = `<div class="empty-files">當日暫無日程紀錄</div>`;
+      } else {
+        listEl.innerHTML = selEvs.map((ev) => `
+          <div class="cal-ev-row">
+            <div class="cal-ev-main">
+              <span class="cal-ev-tag cat-${ev.cat || "other"}">${escapeHtml(CAL_CAT_LABEL[ev.cat] || "其他")}</span>
+              <strong>${escapeHtml(ev.title)}</strong>
+              ${ev.note ? `<small>${escapeHtml(ev.note)}</small>` : ""}
+            </div>
+            <div class="cal-ev-actions">
+              <a class="cal-gcal-link" href="${escapeHtml(buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer">加入 Google Calendar</a>
+              <button type="button" class="icon-btn cal-del-btn" data-cal-del="${escapeHtml(ev.id)}" aria-label="刪除">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join("");
+        listEl.querySelectorAll(".cal-del-btn").forEach((del) => {
+          del.addEventListener("click", () => {
+            const id = del.dataset.calDel;
+            state.calendarEvents = (state.calendarEvents || []).filter((e) => e.id !== id);
+            saveState();
+            renderCalendar();
+          });
+        });
+      }
+    }
+
+    function openCalendarModal() {
+      if (!calModal || !calBackdrop) return;
+      renderCalendar();
+      calBackdrop.hidden = false;
+      calModal.hidden = false;
+    }
+
+    function closeCalendarModal() {
+      if (calModal) calModal.hidden = true;
+      if (calBackdrop) calBackdrop.hidden = true;
+    }
+
+    if (calBtn) calBtn.addEventListener("click", (e) => { e.stopPropagation(); openCalendarModal(); });
+    if (closeCalBtn) closeCalBtn.addEventListener("click", closeCalendarModal);
+    if (calBackdrop) calBackdrop.addEventListener("click", closeCalendarModal);
+    if (calPrevBtn) calPrevBtn.addEventListener("click", () => {
+      calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    if (calNextBtn) calNextBtn.addEventListener("click", () => {
+      calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+    if (calTodayBtn) calTodayBtn.addEventListener("click", () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      calSelectedDate = todayDateStr();
+      renderCalendar();
+    });
+    if (calExportIcsBtn) calExportIcsBtn.addEventListener("click", exportMonthIcs);
+    if (calAddForm) calAddForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("calEventTitle").value.trim();
+      const cat = document.getElementById("calEventCat").value || "other";
+      const note = document.getElementById("calEventNote").value.trim();
+      if (!title) return;
+      if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
+      state.calendarEvents.push({ id: `cal-${Date.now()}`, date: calSelectedDate, title, cat, note });
+      saveState();
+      document.getElementById("calEventTitle").value = "";
+      document.getElementById("calEventNote").value = "";
+      renderCalendar();
+      showToast("已儲存日程至本機 localStorage");
+    });
+
+    if (gcalClientInput) {
+      gcalClientInput.value = state.gcalClientId || "";
+      gcalClientInput.addEventListener("change", () => {
+        state.gcalClientId = gcalClientInput.value.trim();
+        saveState();
+        showToast("已更新本機 OAuth Client ID（不會上傳 GitHub）");
+      });
+    }
+
     // Escape key closes drawer / modal
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (document.getElementById("bookModal") && !document.getElementById("bookModal").hidden) {
+        if (calModal && !calModal.hidden) {
+          closeCalendarModal();
+        } else if (document.getElementById("bookModal") && !document.getElementById("bookModal").hidden) {
           closeBookModal();
         } else if (document.getElementById("envelopeModal") && !document.getElementById("envelopeModal").hidden) {
           closeEnvelopeModal();
