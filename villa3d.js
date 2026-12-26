@@ -1690,6 +1690,16 @@ export function createVilla3D(container, callbacks = {}) {
           tooltipEl.style.top = `${Math.max(e.clientY, 80)}px`;
           tooltipEl.hidden = false;
         }
+      } else if (data.type === "rose") {
+        hoveredRoomId = null;
+        if (tooltipEl) {
+          htFloor.textContent = `${data.floor} · ${data.roomName}`;
+          htRole.textContent = `${data.roleName}`;
+          htMeta.textContent = `${data.roleTitle}`;
+          tooltipEl.style.left = `${Math.min(e.clientX, window.innerWidth - 260)}px`;
+          tooltipEl.style.top = `${Math.max(e.clientY, 80)}px`;
+          tooltipEl.hidden = false;
+        }
       } else {
         hoveredRoomId = null;
         if (tooltipEl) tooltipEl.hidden = true;
