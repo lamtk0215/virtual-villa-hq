@@ -240,9 +240,9 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
       floor: "02",
       code: "02 | AI 工具實驗室",
       name: "AI 工具實驗室",
-      expertName: "飛行員",
+      expertName: "AI 機械人",
       svgKey: "robot",
-      greeting: "連線穩定。戴好飛行帽，隨時為你整理 AI 工具與自動化藍圖。",
+      greeting: "連線穩定。隨時為你進行工具實驗與自動化協助。",
       specialties: ["Agent Skills", "GitHub 開源工具", "google-gemini/demolab", "自動化開發"],
       files: [
         {
@@ -340,9 +340,9 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
       floor: "07",
       code: "07 | 預留空間",
       name: "預留空間",
-      expertName: "沉睡小貓",
+      expertName: "沙漠小蛇",
       svgKey: "cat",
-      greeting: "這是一間安靜的預留空間，留待你日後自由命名與自訂。",
+      greeting: "這是靈感孵化與沉靜轉折之地，隨時等待新的故事展開。",
       specialties: ["跨國稅務營運", "BEPS Pillar Two", "全球法遵合規", "Tax Tech 自動化"],
       files: []
     },
@@ -383,9 +383,9 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
       floor: "08",
       code: "08 | 旅遊與世界探索",
       name: "旅遊與世界探索",
-      expertName: "旅行者小王子",
+      expertName: "飛行員",
       svgKey: "kangaroo",
-      greeting: "準備好望遠鏡與行李箱，隨時可以出發探索下一個世界角落。",
+      greeting: "飛行帽與護目鏡已準備好。隨時記錄世界航線與探索故事。",
       specialties: ["澳洲移居規劃", "墨爾本社區研究", "生活成本比較", "跨境調職準備"],
       files: []
     },
@@ -407,13 +407,20 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
      ========================================================= */
   const OLD_EXPERT_NAMES = new Set([
     "小智機械人", "博士貓頭鷹", "禪意小狐狸", "交易員小熊",
-    "軍師貓咪", "管家企鵝", "經紀人柴犬", "墨爾本袋鼠", "探險家小熊貓"
+    "軍師貓咪", "管家企鵝", "經紀人柴犬", "墨爾本袋鼠", "探險家小熊貓",
+    "沉睡小貓", "旅行者小王子"
   ]);
 
   function hydrateState(parsed) {
     parsed.rooms.forEach((r) => {
       const def = DEFAULT_ROOMS.find((d) => d.id === r.id);
-      if (def && (OLD_EXPERT_NAMES.has(r.expertName) || /^[123]\/F$/.test(r.floor || ""))) {
+      if (
+        def && (
+          OLD_EXPERT_NAMES.has(r.expertName) ||
+          /^[123]\/F$/.test(r.floor || "") ||
+          (r.id === "ai-lab" && r.expertName === "飛行員")
+        )
+      ) {
         r.floor = def.floor;
         r.code = def.code;
         r.name = def.name;

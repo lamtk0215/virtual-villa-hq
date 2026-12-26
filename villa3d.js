@@ -577,25 +577,18 @@ export function createVilla3D(container, callbacks = {}) {
     root.add(head, leftArm, rightArm, tail);
 
     if (id === "ai-lab") {
-      // 02 AI 工具實驗室 — 飛行員: brown aviator cap, goggles, scarf, light brown flight jacket
-      vBox(root, 0.48, 0.54, 0.34, "#a67c52", 0, 0.44, 0); // light brown jacket
-      vBox(root, 0.14, 0.24, 0.16, "#4a3c31", -0.14, 0.12, 0); // left boot
-      vBox(root, 0.14, 0.24, 0.16, "#4a3c31", 0.14, 0.12, 0); // right boot
-      vBox(root, 0.5, 0.1, 0.36, "#c89b6e", 0, 0.68, 0.02); // scarf collar
-      vBox(root, 0.14, 0.3, 0.06, "#c89b6e", 0.16, 0.56, 0.19); // scarf tail
-      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0); // face
-      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.1, 0.17, 0.19);
-      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.1, 0.17, 0.19);
-      // Brown aviator cap + ear flaps
-      vBox(head, 0.48, 0.18, 0.4, "#5c3b24", 0, 0.36, -0.01);
-      vBox(head, 0.08, 0.24, 0.28, "#5c3b24", -0.25, 0.2, 0);
-      vBox(head, 0.08, 0.24, 0.28, "#5c3b24", 0.25, 0.2, 0);
-      // Aviator goggles on forehead
-      vBox(head, 0.44, 0.05, 0.04, "#2b211a", 0, 0.31, 0.19);
-      vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", -0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
-      vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", 0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
-      vBox(leftArm, 0.14, 0.38, 0.14, "#966d46", -0.04, -0.14, 0);
-      vBox(rightArm, 0.14, 0.38, 0.14, "#966d46", 0.04, -0.14, 0);
+      // 02 AI 工具實驗室 — AI 機械人: silver-white + matte black, cyan visor eyes, antenna
+      vBox(root, 0.5, 0.52, 0.34, "#dde3e8", 0, 0.44, 0);
+      vBox(root, 0.16, 0.2, 0.16, "#2c3138", -0.14, 0.1, 0);
+      vBox(root, 0.16, 0.2, 0.16, "#2c3138", 0.14, 0.1, 0);
+      vBox(head, 0.54, 0.42, 0.38, "#e6ebf0", 0, 0.21, 0);
+      vBox(head, 0.44, 0.2, 0.05, "#1a2538", 0, 0.21, 0.18);
+      vBox(head, 0.1, 0.08, 0.03, "#00e5ff", -0.11, 0.22, 0.205, { emissive: "#00e5ff", ei: 1.2 });
+      vBox(head, 0.1, 0.08, 0.03, "#00e5ff", 0.11, 0.22, 0.205, { emissive: "#00e5ff", ei: 1.2 });
+      vBox(head, 0.05, 0.18, 0.05, "#2c3138", 0, 0.5, 0);
+      vBox(head, 0.09, 0.09, 0.09, "#00e5ff", 0, 0.62, 0, { emissive: "#00e5ff", ei: 1.3 });
+      vBox(leftArm, 0.14, 0.38, 0.14, "#cbd3da", -0.05, -0.14, 0);
+      vBox(rightArm, 0.14, 0.38, 0.14, "#cbd3da", 0.05, -0.14, 0);
     } else if (id === "articulation") {
       // 01 自我進修學院 — 地理學家: white/grey hair, glasses, brown robe, globe & thick book
       vBox(root, 0.52, 0.68, 0.38, "#6e4e35", 0, 0.34, 0); // brown robe
@@ -668,22 +661,26 @@ export function createVilla3D(container, callbacks = {}) {
       vBox(leftArm, 0.14, 0.36, 0.14, "#b71c1c", -0.04, -0.14, 0);
       vBox(rightArm, 0.14, 0.36, 0.14, "#b71c1c", 0.04, -0.14, 0);
     } else if (id === "tax") {
-      // 07 預留空間 — 沉睡小貓: curled up cute small cat sleeping on a rug/cushion (closed eyes)
-      vBox(root, 1.05, 0.08, 0.82, "#d8cbb8", 0, 0.04, 0.52); // soft cushion/rug in front
-      vBox(root, 0.88, 0.06, 0.66, "#e8dfd1", 0, 0.09, 0.52);
-      // Curled sleeping cat body (slightly enlarged for clear visibility)
-      vBox(root, 0.58, 0.3, 0.42, "#f0ebe1", -0.05, 0.26, 0.5);
-      vBox(root, 0.4, 0.28, 0.34, "#f5f1e8", 0.22, 0.26, 0.62); // sleeping head
-      vBox(root, 0.11, 0.13, 0.07, "#d9b8b0", 0.12, 0.44, 0.6); // ear L
-      vBox(root, 0.11, 0.13, 0.07, "#d9b8b0", 0.32, 0.44, 0.6); // ear R
-      // Closed eyes
-      vBox(root, 0.1, 0.03, 0.03, "#4a433c", 0.15, 0.27, 0.8);
-      vBox(root, 0.1, 0.03, 0.03, "#4a433c", 0.3, 0.27, 0.8);
-      // Curled tail
-      vBox(tail, 0.44, 0.12, 0.14, "#d9d2c5", -0.1, -0.1, 0.86);
+      // 07 預留空間 — 沙漠小蛇: golden/soft yellow coiled voxel snake quietly resting on warm sand
+      vBox(root, 1.05, 0.06, 0.85, "#e6d2aa", 0, 0.03, 0.45); // warm desert sand pad
+      vBox(root, 0.85, 0.04, 0.65, "#eddcb9", 0, 0.07, 0.45);
+      // Coiled golden snake body (outer ring segments)
+      vBox(root, 0.68, 0.16, 0.18, "#e5b83b", 0, 0.16, 0.72); // front coil
+      vBox(root, 0.18, 0.16, 0.56, "#d9a92f", -0.26, 0.16, 0.46); // left coil
+      vBox(root, 0.68, 0.16, 0.18, "#e5b83b", 0, 0.16, 0.2); // back coil
+      vBox(root, 0.18, 0.16, 0.52, "#d9a92f", 0.26, 0.16, 0.44); // right coil
+      // Upper inner coil
+      vBox(root, 0.42, 0.14, 0.36, "#f2cf5c", 0, 0.28, 0.45);
+      // Cute raised snake head facing forward
+      vBox(root, 0.16, 0.28, 0.16, "#f2cf5c", 0.08, 0.46, 0.56); // neck
+      vBox(root, 0.26, 0.2, 0.28, "#f7dc7a", 0.08, 0.62, 0.62); // head
+      vBox(root, 0.05, 0.05, 0.03, "#2b2116", 0.0, 0.64, 0.76); // eye L
+      vBox(root, 0.05, 0.05, 0.03, "#2b2116", 0.16, 0.64, 0.76); // eye R
+      vBox(root, 0.06, 0.03, 0.08, "#d95b5b", 0.08, 0.56, 0.78); // tiny tongue
       head.visible = false;
       leftArm.visible = false;
       rightArm.visible = false;
+      tail.visible = false;
     } else if (id === "wealth") {
       // 06 財富總部・資產配置 — 商人: dark suit, top hat, tie, stack of gold coins/ledger
       vBox(root, 0.48, 0.56, 0.34, "#23272e", 0, 0.42, 0); // dark suit
@@ -723,22 +720,25 @@ export function createVilla3D(container, callbacks = {}) {
       vBox(root, 0.22, 0.24, 0.22, "#ffd966", 0.56, 1.08, 0.16, { emissive: "#ffb703", ei: 1.5 });
       vBox(root, 0.26, 0.05, 0.26, "#1f242c", 0.56, 1.22, 0.16);
     } else if (id === "australia") {
-      // 08 旅遊與世界探索 — 旅行者小王子: golden hair, flowing yellow scarf, green jumpsuit, small suitcase
-      vBox(root, 0.44, 0.56, 0.32, "#4f7952", 0, 0.42, 0); // green jumpsuit
-      vBox(root, 0.14, 0.16, 0.14, "#3b2c20", -0.12, 0.08, 0);
-      vBox(root, 0.14, 0.16, 0.14, "#3b2c20", 0.12, 0.08, 0);
-      // Flowing yellow scarf
-      vBox(root, 0.48, 0.1, 0.36, "#f2cf4e", 0, 0.68, 0.02);
-      vBox(tail, 0.14, 0.08, 0.56, "#f2cf4e", 0.18, 0.28, -0.22); // flowing back scarf tail
-      vBox(head, 0.44, 0.38, 0.36, "#f4d0b2", 0, 0.19, 0);
-      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.1, 0.2, 0.19);
-      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.1, 0.2, 0.19);
-      // Golden hair
-      vBox(head, 0.48, 0.16, 0.4, "#f0c441", 0, 0.38, -0.01);
-      vBox(head, 0.16, 0.1, 0.14, "#f0c441", -0.12, 0.46, 0.12);
-      vBox(head, 0.16, 0.12, 0.14, "#f0c441", 0.1, 0.47, 0.08);
-      vBox(leftArm, 0.12, 0.36, 0.12, "#4f7952", -0.04, -0.14, 0);
-      vBox(rightArm, 0.12, 0.36, 0.12, "#4f7952", 0.04, -0.14, 0);
+      // 08 旅遊與世界探索 — 飛行員: brown aviator cap, goggles, scarf, light brown flight jacket
+      vBox(root, 0.48, 0.54, 0.34, "#a67c52", 0, 0.44, 0); // light brown jacket
+      vBox(root, 0.14, 0.24, 0.16, "#4a3c31", -0.14, 0.12, 0); // left boot
+      vBox(root, 0.14, 0.24, 0.16, "#4a3c31", 0.14, 0.12, 0); // right boot
+      vBox(root, 0.5, 0.1, 0.36, "#c89b6e", 0, 0.68, 0.02); // scarf collar
+      vBox(root, 0.14, 0.3, 0.06, "#c89b6e", 0.16, 0.56, 0.19); // scarf tail
+      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0); // face
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.1, 0.17, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.1, 0.17, 0.19);
+      // Brown aviator cap + ear flaps
+      vBox(head, 0.48, 0.18, 0.4, "#5c3b24", 0, 0.36, -0.01);
+      vBox(head, 0.08, 0.24, 0.28, "#5c3b24", -0.25, 0.2, 0);
+      vBox(head, 0.08, 0.24, 0.28, "#5c3b24", 0.25, 0.2, 0);
+      // Aviator goggles on forehead
+      vBox(head, 0.44, 0.05, 0.04, "#2b211a", 0, 0.31, 0.19);
+      vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", -0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
+      vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", 0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
+      vBox(leftArm, 0.14, 0.38, 0.14, "#966d46", -0.04, -0.14, 0);
+      vBox(rightArm, 0.14, 0.38, 0.14, "#966d46", 0.04, -0.14, 0);
       // Small vintage suitcase beside him
       vBox(root, 0.34, 0.26, 0.14, "#9c6644", 0.54, 0.13, 0.14);
       vBox(root, 0.12, 0.06, 0.04, "#5c3b24", 0.54, 0.29, 0.14);
@@ -1008,13 +1008,13 @@ export function createVilla3D(container, callbacks = {}) {
 
     const ROOM_META = {
       "articulation": { floor: "01", roomName: "自我進修學院", roleName: "地理學家", roleTitle: "翻閱百科全書的學者" },
-      "ai-lab": { floor: "02", roomName: "AI 工具實驗室", roleName: "飛行員", roleTitle: "修理機械零件的創造者" },
+      "ai-lab": { floor: "02", roomName: "AI 工具實驗室", roleName: "AI 機械人", roleTitle: "工具實驗與自動化助手" },
       "philosophy": { floor: "03", roomName: "靈感與思維", roleName: "小狐狸", roleTitle: "坐於書堆旁思考的夥伴" },
       "career-brand": { floor: "04", roomName: "個人職涯 Studio", roleName: "點燈人", roleTitle: "守住街燈的實踐者" },
       "trading": { floor: "05", roomName: "投資教練・市場訓練場", roleName: "國王", roleTitle: "掌控規則與紀律" },
       "wealth": { floor: "06", roomName: "財富總部・資產配置", roleName: "商人", roleTitle: "點算星星資產" },
-      "tax": { floor: "07", roomName: "預留空間", roleName: "沉睡小貓", roleTitle: "留待日後自訂" },
-      "australia": { floor: "08", roomName: "旅遊與世界探索", roleName: "旅行者小王子", roleTitle: "帶望遠鏡環遊世界" },
+      "tax": { floor: "07", roomName: "預留空間", roleName: "沙漠小蛇", roleTitle: "靈感孵化與沉靜轉折之地" },
+      "australia": { floor: "08", roomName: "旅遊與世界探索", roleName: "飛行員", roleTitle: "世界航線與探索紀錄" },
       "travel-life": { floor: "09", roomName: "資訊雷達站", roleName: "天文學家", roleTitle: "觀察外界動態" }
     };
     const meta = ROOM_META[z.id] || { floor: "", roomName: z.id, roleName: z.id, roleTitle: "" };
