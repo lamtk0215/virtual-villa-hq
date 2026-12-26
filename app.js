@@ -2699,7 +2699,13 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     if (backdrop) backdrop.addEventListener("click", closeRose);
     if (nextBtn) {
       nextBtn.addEventListener("click", () => {
-        currentIdx = (currentIdx + 1) % ROSE_QUOTES.length;
+        let next = currentIdx;
+        if (ROSE_QUOTES.length > 1) {
+          while (next === currentIdx) {
+            next = Math.floor(Math.random() * ROSE_QUOTES.length);
+          }
+        }
+        currentIdx = next;
         showQuote(currentIdx);
       });
     }
