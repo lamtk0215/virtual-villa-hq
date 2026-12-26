@@ -935,15 +935,15 @@ export function createVilla3D(container, callbacks = {}) {
     g.add(haloRing);
 
     const ROOM_META = {
-      "ai-lab": { floor: "3/F", roomName: "AI Lab（AI 工具）", roleName: "小智機械人", roleTitle: "AI 工具與自動化架構師" },
-      "articulation": { floor: "3/F", roomName: "01 | Articulation（表達學院）", roleName: "博士貓頭鷹", roleTitle: "演講表達與邏輯導師" },
-      "philosophy": { floor: "3/F", roomName: "03 | Philosophy（思想實驗室）", roleName: "禪意小狐狸", roleTitle: "思維模型與哲學顧問" },
-      "trading": { floor: "2/F", roomName: "04 | Markets（市場訓練場）", roleName: "交易員小熊", roleTitle: "技術分析與交易策略師" },
-      "tax": { floor: "2/F", roomName: "02 | Tax Lab（稅務軍師）", roleName: "軍師貓咪", roleTitle: "跨國稅務與合規軍師" },
-      "wealth": { floor: "2/F", roomName: "08 | Wealth HQ（財富總部）", roleName: "管家企鵝", roleTitle: "資產配置與財富管家" },
-      "career-brand": { floor: "1/F", roomName: "07 + 10 | Brand（職涯與個人品牌）", roleName: "經紀人柴犬", roleTitle: "職涯經紀人與品牌策劃" },
-      "australia": { floor: "1/F", roomName: "06 | Australia（澳洲基地）", roleName: "澳洲領隊", roleTitle: "墨爾本移居與生活規劃" },
-      "travel-life": { floor: "1/F", roomName: "05 & 09 | Radar（探險與生活雷達）", roleName: "雷達專員", roleTitle: "探索雷達與生活情報員" }
+      "articulation": { floor: "01", roomName: "自我進修學院", roleName: "地理學家", roleTitle: "翻閱百科全書的學者" },
+      "ai-lab": { floor: "02", roomName: "AI 工具實驗室", roleName: "飛行員", roleTitle: "修理機械零件的創造者" },
+      "philosophy": { floor: "03", roomName: "靈感與思維", roleName: "小狐狸", roleTitle: "坐於書堆旁思考的夥伴" },
+      "career-brand": { floor: "04", roomName: "個人職涯 Studio", roleName: "點燈人", roleTitle: "守住街燈的實踐者" },
+      "trading": { floor: "05", roomName: "投資教練・市場訓練場", roleName: "國王", roleTitle: "掌控規則與紀律" },
+      "wealth": { floor: "06", roomName: "財富總部・資產配置", roleName: "商人", roleTitle: "點算星星資產" },
+      "tax": { floor: "07", roomName: "預留空間", roleName: "沉睡小貓", roleTitle: "留待日後自訂" },
+      "australia": { floor: "08", roomName: "旅遊與世界探索", roleName: "旅行者小王子", roleTitle: "帶望遠鏡環遊世界" },
+      "travel-life": { floor: "09", roomName: "資訊雷達站", roleName: "天文學家", roleTitle: "觀察外界動態" }
     };
     const meta = ROOM_META[z.id] || { floor: "", roomName: z.id, roleName: z.id, roleTitle: "" };
 
