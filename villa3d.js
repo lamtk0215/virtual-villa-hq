@@ -487,25 +487,90 @@ export function createVilla3D(container, callbacks = {}) {
   function addPottedPlant(g, x, y, z) {
     const roseGrp = new THREE.Group();
     roseGrp.position.set(x, y, z);
+
     const base = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.21, 0.08, 12),
       new THREE.MeshStandardMaterial({ color: "#5c4332", roughness: 0.78 })
     );
     base.position.y = 0.04;
-    const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.014, 0.018, 0.34, 6),
-      new THREE.MeshStandardMaterial({ color: "#4e7a48", roughness: 0.8 })
-    );
-    stem.position.y = 0.22;
-    const blossomMat = new THREE.MeshStandardMaterial({
-      color: "#d94352",
-      emissive: "#a82433",
-      emissiveIntensity: 0.45,
-      roughness: 0.45
+
+    const stemMat = new THREE.MeshStandardMaterial({ color: "#2f5d32", roughness: 0.82 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: "#3d7a40", roughness: 0.75 });
+
+    // Slender, slightly curved dark-green stem
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.07, 0),
+      new THREE.Vector3(0.015, 0.18, 0.008),
+      new THREE.Vector3(-0.012, 0.29, -0.006),
+      new THREE.Vector3(0, 0.37, 0)
+    ]);
+    const stem = new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 12, 0.013, 6, false), stemMat);
+
+    // 2 small angled green leaves jutting out from the stem
+    const leafGeo = new THREE.BoxGeometry(0.09, 0.016, 0.045);
+    const leaf1 = new THREE.Mesh(leafGeo, leafMat);
+    leaf1.position.set(0.048, 0.19, 0.01);
+    leaf1.rotation.set(0.15, 0.35, 0.45);
+    const leaf2 = new THREE.Mesh(leafGeo, leafMat);
+    leaf2.position.set(-0.046, 0.25, -0.01);
+    leaf2.rotation.set(-0.12, -0.4, -0.48);
+
+    // Small green calyx/cup directly under the bloom
+    const calyx = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.016, 0.042, 7), stemMat);
+    calyx.position.y = 0.375;
+
+    // Multi-layered blooming rose head (deeper red inner core + curled inner petals + flared outer petals)
+    const bloomGrp = new THREE.Group();
+    bloomGrp.position.y = 0.415;
+
+    const deepRedMat = new THREE.MeshStandardMaterial({
+      color: "#9e1928",
+      emissive: "#6e0f1a",
+      emissiveIntensity: 0.4,
+      roughness: 0.42
     });
-    roseGlowMats.push(blossomMat);
-    const blossom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095, 1), blossomMat);
-    blossom.position.y = 0.41;
+    const crimsonMat = new THREE.MeshStandardMaterial({
+      color: "#d92b40",
+      emissive: "#a81d2e",
+      emissiveIntensity: 0.48,
+      roughness: 0.4
+    });
+    const outerRedMat = new THREE.MeshStandardMaterial({
+      color: "#e63b4f",
+      emissive: "#b32436",
+      emissiveIntensity: 0.45,
+      roughness: 0.42
+    });
+    roseGlowMats.push(deepRedMat, crimsonMat, outerRedMat);
+
+    // Tightly curled inner bud core
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.068, 0.055), deepRedMat);
+    core.position.y = 0.018;
+    core.rotation.y = Math.PI / 4;
+    bloomGrp.add(core);
+
+    // Inner ring of 4 curled petals
+    const innerPetalGeo = new THREE.BoxGeometry(0.058, 0.068, 0.02);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.35;
+      const p = new THREE.Mesh(innerPetalGeo, crimsonMat);
+      p.position.set(Math.cos(a) * 0.036, 0.016, Math.sin(a) * 0.036);
+      p.rotation.y = -a + Math.PI / 2;
+      p.rotation.x = -0.22; // gently cupped inward
+      bloomGrp.add(p);
+    }
+
+    // Outer ring of 6 slightly flared petals
+    const outerPetalGeo = new THREE.BoxGeometry(0.072, 0.064, 0.022);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const p = new THREE.Mesh(outerPetalGeo, outerRedMat);
+      p.position.set(Math.cos(a) * 0.064, 0.002, Math.sin(a) * 0.064);
+      p.rotation.y = -a + Math.PI / 2;
+      p.rotation.x = 0.42; // flared outward for crisp rose silhouette
+      bloomGrp.add(p);
+    }
+
     const dome = new THREE.Mesh(
       new THREE.CylinderGeometry(0.17, 0.17, 0.52, 16, 1, false),
       new THREE.MeshPhysicalMaterial({
@@ -517,6 +582,7 @@ export function createVilla3D(container, callbacks = {}) {
       })
     );
     dome.position.y = 0.34;
+
     const hitRose = new THREE.Mesh(
       new THREE.CylinderGeometry(0.24, 0.24, 0.65, 8),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -529,7 +595,8 @@ export function createVilla3D(container, callbacks = {}) {
       roleName: "Glass-Cloche Rose",
       roleTitle: "Click to read today's quote"
     };
-    roseGrp.add(base, stem, blossom, dome, hitRose);
+
+    roseGrp.add(base, stem, leaf1, leaf2, calyx, bloomGrp, dome, hitRose);
     g.add(roseGrp);
     if (typeof interactiveMeshes !== "undefined") interactiveMeshes.push(hitRose);
   }
