@@ -634,6 +634,7 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226n";
       room.name,
       room.expertName,
       ...room.specialties,
+      ...(room.books || []).flatMap((b) => [b.title, b.description || ""]),
       ...room.files.flatMap((f) => [f.title, f.summary, f.type, ...(f.tags || [])])
     ]
       .join(" ")
@@ -2060,8 +2061,160 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226n";
   if (document.getElementById("spriteHusky") && document.getElementById("spriteGolden")) {
     initDogs();
   }
+  /* =========================================================
+     Daily Unread Modal (Gmail Unread Topics + 9 Rooms Latest Reports)
+     STRICT LOCAL-FIRST: zero hardcoded real emails or keys.
+     ========================================================= */
+  function initDailyUnread() {
+    const openBtn = document.getElementById("toggleUnreadBtn");
+    const modal = document.getElementById("dailyUnreadModal");
+    const backdrop = document.getElementById("dailyUnreadBackdrop");
+    const closeBtn = document.getElementById("closeDailyUnreadBtn");
+    const badgeEl = document.getElementById("unreadTotalBadge");
+    const gmailListEl = document.getElementById("duGmailList");
+    const roomsListEl = document.getElementById("duRoomsList");
+    const configBtn = document.getElementById("duToggleConfigBtn");
+    const configBox = document.getElementById("duConfigBox");
+    const gasInput = document.getElementById("duGasUrlInput");
+    const saveGasBtn = document.getElementById("duSaveGasBtn");
+    const statusPill = document.getElementById("duStatusPill");
+    if (!openBtn || !modal) return;
+
+    const DEMO_GMAIL = [
+      {
+        threadId: "demo-1",
+        from: "示範寄件者 · Weekly Briefing",
+        subject: "【示範】本週 AI 工具與開源架構重點摘要",
+        snippet: "連結你的私人 Google Apps Script 端點後，這裡將即時顯示你的真實未讀郵件主題與前 100 字摘要。",
+        time: "09:15"
+      },
+      {
+        threadId: "demo-2",
+        from: "示範寄件者 · Research Desk",
+        subject: "【示範】市場週報與下週重要財經日程提醒",
+        snippet: "純示範資料：所有憑證與端點均只儲存在你的瀏覽器 localStorage，絕不會上傳至 GitHub。",
+        time: "08:40"
+      }
+    ];
+
+    let liveThreads = null;
+
+    function renderGmail(items, isDemo) {
+      if (!gmailListEl) return;
+      if (statusPill) statusPill.textContent = isDemo ? "示範模式" : "已連線";
+      if (badgeEl) {
+        badgeEl.textContent = String(items.length);
+        badgeEl.hidden = items.length === 0;
+      }
+      gmailListEl.innerHTML = items.map((m) => {
+        const href = m.threadId && !String(m.threadId).startsWith("demo-")
+          ? `https://mail.google.com/mail/u/0/#inbox/${encodeURIComponent(m.threadId)}`
+          : "https://mail.google.com/mail/u/0/#inbox";
+        return `
+          <div class="du-card">
+            <div class="du-card-head">
+              <span class="du-sender">${escapeHtml(m.from || "Gmail")}</span>
+              <span class="du-time">${escapeHtml(m.time || "")}</span>
+            </div>
+            <strong class="du-subject">${escapeHtml(m.subject || "(無主旨)")}</strong>
+            <p class="du-snippet">${escapeHtml((m.snippet || "").slice(0, 120))}</p>
+            <a class="du-gmail-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">在 Gmail 打開 ↗</a>
+          </div>`;
+      }).join("");
+    }
+
+    function renderRoomsSummary() {
+      if (!roomsListEl) return;
+      roomsListEl.innerHTML = state.rooms.map((r) => {
+        const sorted = [...(r.files || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const latest = sorted[0];
+        return `
+          <button type="button" class="du-room-row" data-du-room="${escapeHtml(r.id)}">
+            <div class="du-room-main">
+              <span class="du-room-meta">${escapeHtml(r.floor)} · ${escapeHtml(r.expertName)}</span>
+              <strong>${escapeHtml(latest ? latest.title : "尚無最新報告")}</strong>
+              <small>${escapeHtml(latest ? latest.date : "點擊進入房間新增")}</small>
+            </div>
+            ${latest ? `<span class="du-unread-dot" aria-hidden="true"></span>` : ""}
+          </button>`;
+      }).join("");
+      roomsListEl.querySelectorAll(".du-room-row").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeModal();
+          openDrawer(btn.dataset.duRoom);
+        });
+      });
+    }
+
+    async function fetchLiveGmail(url) {
+      if (!url) {
+        liveThreads = null;
+        renderGmail(DEMO_GMAIL, true);
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.items || data.threads || []);
+        liveThreads = list;
+        renderGmail(list, false);
+      } catch (_) {
+        showToast("無法讀取端點，已切回示範模式");
+        renderGmail(DEMO_GMAIL, true);
+      }
+    }
+
+    function openModal() {
+      renderRoomsSummary();
+      if (gasInput) gasInput.value = state.gmailGasUrl || "";
+      if (state.gmailGasUrl) {
+        fetchLiveGmail(state.gmailGasUrl);
+      } else {
+        renderGmail(DEMO_GMAIL, true);
+      }
+      if (backdrop) backdrop.hidden = false;
+      modal.hidden = false;
+    }
+
+    function closeModal() {
+      if (backdrop) backdrop.hidden = true;
+      modal.hidden = true;
+    }
+
+    openBtn.addEventListener("click", (e) => { e.stopPropagation(); openModal(); });
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (backdrop) backdrop.addEventListener("click", closeModal);
+    if (configBtn && configBox) {
+      configBtn.addEventListener("click", () => { configBox.hidden = !configBox.hidden; });
+    }
+    if (saveGasBtn && gasInput) {
+      saveGasBtn.addEventListener("click", () => {
+        state.gmailGasUrl = gasInput.value.trim();
+        saveState();
+        fetchLiveGmail(state.gmailGasUrl);
+        showToast(state.gmailGasUrl ? "已儲存私人端點並讀取未讀郵件" : "已清除端點，切回示範模式");
+      });
+    }
+
+    document.querySelectorAll(".du-tab-btn").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        const tab = tabBtn.dataset.duTab;
+        document.querySelectorAll(".du-tab-btn").forEach((b) => b.classList.toggle("active", b === tabBtn));
+        const gPanel = document.getElementById("duGmailPanel");
+        const rPanel = document.getElementById("duRoomsPanel");
+        if (gPanel) gPanel.hidden = tab !== "gmail";
+        if (rPanel) rPanel.hidden = tab !== "rooms";
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+  }
+
   wireEvents();
   initVisionBoard();
+  initDailyUnread();
 
   window.openVillaRoom = openDrawer;
   window.showVillaToast = showToast;

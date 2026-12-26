@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226n" />
+  <link rel="stylesheet" href="styles.css?v=20261226o" />
   <script type="importmap">
     {
       "imports": {
@@ -80,12 +80,6 @@
         <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
       </svg>
     </button>
-    <button type="button" class="circle-glass-btn" id="toggleSearchBtn" title="搜尋知識庫" aria-label="搜尋知識庫">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="7" />
-        <path d="M21 21l-4.35-4.35" />
-      </svg>
-    </button>
     <button type="button" class="circle-glass-btn" id="toggleSettingsBtn" title="設定與同步" aria-label="設定與同步">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3" />
@@ -94,22 +88,36 @@
     </button>
   </div>
 
-  <!-- Expandable Floating Search Drawer -->
-  <div class="hud-popover search-popover" id="searchPopover" hidden>
-    <div class="search-wrap-hud">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="11" cy="11" r="7" />
-        <path d="M21 21l-4.35-4.35" />
-      </svg>
-      <input type="search" id="globalSearch" placeholder="搜尋知識庫（OpenBB、GS-001、demolab）" autocomplete="off" />
-      <button type="button" id="clearSearchBtn" class="icon-btn clear-btn" hidden aria-label="清除搜尋">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
+  <!-- Bottom Floating Glass Control Bar: 每日 Unread + 搜尋第二大腦 -->
+  <div class="hud-bottom-bar" id="hudBottomBar">
+    <div class="bottom-search-popover" id="searchPopover" hidden>
+      <button type="button" class="search-summary" id="searchSummary" hidden></button>
+      <div class="search-results-list" id="searchResultsList" hidden></div>
     </div>
-    <button type="button" class="search-summary" id="searchSummary" hidden></button>
-    <div class="search-results-list" id="searchResultsList" hidden></div>
+    <div class="bottom-bar-pills">
+      <button type="button" class="unread-pill-btn" id="toggleUnreadBtn" title="每日 Unread（Gmail ＋ 9 間房報告）" aria-label="每日 Unread">
+        <span class="unread-env-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M2 7l10 6 10-6" />
+          </svg>
+        </span>
+        <span>每日 Unread</span>
+        <span class="unread-badge" id="unreadTotalBadge">2</span>
+      </button>
+      <div class="bottom-search-pill">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+        <input type="search" id="globalSearch" placeholder="搜尋第二大腦（/）" autocomplete="off" />
+        <button type="button" id="clearSearchBtn" class="icon-btn clear-btn" hidden aria-label="清除搜尋">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Expandable Floating Settings & Sync Popover -->
@@ -526,10 +534,47 @@
     </div>
   </div>
 
+  <!-- Daily Unread Modal (Gmail Topics + 9 Rooms Latest Reports) -->
+  <div class="modal-backdrop" id="dailyUnreadBackdrop" hidden></div>
+  <div class="modal-dialog daily-unread-modal" id="dailyUnreadModal" role="dialog" aria-modal="true" aria-labelledby="dailyUnreadTitle" hidden>
+    <div class="modal-header">
+      <h3 id="dailyUnreadTitle">每日 Unread · 情報彙總</h3>
+      <button type="button" class="icon-btn" id="closeDailyUnreadBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body du-body">
+      <div class="du-tabs" role="tablist">
+        <button type="button" class="du-tab-btn active" data-du-tab="gmail">Gmail 未讀摘要</button>
+        <button type="button" class="du-tab-btn" data-du-tab="rooms">9 大房間報告</button>
+      </div>
+
+      <section class="du-panel" id="duGmailPanel">
+        <div class="du-auth-bar">
+          <button type="button" class="primary-btn du-connect-btn" id="duToggleConfigBtn">連結 Google 帳號讀取今日未讀</button>
+          <span class="du-demo-pill" id="duStatusPill">示範模式</span>
+        </div>
+        <div class="du-config-box" id="duConfigBox" hidden>
+          <label for="duGasUrlInput">私人 Google Apps Script 端點或 JSON URL（僅存本機 localStorage）</label>
+          <div class="du-config-row">
+            <input type="url" id="duGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button type="button" class="primary-btn" id="duSaveGasBtn">儲存並讀取</button>
+          </div>
+          <small>未填寫前只顯示 2 條示範資料，絕不寫死任何真實郵件至 GitHub。</small>
+        </div>
+        <div class="du-list" id="duGmailList"></div>
+      </section>
+
+      <section class="du-panel" id="duRoomsPanel" hidden>
+        <div class="du-list" id="duRoomsList"></div>
+      </section>
+    </div>
+  </div>
+
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226n"></script>
+  <script type="module" src="app.js?v=20261226o"></script>
   <script type="module">
     import { createVilla3D } from "./villa3d.js?v=20261226h";
 
@@ -603,13 +648,25 @@
       });
     }
 
-    searchBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = searchPop.hidden;
-      closeAllPopovers();
-      searchPop.hidden = !open;
-      if (open) document.getElementById("globalSearch").focus();
-    });
+    if (searchBtn) {
+      searchBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = searchPop.hidden;
+        closeAllPopovers();
+        searchPop.hidden = !open;
+        if (open) document.getElementById("globalSearch").focus();
+      });
+    }
+    const bottomBar = document.getElementById("hudBottomBar");
+    const globalSearchEl = document.getElementById("globalSearch");
+    if (globalSearchEl) {
+      globalSearchEl.addEventListener("focus", () => {
+        if (globalSearchEl.value.trim()) searchPop.hidden = false;
+      });
+      globalSearchEl.addEventListener("input", () => {
+        searchPop.hidden = !globalSearchEl.value.trim();
+      });
+    }
     settingsBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const open = settingsPop.hidden;
@@ -622,15 +679,17 @@
         settingsPop.hidden = true;
       });
     }
-    searchPop.addEventListener("click", (e) => e.stopPropagation());
+    if (searchPop) searchPop.addEventListener("click", (e) => e.stopPropagation());
+    if (bottomBar) bottomBar.addEventListener("click", (e) => e.stopPropagation());
     settingsPop.addEventListener("click", (e) => e.stopPropagation());
     document.addEventListener("pointerdown", (e) => {
       const inPopover =
         (assistantPop && assistantPop.contains(e.target)) ||
         (assistantBtn && assistantBtn.contains(e.target)) ||
-        searchPop.contains(e.target) ||
+        (bottomBar && bottomBar.contains(e.target)) ||
+        (searchPop && searchPop.contains(e.target)) ||
         settingsPop.contains(e.target) ||
-        searchBtn.contains(e.target) ||
+        (searchBtn && searchBtn.contains(e.target)) ||
         settingsBtn.contains(e.target);
       if (!inPopover) {
         closeAllPopovers();
@@ -638,6 +697,10 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeAllPopovers();
+      if (e.key === "/" && globalSearchEl && !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) {
+        e.preventDefault();
+        globalSearchEl.focus();
+      }
     });
 
     // Camera presets
