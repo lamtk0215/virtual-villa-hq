@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226o" />
+  <link rel="stylesheet" href="styles.css?v=20261226p" />
   <script type="importmap">
     {
       "imports": {
@@ -110,7 +110,7 @@
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.35-4.35" />
         </svg>
-        <input type="search" id="globalSearch" placeholder="搜尋第二大腦（/）" autocomplete="off" />
+        <input type="search" id="globalSearch" placeholder="Search" autocomplete="off" />
         <button type="button" id="clearSearchBtn" class="icon-btn clear-btn" hidden aria-label="清除搜尋">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -471,6 +471,7 @@
       <div id="articleBody" class="article-body"></div>
       <div class="article-actions">
         <a id="articleOpenUrlBtn" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer" hidden style="text-decoration:none;display:inline-flex;align-items:center;">前往原始連結</a>
+        <button type="button" class="ghost-btn" id="articleToggleReadBtn">標記未讀</button>
         <button type="button" class="ghost-btn" id="articleEditBtn">編輯</button>
         <button type="button" class="ghost-btn subtle" id="articleDeleteBtn">刪除</button>
       </div>
@@ -574,7 +575,7 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226o"></script>
+  <script type="module" src="app.js?v=20261226p"></script>
   <script type="module">
     import { createVilla3D } from "./villa3d.js?v=20261226h";
 

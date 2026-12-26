@@ -938,6 +938,22 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226n";
         urlBtn.hidden = true;
       }
     }
+    if (file.isRead !== true) {
+      file.isRead = true;
+      saveState();
+      if (typeof window.refreshVillaUnreadBadge === "function") window.refreshVillaUnreadBadge();
+    }
+    const readToggleBtn = document.getElementById("articleToggleReadBtn");
+    if (readToggleBtn) {
+      readToggleBtn.textContent = file.isRead ? "標記未讀" : "標記已讀";
+      readToggleBtn.onclick = () => {
+        file.isRead = !file.isRead;
+        readToggleBtn.textContent = file.isRead ? "標記未讀" : "標記已讀";
+        saveState();
+        if (typeof window.refreshVillaUnreadBadge === "function") window.refreshVillaUnreadBadge();
+        showToast(file.isRead ? "已標記為已讀" : "已標記為未讀");
+      };
+    }
     backdrop.hidden = false;
     modal.hidden = false;
   }
@@ -2128,20 +2144,42 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226n";
       roomsListEl.innerHTML = state.rooms.map((r) => {
         const sorted = [...(r.files || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         const latest = sorted[0];
+        const isUnread = latest && latest.isRead !== true;
         return `
-          <button type="button" class="du-room-row" data-du-room="${escapeHtml(r.id)}">
-            <div class="du-room-main">
+          <div class="du-room-row" data-du-room="${escapeHtml(r.id)}">
+            <div class="du-room-main" style="flex:1;cursor:pointer;">
               <span class="du-room-meta">${escapeHtml(r.floor)} · ${escapeHtml(r.expertName)}</span>
               <strong>${escapeHtml(latest ? latest.title : "尚無最新報告")}</strong>
               <small>${escapeHtml(latest ? latest.date : "點擊進入房間新增")}</small>
             </div>
-            ${latest ? `<span class="du-unread-dot" aria-hidden="true"></span>` : ""}
-          </button>`;
+            ${latest ? `<button type="button" class="du-mark-btn" data-toggle-room-read="${escapeHtml(r.id)}">${isUnread ? "標記已讀" : "標記未讀"}</button>` : ""}
+            ${isUnread ? `<span class="du-unread-dot" aria-hidden="true"></span>` : ""}
+          </div>`;
       }).join("");
-      roomsListEl.querySelectorAll(".du-room-row").forEach((btn) => {
-        btn.addEventListener("click", () => {
+      roomsListEl.querySelectorAll(".du-room-main").forEach((el) => {
+        el.addEventListener("click", () => {
+          const roomId = el.parentElement.dataset.duRoom;
+          const room = state.rooms.find((x) => x.id === roomId);
+          if (room && room.files && room.files.length > 0) {
+            const sorted = [...room.files].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+            sorted[0].isRead = true;
+            saveState();
+            if (typeof window.refreshVillaUnreadBadge === "function") window.refreshVillaUnreadBadge();
+          }
           closeModal();
-          openDrawer(btn.dataset.duRoom);
+          openDrawer(roomId);
+        });
+      });
+      roomsListEl.querySelectorAll(".du-mark-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const room = state.rooms.find((x) => x.id === btn.dataset.toggleRoomRead);
+          if (!room || !room.files || room.files.length === 0) return;
+          const sorted = [...room.files].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+          sorted[0].isRead = sorted[0].isRead !== true;
+          saveState();
+          if (typeof window.refreshVillaUnreadBadge === "function") window.refreshVillaUnreadBadge();
+          renderRoomsSummary();
         });
       });
     }
@@ -2212,9 +2250,185 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226n";
     });
   }
 
+  /* =========================================================
+     Calendar v3 Day Sheet & Weekly Top 5 Goals (Local-First)
+     ========================================================= */
+  function initCalendarV3AndGoals() {
+    const daySheet = document.getElementById("calDaySheet");
+    const closeDaySheetBtn = document.getElementById("closeCalDaySheetBtn");
+    const calGrid = document.getElementById("calGrid");
+    const connectBtn = document.getElementById("calConnectGoogleBtn");
+    const configBox = document.getElementById("calGoogleConfigBox");
+    const gcalInput = document.getElementById("calGcalClientInput");
+    const saveGcalBtn = document.getElementById("calSaveGcalBtn");
+
+    if (calGrid && daySheet) {
+      calGrid.addEventListener("click", (e) => {
+        if (e.target.closest(".cal-cell:not(.is-empty)")) {
+          daySheet.hidden = false;
+        }
+      });
+    }
+    if (closeDaySheetBtn && daySheet) {
+      closeDaySheetBtn.addEventListener("click", () => { daySheet.hidden = true; });
+    }
+    if (connectBtn && configBox) {
+      connectBtn.addEventListener("click", () => { configBox.hidden = !configBox.hidden; });
+    }
+    if (gcalInput) gcalInput.value = state.gcalClientId || "";
+    if (saveGcalBtn && gcalInput) {
+      saveGcalBtn.addEventListener("click", () => {
+        state.gcalClientId = gcalInput.value.trim();
+        saveState();
+        showToast("已儲存 Google Calendar OAuth 設定（僅存本機）");
+      });
+    }
+
+    // Tab switch: 月曆行程 | 每週目標
+    const tabCal = document.getElementById("calTabCalendar");
+    const tabGoals = document.getElementById("calTabGoals");
+    document.querySelectorAll(".cal-main-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.calMainTab;
+        document.querySelectorAll(".cal-main-tab").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        if (tabCal) tabCal.hidden = t !== "calendar";
+        if (tabGoals) tabGoals.hidden = t !== "goals";
+        if (t === "goals") renderWeeklyGoals();
+      });
+    });
+
+    // Weekly Top 5 Goals
+    const DOMAINS = ["AI Lab", "投資", "職涯", "財富", "生活"];
+    if (!state.weeklyGoals || typeof state.weeklyGoals !== "object") {
+      state.weeklyGoals = {};
+    }
+
+    function getMonday(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = copy.getDay() || 7;
+      copy.setDate(copy.getDate() - (day - 1));
+      return copy;
+    }
+
+    let currentMonday = getMonday(new Date());
+
+    function weekKeyOf(mon) {
+      const p = (n) => String(n).padStart(2, "0");
+      return `${mon.getFullYear()}-${p(mon.getMonth() + 1)}-${p(mon.getDate())}`;
+    }
+
+    function ensureWeekGoals(key) {
+      if (!Array.isArray(state.weeklyGoals[key]) || state.weeklyGoals[key].length !== 5) {
+        state.weeklyGoals[key] = Array.from({ length: 5 }, () => ({ text: "", done: false, tag: "" }));
+      }
+      return state.weeklyGoals[key];
+    }
+
+    function updateGoalsProgress(list) {
+      const done = list.filter((g) => g.done).length;
+      const pct = Math.round((done / 5) * 100);
+      const txt = document.getElementById("wgProgressText");
+      const fill = document.getElementById("wgProgressFill");
+      if (txt) txt.textContent = `已完成 ${done} / 5 · ${pct}%`;
+      if (fill) fill.style.width = `${pct}%`;
+    }
+
+    function renderWeeklyGoals() {
+      const labelEl = document.getElementById("wgWeekLabel");
+      const listEl = document.getElementById("wgGoalsList");
+      if (!listEl) return;
+      const sun = new Date(currentMonday);
+      sun.setDate(currentMonday.getDate() + 6);
+      const wkOfMonth = Math.ceil(currentMonday.getDate() / 7);
+      if (labelEl) {
+        labelEl.textContent = `${currentMonday.getFullYear()} 年 ${currentMonday.getMonth() + 1} 月第 ${wkOfMonth} 週：${currentMonday.getMonth() + 1}/${currentMonday.getDate()} – ${sun.getMonth() + 1}/${sun.getDate()}`;
+      }
+      const key = weekKeyOf(currentMonday);
+      const list = ensureWeekGoals(key);
+      updateGoalsProgress(list);
+
+      listEl.innerHTML = "";
+      list.forEach((g, idx) => {
+        const row = document.createElement("div");
+        row.className = "wg-goal-row" + (g.done ? " is-done" : "");
+        const top = document.createElement("div");
+        top.className = "wg-goal-top";
+        const num = document.createElement("span");
+        num.className = "wg-goal-num";
+        num.textContent = `${idx + 1}.`;
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!g.done;
+        cb.addEventListener("change", () => {
+          g.done = cb.checked;
+          row.classList.toggle("is-done", g.done);
+          updateGoalsProgress(list);
+          saveState();
+        });
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "wg-goal-input";
+        input.value = g.text || "";
+        input.placeholder = `輸入第 ${idx + 1} 個本週重要目標`;
+        input.addEventListener("input", () => {
+          g.text = input.value;
+          saveState();
+        });
+        top.append(num, cb, input);
+
+        const tagRow = document.createElement("div");
+        tagRow.className = "wg-tag-row";
+        DOMAINS.forEach((dom) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "wg-tag-pill" + (g.tag === dom ? " active" : "");
+          pill.textContent = dom;
+          pill.addEventListener("click", () => {
+            g.tag = g.tag === dom ? "" : dom;
+            tagRow.querySelectorAll(".wg-tag-pill").forEach((p) => p.classList.toggle("active", p.textContent === g.tag));
+            saveState();
+          });
+          tagRow.appendChild(pill);
+        });
+        row.append(top, tagRow);
+        listEl.appendChild(row);
+      });
+    }
+
+    const prevW = document.getElementById("wgPrevWeekBtn");
+    const nextW = document.getElementById("wgNextWeekBtn");
+    const thisW = document.getElementById("wgThisWeekBtn");
+    const saveW = document.getElementById("wgSaveBtn");
+    if (prevW) prevW.addEventListener("click", () => { currentMonday.setDate(currentMonday.getDate() - 7); renderWeeklyGoals(); });
+    if (nextW) nextW.addEventListener("click", () => { currentMonday.setDate(currentMonday.getDate() + 7); renderWeeklyGoals(); });
+    if (thisW) thisW.addEventListener("click", () => { currentMonday = getMonday(new Date()); renderWeeklyGoals(); });
+    if (saveW) saveW.addEventListener("click", () => { saveState(); showToast("已存檔本週目標"); });
+
+    // Expose live unread badge refresher synced with room files + Gmail read state
+    if (!state.readGmailIds || typeof state.readGmailIds !== "object") state.readGmailIds = {};
+    window.refreshVillaUnreadBadge = function () {
+      const badgeEl = document.getElementById("unreadTotalBadge");
+      if (!badgeEl) return;
+      const unreadRooms = state.rooms.reduce((sum, r) => {
+        const sorted = [...(r.files || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const latest = sorted[0];
+        return sum + (latest && latest.isRead !== true ? 1 : 0);
+      }, 0);
+      const total = unreadRooms;
+      badgeEl.textContent = String(total);
+      badgeEl.hidden = total <= 0;
+    };
+    window.refreshVillaUnreadBadge();
+  }
+
   wireEvents();
   initVisionBoard();
   initDailyUnread();
+  initCalendarV3AndGoals();
 
   window.openVillaRoom = openDrawer;
   window.showVillaToast = showToast;

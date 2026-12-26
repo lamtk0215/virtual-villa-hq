@@ -3663,3 +3663,254 @@ button.brand-pill:hover {
   box-shadow: 0 0 8px rgba(255, 213, 128, 0.8);
   flex-shrink: 0;
 }
+
+/* =========================================================
+   Light-Frosted Glass Bottom Bar (Harmonious Autumn Dusk)
+   ========================================================= */
+.unread-pill-btn,
+.bottom-search-pill {
+  background: rgba(248, 245, 240, 0.58) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 6px 20px rgba(40, 35, 30, 0.08) !important;
+  color: #2F2B27 !important;
+}
+
+.unread-env-icon {
+  color: #8f6b47 !important;
+}
+
+.unread-badge {
+  background: #C85A4A !important;
+  color: #ffffff !important;
+}
+
+.bottom-search-pill {
+  gap: 10px !important;
+  padding: 9px 14px !important;
+}
+
+.bottom-search-pill .search-icon {
+  color: #5c534a !important;
+}
+
+.bottom-search-pill input {
+  color: #2F2B27 !important;
+  padding-left: 2px !important;
+}
+
+.bottom-search-pill input::placeholder {
+  color: rgba(47, 43, 39, 0.58) !important;
+}
+
+.du-mark-btn {
+  font-size: 10.5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.du-mark-btn:hover {
+  background: rgba(246, 213, 152, 0.22);
+  color: #f6d598;
+}
+
+/* =========================================================
+   Calendar Modal v3: Sticky Header (40x40 X), 100dvh,
+   Day Detail Sheet & Weekly Top 5 Goals Tab
+   ========================================================= */
+.calendar-modal {
+  max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px)) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+
+.cal-sticky-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+
+.cal-close-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.cal-main-tabs {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 0 16px 10px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cal-main-tab {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.cal-main-tab.active {
+  background: rgba(246, 213, 152, 0.26);
+  color: #fff;
+}
+
+.cal-scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px 96px !important;
+}
+
+.cal-sync-actions {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
+.cal-sync-actions .ghost-btn {
+  flex: 1;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+.cal-day-sheet {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cal-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f6d598;
+  margin-top: 6px;
+}
+
+/* Weekly Top 5 Goals */
+.wg-progress-wrap {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wg-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.wg-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.wg-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #d9b06a, #f6d598);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.wg-goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wg-goal-row {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wg-goal-row.is-done {
+  border-color: rgba(246, 213, 152, 0.45);
+  background: rgba(246, 213, 152, 0.08);
+}
+
+.wg-goal-row.is-done .wg-goal-input {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.wg-goal-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wg-goal-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f6d598;
+  width: 16px;
+  text-align: center;
+}
+
+.wg-goal-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 13px;
+  outline: none;
+}
+
+.wg-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: 24px;
+}
+
+.wg-tag-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+}
+
+.wg-tag-pill.active {
+  background: rgba(246, 213, 152, 0.25);
+  border-color: #f6d598;
+  color: #f6d598;
+}
