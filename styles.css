@@ -3914,3 +3914,111 @@ button.brand-pill:hover {
   border-color: #f6d598;
   color: #f6d598;
 }
+
+/* =========================================================
+   Global Disable Double-Tap to Zoom (iOS Safari Friendly)
+   ========================================================= */
+html,
+body,
+button,
+a,
+input,
+textarea,
+select,
+canvas,
+.vb-sticker,
+.cal-cell,
+.room-card {
+  touch-action: manipulation;
+}
+
+/* =========================================================
+   Compact Icon Toolbar with Pinned Delete Button
+   ========================================================= */
+.vb-item-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.vb-toolbar-scroll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.vb-toolbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.vb-item-toolbar button {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  border-radius: 9px !important;
+}
+
+.vb-item-toolbar button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vb-del-pinned {
+  flex-shrink: 0 !important;
+  margin-left: auto !important;
+  background: rgba(200, 90, 74, 0.22) !important;
+  border-color: rgba(200, 90, 74, 0.55) !important;
+  color: #e89a8d !important;
+}
+
+/* Memo auto-grow textarea + independent Right / Bottom resize handles */
+.vb-text-sticker {
+  overflow: hidden !important;
+  resize: none !important;
+  box-sizing: border-box !important;
+}
+
+.vb-handle-right,
+.vb-handle-bottom {
+  position: absolute;
+  background: rgba(246, 213, 152, 0.9);
+  border-radius: 999px;
+  display: none;
+  touch-action: none;
+}
+
+.vb-handle-right {
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 22px;
+  cursor: ew-resize;
+}
+
+.vb-handle-bottom {
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.vb-sticker.is-selected .vb-handle-right,
+.vb-sticker.is-selected .vb-handle-bottom {
+  display: block;
+}

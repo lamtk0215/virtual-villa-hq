@@ -169,12 +169,14 @@ export function initVisionBoard() {
     toolbarEl.hidden = false;
     const frameBtn = document.getElementById("vbToggleFrameBtn");
     if (frameBtn) {
-      frameBtn.textContent = item.frame === "polaroid" ? "切換：白邊貼紙" : "切換：拍立得";
+      frameBtn.title = item.type === "text"
+        ? "切換：闊 / 長"
+        : item.frame === "polaroid" ? "切換：白邊貼紙" : "切換：拍立得";
     }
     const decorBtn = document.getElementById("vbToggleDecorBtn");
     if (decorBtn) {
       const labelMap = { pin: "去圖釘", none: "加膠紙", tape: "加圖釘" };
-      decorBtn.textContent = labelMap[item.decor || "pin"];
+      decorBtn.title = labelMap[item.decor || "pin"];
     }
   }
 
@@ -223,14 +225,72 @@ export function initVisionBoard() {
         ta.className = "vb-text-sticker";
         ta.value = item.caption || "";
         ta.placeholder = "輸入你的文字...";
-        ta.rows = 3;
+        ta.rows = 2;
+        if (item.boxW) ta.style.width = `${item.boxW}px`;
+        if (item.boxH) ta.style.minHeight = `${item.boxH}px`;
+        const autoGrow = () => {
+          ta.style.height = "auto";
+          ta.style.height = `${ta.scrollHeight}px`;
+        };
         ta.addEventListener("pointerdown", (e) => e.stopPropagation());
         ta.addEventListener("click", (e) => e.stopPropagation());
         ta.addEventListener("input", () => {
+          autoGrow();
           item.caption = ta.value;
           persist();
         });
         el.appendChild(ta);
+        setTimeout(autoGrow, 0);
+
+        // Independent Right Handle (width)
+        const rHandle = document.createElement("span");
+        rHandle.className = "vb-handle-right";
+        rHandle.title = "拖曳拉闊";
+        rHandle.addEventListener("pointerdown", (e) => {
+          e.stopPropagation(); e.preventDefault();
+          selectedId = item.id;
+          const startX = e.clientX;
+          const origW = item.boxW || ta.offsetWidth || 130;
+          rHandle.setPointerCapture(e.pointerId);
+          const onM = (ev) => {
+            item.boxW = Math.max(88, Math.min(280, Math.round(origW + (ev.clientX - startX))));
+            ta.style.width = `${item.boxW}px`;
+            autoGrow();
+          };
+          const onU = () => {
+            rHandle.removeEventListener("pointermove", onM);
+            rHandle.removeEventListener("pointerup", onU);
+            persist();
+          };
+          rHandle.addEventListener("pointermove", onM);
+          rHandle.addEventListener("pointerup", onU);
+        });
+        el.appendChild(rHandle);
+
+        // Independent Bottom Handle (min-height)
+        const bHandle = document.createElement("span");
+        bHandle.className = "vb-handle-bottom";
+        bHandle.title = "拖曳拉長";
+        bHandle.addEventListener("pointerdown", (e) => {
+          e.stopPropagation(); e.preventDefault();
+          selectedId = item.id;
+          const startY = e.clientY;
+          const origH = item.boxH || ta.offsetHeight || 54;
+          bHandle.setPointerCapture(e.pointerId);
+          const onM = (ev) => {
+            item.boxH = Math.max(40, Math.min(260, Math.round(origH + (ev.clientY - startY))));
+            ta.style.minHeight = `${item.boxH}px`;
+            autoGrow();
+          };
+          const onU = () => {
+            bHandle.removeEventListener("pointermove", onM);
+            bHandle.removeEventListener("pointerup", onU);
+            persist();
+          };
+          bHandle.addEventListener("pointermove", onM);
+          bHandle.addEventListener("pointerup", onU);
+        });
+        el.appendChild(bHandle);
       } else {
         const img = document.createElement("img");
         img.src = item.dataUrl;
@@ -666,6 +726,7 @@ export function initVisionBoard() {
       showLocalToast("已新增純文字貼紙");
     });
   }
+  bindTool("vbRotQuickBtn", (it) => { it.rot = ((it.rot || 0) + 6) % 360; });
   bindTool("vbScaleUpBtn", (it) => { it.scale = Math.min(2.0, Math.round(((it.scale || 1) + 0.12) * 100) / 100); });
   bindTool("vbScaleDownBtn", (it) => { it.scale = Math.max(0.55, Math.round(((it.scale || 1) - 0.12) * 100) / 100); });
   bindTool("vbRotLeftBtn", (it) => { it.rot = (it.rot || 0) - 4; });
