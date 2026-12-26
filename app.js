@@ -1971,18 +1971,38 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
           return `
           <div class="cal-ev-row">
             <div class="cal-ev-main">
-              <span class="cal-ev-tag cat-${c}">${escapeHtml(CAL_CAT_LABEL[c])}</span>
+              <span class="cal-ev-tag cat-${c}">${escapeHtml(CAL_CAT_LABEL[c])}${ev.time ? ` · ${escapeHtml(ev.time)}` : ""}</span>
               <strong>${escapeHtml(ev.title)}</strong>
               ${ev.note ? `<small>${escapeHtml(ev.note)}</small>` : ""}
             </div>
             <div class="cal-ev-actions">
-              <a class="cal-gcal-link" href="${escapeHtml(buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer">加入 Google Calendar</a>
+              <a class="cal-gcal-link" href="${escapeHtml(buildGoogleCalUrl(ev))}" target="_blank" rel="noopener noreferrer">加入 Google</a>
+              <button type="button" class="icon-btn cal-edit-btn" data-cal-edit="${escapeHtml(ev.id)}" aria-label="編輯">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
               <button type="button" class="icon-btn cal-del-btn" data-cal-del="${escapeHtml(ev.id)}" aria-label="刪除">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
           </div>`;
         }).join("");
+        listEl.querySelectorAll(".cal-edit-btn").forEach((eb) => {
+          eb.addEventListener("click", () => {
+            const ev = (state.calendarEvents || []).find((e) => e.id === eb.dataset.calEdit);
+            if (!ev || !calAddForm) return;
+            editingCalEventId = ev.id;
+            document.getElementById("calEventTitle").value = ev.title || "";
+            const timeEl = document.getElementById("calEventTime");
+            if (timeEl) timeEl.value = ev.time || "";
+            document.getElementById("calEventNote").value = ev.note || "";
+            calActiveCat = normalizeCalCat(ev.cat);
+            document.querySelectorAll(".cal-cat-pill").forEach((p) => {
+              p.classList.toggle("active", p.dataset.calCat === calActiveCat);
+            });
+            calAddForm.hidden = false;
+            document.getElementById("calEventTitle").focus();
+          });
+        });
         listEl.querySelectorAll(".cal-del-btn").forEach((del) => {
           del.addEventListener("click", () => {
             const id = del.dataset.calDel;
@@ -1992,6 +2012,22 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
           });
         });
       }
+    }
+
+    let editingCalEventId = null;
+    const calOpenAddBtn = document.getElementById("calOpenAddFormBtn");
+    if (calOpenAddBtn && calAddForm) {
+      calOpenAddBtn.addEventListener("click", () => {
+        editingCalEventId = null;
+        calAddForm.hidden = !calAddForm.hidden;
+        if (!calAddForm.hidden) {
+          document.getElementById("calEventTitle").value = "";
+          const timeEl = document.getElementById("calEventTime");
+          if (timeEl) timeEl.value = "";
+          document.getElementById("calEventNote").value = "";
+          document.getElementById("calEventTitle").focus();
+        }
+      });
     }
 
     function openCalendarModal() {
@@ -2029,14 +2065,29 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     if (calAddForm) calAddForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const title = document.getElementById("calEventTitle").value.trim();
+      const timeEl = document.getElementById("calEventTime");
+      const time = timeEl ? timeEl.value : "";
       const cat = calActiveCat || "monthly";
       const note = document.getElementById("calEventNote").value.trim();
       if (!title) return;
       if (!Array.isArray(state.calendarEvents)) state.calendarEvents = [];
-      state.calendarEvents.push({ id: `cal-${Date.now()}`, date: calSelectedDate, title, cat, note });
+      if (editingCalEventId) {
+        const target = state.calendarEvents.find((ev) => ev.id === editingCalEventId);
+        if (target) {
+          target.title = title;
+          target.time = time;
+          target.cat = cat;
+          target.note = note;
+        }
+        editingCalEventId = null;
+      } else {
+        state.calendarEvents.push({ id: `cal-${Date.now()}`, date: calSelectedDate, title, time, cat, note });
+      }
       saveState();
       document.getElementById("calEventTitle").value = "";
+      if (timeEl) timeEl.value = "";
       document.getElementById("calEventNote").value = "";
+      calAddForm.hidden = true;
       renderCalendar();
       showToast("已儲存日程至本機 localStorage");
     });
@@ -2537,29 +2588,13 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
         el.appendChild(editBtn);
 
         el.addEventListener("click", () => {
-          if (bingoMode === "edit") {
-            const next = window.prompt(`編輯第 ${i + 1} 格目標（留空代表清除）：`, cell.text || "");
-            if (next !== null) {
-              cell.text = next.trim();
-              saveState();
-              renderFiveYear();
-            }
-          } else {
-            cell.done = !cell.done;
-            saveState();
-            renderFiveYear();
-          }
+          cell.done = !cell.done;
+          saveState();
+          renderFiveYear();
         });
         bingoGridEl.appendChild(el);
       });
     };
-
-    document.querySelectorAll(".bingo-mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        bingoMode = btn.dataset.bingoMode || "check";
-        document.querySelectorAll(".bingo-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      });
-    });
 
     const openFiveYear = () => {
       if (!fyModal) return;
