@@ -710,6 +710,26 @@ export function createVilla3D(container, callbacks = {}) {
       vBox(tail, 0.24, 0.24, 0.2, "#ffffff", 0, 0.12, -0.44);
       vBox(leftArm, 0.12, 0.3, 0.12, "#d95b2b", -0.02, -0.12, 0);
       vBox(rightArm, 0.12, 0.3, 0.12, "#d95b2b", 0.02, -0.12, 0);
+      // Lush golden wheat / straw field around the fox (grounded on room group g)
+      const wheatGrp = new THREE.Group();
+      wheatGrp.position.set(0, 0, 0.25);
+      // Soft golden straw bedding patch
+      vBox(wheatGrp, 2.2, 0.04, 1.5, "#d4a63a", 0, 0.02, 0);
+      const wheatColors = ["#f2cd5c", "#e8b948", "#d9a438", "#f7dc7a"];
+      for (let i = 0; i < 32; i++) {
+        const angle = (i / 32) * Math.PI * 2 + (i % 3) * 0.25;
+        const r = 0.55 + (i % 4) * 0.22;
+        const wx = Math.cos(angle) * r * 1.15;
+        const wz = Math.sin(angle) * r * 0.72;
+        const wh = 0.26 + (i % 5) * 0.08;
+        const col = wheatColors[i % wheatColors.length];
+        const stalk = vBox(wheatGrp, 0.045, wh, 0.045, col, wx, wh * 0.5, wz);
+        stalk.rotation.z = Math.sin(i * 1.7) * 0.22;
+        stalk.rotation.x = Math.cos(i * 1.3) * 0.16;
+        // Golden wheat head tip
+        vBox(wheatGrp, 0.075, 0.12, 0.075, "#f7dc7a", wx + Math.sin(stalk.rotation.z) * -0.04, wh + 0.04, wz);
+      }
+      g.add(wheatGrp);
     } else if (id === "trading") {
       // 05 投資教練・市場訓練場 — 國王: gold crown, bright red cape with white fur trim
       vBox(root, 0.5, 0.58, 0.34, "#8a1c1c", 0, 0.42, 0); // tunic
@@ -1986,19 +2006,20 @@ export function createVilla3D(container, callbacks = {}) {
         if (sp.leftArm) sp.leftArm.rotation.x = Math.sin(t * 1.8) * 0.25;
         if (sp.rightArm) sp.rightArm.rotation.x = -Math.sin(t * 1.8) * 0.25;
       } else if (sp.roomId === "philosophy") {
-        // 03 小狐狸: alternate between lying down resting and standing up wagging tail
+        // 03 小狐狸: alternate between lounging in the golden wheat and jumping happily on it
         const cycle = Math.sin(animE * 0.55 + sp.phase);
         if (cycle < 0) {
-          // Lying down resting
-          sp.group.position.y = -0.14;
+          // Lying down resting in the golden straw
+          sp.group.position.y = -0.1;
           if (sp.head) sp.head.rotation.x = 0.14;
-          if (sp.tail) sp.tail.rotation.y = Math.sin(t * 0.9) * 0.1;
+          if (sp.tail) sp.tail.rotation.y = Math.sin(t * 0.9) * 0.12;
         } else {
-          // Standing up wagging tail
-          sp.group.position.y = Math.sin(t * 1.4) * 0.03;
-          if (sp.head) sp.head.rotation.x = -0.05;
-          if (sp.head) sp.head.rotation.y = Math.sin(t * 0.7) * 0.18;
-          if (sp.tail) sp.tail.rotation.y = Math.sin(t * 4.2) * 0.42;
+          // Playfully jumping on top of the golden wheat & wagging tail
+          sp.group.position.y = 0.04 + Math.abs(Math.sin(t * 2.2)) * 0.24;
+          sp.group.position.x = Math.sin(animE * 0.9 + sp.phase) * 0.22;
+          if (sp.head) sp.head.rotation.x = -0.06;
+          if (sp.head) sp.head.rotation.y = Math.sin(t * 0.8) * 0.2;
+          if (sp.tail) sp.tail.rotation.y = Math.sin(t * 4.2) * 0.45;
         }
       } else if (sp.roomId === "career-brand") {
         // 04 點燈人: repeatedly light up & dim the golden street lamp
