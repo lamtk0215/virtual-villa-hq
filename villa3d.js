@@ -577,133 +577,202 @@ export function createVilla3D(container, callbacks = {}) {
     root.add(head, leftArm, rightArm, tail);
 
     if (id === "ai-lab") {
-      // 小智機械人: silver-white + matte black, cyan visor eyes, antenna
-      vBox(root, 0.5, 0.52, 0.34, "#dde3e8", 0, 0.44, 0);
-      vBox(root, 0.16, 0.2, 0.16, "#2c3138", -0.14, 0.1, 0);
-      vBox(root, 0.16, 0.2, 0.16, "#2c3138", 0.14, 0.1, 0);
-      vBox(head, 0.54, 0.42, 0.38, "#e6ebf0", 0, 0.21, 0);
-      vBox(head, 0.44, 0.2, 0.05, "#1a2538", 0, 0.21, 0.18);
-      vBox(head, 0.1, 0.08, 0.03, "#00e5ff", -0.11, 0.22, 0.205, { emissive: "#00e5ff", ei: 1.2 });
-      vBox(head, 0.1, 0.08, 0.03, "#00e5ff", 0.11, 0.22, 0.205, { emissive: "#00e5ff", ei: 1.2 });
-      vBox(head, 0.05, 0.18, 0.05, "#2c3138", 0, 0.5, 0);
-      vBox(head, 0.09, 0.09, 0.09, "#00e5ff", 0, 0.62, 0, { emissive: "#00e5ff", ei: 1.3 });
-      vBox(leftArm, 0.14, 0.38, 0.14, "#cbd3da", -0.05, -0.14, 0);
-      vBox(rightArm, 0.14, 0.38, 0.14, "#cbd3da", 0.05, -0.14, 0);
+      // 02 AI 工具實驗室 — 飛行員: brown aviator cap, goggles, scarf, light brown flight jacket
+      vBox(root, 0.48, 0.54, 0.34, "#a67c52", 0, 0.44, 0); // light brown jacket
+      vBox(root, 0.14, 0.24, 0.16, "#4a3c31", -0.14, 0.12, 0); // left boot
+      vBox(root, 0.14, 0.24, 0.16, "#4a3c31", 0.14, 0.12, 0); // right boot
+      vBox(root, 0.5, 0.1, 0.36, "#c89b6e", 0, 0.68, 0.02); // scarf collar
+      vBox(root, 0.14, 0.3, 0.06, "#c89b6e", 0.16, 0.56, 0.19); // scarf tail
+      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0); // face
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.1, 0.17, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.1, 0.17, 0.19);
+      // Brown aviator cap + ear flaps
+      vBox(head, 0.48, 0.18, 0.4, "#5c3b24", 0, 0.36, -0.01);
+      vBox(head, 0.08, 0.24, 0.28, "#5c3b24", -0.25, 0.2, 0);
+      vBox(head, 0.08, 0.24, 0.28, "#5c3b24", 0.25, 0.2, 0);
+      // Aviator goggles on forehead
+      vBox(head, 0.44, 0.05, 0.04, "#2b211a", 0, 0.31, 0.19);
+      vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", -0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
+      vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", 0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
+      vBox(leftArm, 0.14, 0.38, 0.14, "#966d46", -0.04, -0.14, 0);
+      vBox(rightArm, 0.14, 0.38, 0.14, "#966d46", 0.04, -0.14, 0);
     } else if (id === "articulation") {
-      // 博士貓頭鷹: warm brown + cream, glasses, navy grad cap, flapping wings
-      vBox(root, 0.52, 0.56, 0.38, "#8c6d52", 0, 0.42, 0);
-      vBox(root, 0.34, 0.38, 0.06, "#efe6d8", 0, 0.38, 0.18);
-      vBox(root, 0.12, 0.08, 0.18, "#d89c52", -0.13, 0.06, 0.06);
-      vBox(root, 0.12, 0.08, 0.18, "#d89c52", 0.13, 0.06, 0.06);
-      vBox(head, 0.5, 0.38, 0.38, "#9b7b5f", 0, 0.19, 0);
-      vBox(head, 0.14, 0.14, 0.05, "#ffffff", -0.12, 0.21, 0.18);
-      vBox(head, 0.14, 0.14, 0.05, "#ffffff", 0.12, 0.21, 0.18);
-      vBox(head, 0.06, 0.06, 0.04, "#242220", -0.12, 0.21, 0.205);
-      vBox(head, 0.06, 0.06, 0.04, "#242220", 0.12, 0.21, 0.205);
-      vBox(head, 0.08, 0.08, 0.08, "#e09f4c", 0, 0.13, 0.2);
-      // Grad cap
-      vBox(head, 0.58, 0.06, 0.52, "#24344d", 0, 0.42, 0);
-      vBox(head, 0.34, 0.1, 0.32, "#24344d", 0, 0.37, 0);
-      vBox(leftArm, 0.12, 0.42, 0.24, "#7a5d44", -0.04, -0.14, 0);
-      vBox(rightArm, 0.12, 0.42, 0.24, "#7a5d44", 0.04, -0.14, 0);
+      // 01 自我進修學院 — 地理學家: white/grey hair, glasses, brown robe, globe & thick book
+      vBox(root, 0.52, 0.68, 0.38, "#6e4e35", 0, 0.34, 0); // brown robe
+      vBox(root, 0.34, 0.56, 0.06, "#856247", 0, 0.34, 0.18); // robe trim
+      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0); // face
+      // White/grey hair & beard
+      vBox(head, 0.48, 0.16, 0.4, "#d8dbe0", 0, 0.36, -0.02);
+      vBox(head, 0.1, 0.24, 0.28, "#cfd3d9", -0.24, 0.22, -0.02);
+      vBox(head, 0.1, 0.24, 0.28, "#cfd3d9", 0.24, 0.22, -0.02);
+      vBox(head, 0.28, 0.14, 0.08, "#e2e5ea", 0, 0.05, 0.18); // white beard
+      // Glasses
+      vBox(head, 0.14, 0.1, 0.04, "#3b322c", -0.11, 0.21, 0.19);
+      vBox(head, 0.14, 0.1, 0.04, "#3b322c", 0.11, 0.21, 0.19);
+      vBox(head, 0.06, 0.03, 0.04, "#3b322c", 0, 0.21, 0.19);
+      vBox(head, 0.07, 0.06, 0.04, "#e6f2ff", -0.11, 0.21, 0.205);
+      vBox(head, 0.07, 0.06, 0.04, "#e6f2ff", 0.11, 0.21, 0.205);
+      vBox(leftArm, 0.14, 0.38, 0.14, "#6e4e35", -0.04, -0.14, 0);
+      vBox(rightArm, 0.14, 0.38, 0.14, "#6e4e35", 0.04, -0.14, 0);
+      // Thick book in right hand
+      vBox(rightArm, 0.18, 0.24, 0.08, "#4a3322", 0.1, -0.24, 0.12);
+      vBox(rightArm, 0.14, 0.2, 0.05, "#f2ead8", 0.1, -0.24, 0.15);
+      // Mini globe beside him
+      vBox(root, 0.16, 0.04, 0.16, "#5a422e", -0.52, 0.02, 0.12);
+      vBox(root, 0.04, 0.18, 0.04, "#b89650", -0.52, 0.12, 0.12);
+      const globe = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 10),
+        new THREE.MeshStandardMaterial({ color: "#4f8fa8", roughness: 0.55 })
+      );
+      globe.position.set(-0.52, 0.32, 0.12);
+      globe.castShadow = true;
+      root.add(globe);
     } else if (id === "philosophy") {
-      // 禪意小狐狸: terracotta orange + ivory, pointed ears, serene closed eyes, fluffy tail
-      vBox(root, 0.46, 0.48, 0.34, "#c8784e", 0, 0.4, 0);
-      vBox(root, 0.28, 0.3, 0.05, "#f2eadf", 0, 0.36, 0.16);
-      vBox(head, 0.5, 0.38, 0.38, "#d48358", 0, 0.19, 0);
-      vBox(head, 0.14, 0.22, 0.12, "#c8784e", -0.16, 0.44, 0);
-      vBox(head, 0.14, 0.22, 0.12, "#c8784e", 0.16, 0.44, 0);
-      vBox(head, 0.12, 0.03, 0.04, "#3b2c22", -0.12, 0.21, 0.2);
-      vBox(head, 0.12, 0.03, 0.04, "#3b2c22", 0.12, 0.21, 0.2);
-      vBox(head, 0.08, 0.06, 0.06, "#3b2c22", 0, 0.12, 0.2);
-      vBox(tail, 0.2, 0.22, 0.42, "#d48358", 0, 0.08, -0.18);
-      vBox(tail, 0.18, 0.18, 0.14, "#f2eadf", 0, 0.1, -0.42);
-      vBox(leftArm, 0.13, 0.32, 0.13, "#c8784e", -0.02, -0.12, 0);
-      vBox(rightArm, 0.13, 0.32, 0.13, "#c8784e", 0.02, -0.12, 0);
+      // 03 靈感與思維 — 小狐狸: orange-red body, pointed ears, big white tail tip
+      vBox(root, 0.44, 0.46, 0.34, "#d95b2b", 0, 0.34, 0);
+      vBox(root, 0.26, 0.28, 0.05, "#faf5ec", 0, 0.32, 0.16);
+      vBox(root, 0.12, 0.14, 0.14, "#3b2318", -0.12, 0.07, 0.02);
+      vBox(root, 0.12, 0.14, 0.14, "#3b2318", 0.12, 0.07, 0.02);
+      vBox(head, 0.48, 0.36, 0.36, "#e36434", 0, 0.14, 0);
+      vBox(head, 0.3, 0.12, 0.06, "#faf5ec", 0, 0.04, 0.17);
+      // Pointed ears
+      vBox(head, 0.12, 0.24, 0.1, "#d95b2b", -0.16, 0.4, 0);
+      vBox(head, 0.12, 0.24, 0.1, "#d95b2b", 0.16, 0.4, 0);
+      vBox(head, 0.06, 0.14, 0.04, "#2e1b12", -0.16, 0.4, 0.05);
+      vBox(head, 0.06, 0.14, 0.04, "#2e1b12", 0.16, 0.4, 0.05);
+      vBox(head, 0.09, 0.04, 0.04, "#2e1b12", -0.11, 0.16, 0.19);
+      vBox(head, 0.09, 0.04, 0.04, "#2e1b12", 0.11, 0.16, 0.19);
+      vBox(head, 0.08, 0.06, 0.06, "#2e1b12", 0, 0.06, 0.2);
+      // Big fluffy orange tail with prominent white tip
+      vBox(tail, 0.22, 0.24, 0.42, "#e36434", 0, 0.08, -0.18);
+      vBox(tail, 0.24, 0.24, 0.2, "#ffffff", 0, 0.12, -0.44);
+      vBox(leftArm, 0.12, 0.3, 0.12, "#d95b2b", -0.02, -0.12, 0);
+      vBox(rightArm, 0.12, 0.3, 0.12, "#d95b2b", 0.02, -0.12, 0);
     } else if (id === "trading") {
-      // 交易小熊: dark brown bear, charcoal suit + burgundy tie, mini headphones
-      vBox(root, 0.54, 0.54, 0.36, "#34383e", 0, 0.42, 0);
-      vBox(root, 0.1, 0.28, 0.05, "#8b363a", 0, 0.44, 0.18);
-      vBox(root, 0.18, 0.18, 0.18, "#6d4c37", -0.15, 0.09, 0);
-      vBox(root, 0.18, 0.18, 0.18, "#6d4c37", 0.15, 0.09, 0);
-      vBox(head, 0.52, 0.42, 0.4, "#7a553c", 0, 0.21, 0);
-      vBox(head, 0.14, 0.14, 0.12, "#6d4c37", -0.2, 0.44, 0);
-      vBox(head, 0.14, 0.14, 0.12, "#6d4c37", 0.2, 0.44, 0);
-      vBox(head, 0.24, 0.14, 0.08, "#e6d6c3", 0, 0.12, 0.2);
-      vBox(head, 0.06, 0.06, 0.04, "#1f1d1b", -0.12, 0.25, 0.205);
-      vBox(head, 0.06, 0.06, 0.04, "#1f1d1b", 0.12, 0.25, 0.205);
-      // Headphones
-      vBox(head, 0.08, 0.22, 0.16, "#22252a", -0.28, 0.22, 0);
-      vBox(head, 0.08, 0.22, 0.16, "#22252a", 0.28, 0.22, 0);
-      vBox(leftArm, 0.14, 0.36, 0.14, "#34383e", -0.04, -0.14, 0);
-      vBox(rightArm, 0.14, 0.36, 0.14, "#34383e", 0.04, -0.14, 0);
+      // 05 投資教練・市場訓練場 — 國王: gold crown, bright red cape with white fur trim
+      vBox(root, 0.5, 0.58, 0.34, "#8a1c1c", 0, 0.42, 0); // tunic
+      vBox(root, 0.62, 0.66, 0.12, "#c62828", 0, 0.36, -0.18); // bright red cape
+      vBox(root, 0.64, 0.12, 0.14, "#f7f5f0", 0, 0.08, -0.18); // white fur bottom trim
+      vBox(root, 0.58, 0.14, 0.4, "#f7f5f0", 0, 0.68, -0.02); // white fur collar
+      vBox(root, 0.16, 0.14, 0.16, "#2c2420", -0.14, 0.07, 0);
+      vBox(root, 0.16, 0.14, 0.16, "#2c2420", 0.14, 0.07, 0);
+      vBox(head, 0.46, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#1f1d1b", -0.11, 0.21, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#1f1d1b", 0.11, 0.21, 0.19);
+      vBox(head, 0.22, 0.06, 0.06, "#5c4a3e", 0, 0.1, 0.19); // mustache
+      // Gold crown
+      vBox(head, 0.44, 0.14, 0.38, "#f5c542", 0, 0.43, 0, { metalness: 0.45, roughness: 0.3 });
+      vBox(head, 0.09, 0.12, 0.09, "#ffd966", -0.16, 0.52, 0.12, { metalness: 0.45, roughness: 0.3 });
+      vBox(head, 0.09, 0.14, 0.09, "#ffd966", 0, 0.53, 0.12, { metalness: 0.45, roughness: 0.3 });
+      vBox(head, 0.09, 0.12, 0.09, "#ffd966", 0.16, 0.52, 0.12, { metalness: 0.45, roughness: 0.3 });
+      vBox(leftArm, 0.14, 0.36, 0.14, "#b71c1c", -0.04, -0.14, 0);
+      vBox(rightArm, 0.14, 0.36, 0.14, "#b71c1c", 0.04, -0.14, 0);
     } else if (id === "tax") {
-      // 軍師白貓: snow white cat, gray ear tips, gold glasses, light blue bow tie
-      vBox(root, 0.46, 0.48, 0.34, "#f0efe9", 0, 0.4, 0);
-      vBox(root, 0.18, 0.08, 0.06, "#7ca8cc", 0, 0.62, 0.18);
-      vBox(head, 0.48, 0.38, 0.36, "#f5f4ef", 0, 0.19, 0);
-      vBox(head, 0.12, 0.18, 0.1, "#9aa3ad", -0.15, 0.42, 0);
-      vBox(head, 0.12, 0.18, 0.1, "#9aa3ad", 0.15, 0.42, 0);
-      vBox(head, 0.14, 0.1, 0.04, "#c8a968", -0.12, 0.21, 0.185);
-      vBox(head, 0.14, 0.1, 0.04, "#c8a968", 0.12, 0.21, 0.185);
-      vBox(head, 0.06, 0.06, 0.04, "#24282e", -0.12, 0.21, 0.21);
-      vBox(head, 0.06, 0.06, 0.04, "#24282e", 0.12, 0.21, 0.21);
-      vBox(leftArm, 0.12, 0.32, 0.12, "#f0efe9", -0.02, -0.12, 0);
-      vBox(rightArm, 0.12, 0.32, 0.12, "#f0efe9", 0.02, -0.12, 0);
-      vBox(tail, 0.08, 0.34, 0.08, "#9aa3ad", 0, 0.14, -0.12);
+      // 07 預留空間 — 沉睡小貓: curled up cute small cat sleeping on a rug/cushion (closed eyes)
+      vBox(root, 0.92, 0.06, 0.72, "#d8cbb8", 0, 0.03, 0.08); // soft cushion/rug
+      vBox(root, 0.76, 0.05, 0.56, "#e8dfd1", 0, 0.07, 0.08);
+      // Curled sleeping cat body
+      vBox(root, 0.46, 0.24, 0.34, "#f0ebe1", -0.04, 0.2, 0.06);
+      vBox(root, 0.32, 0.22, 0.28, "#f5f1e8", 0.18, 0.2, 0.16); // sleeping head
+      vBox(root, 0.09, 0.1, 0.06, "#d9b8b0", 0.1, 0.34, 0.14); // ear L
+      vBox(root, 0.09, 0.1, 0.06, "#d9b8b0", 0.26, 0.34, 0.14); // ear R
+      // Closed eyes
+      vBox(root, 0.08, 0.025, 0.03, "#4a433c", 0.12, 0.21, 0.3);
+      vBox(root, 0.08, 0.025, 0.03, "#4a433c", 0.24, 0.21, 0.3);
+      // Curled tail
+      vBox(tail, 0.36, 0.1, 0.12, "#d9d2c5", -0.08, -0.14, 0.4);
+      head.visible = false;
+      leftArm.visible = false;
+      rightArm.visible = false;
     } else if (id === "wealth") {
-      // 執行長企鵝: deep navy + ivory, orange beak, charcoal vest + briefcase
-      vBox(root, 0.5, 0.56, 0.36, "#243042", 0, 0.42, 0);
-      vBox(root, 0.3, 0.4, 0.06, "#f2eee6", 0, 0.38, 0.17);
-      vBox(root, 0.14, 0.07, 0.18, "#e09a45", -0.14, 0.05, 0.06);
-      vBox(root, 0.14, 0.07, 0.18, "#e09a45", 0.14, 0.05, 0.06);
-      vBox(head, 0.46, 0.38, 0.36, "#243042", 0, 0.19, 0);
-      vBox(head, 0.06, 0.06, 0.04, "#ffffff", -0.11, 0.23, 0.19);
-      vBox(head, 0.06, 0.06, 0.04, "#ffffff", 0.11, 0.23, 0.19);
-      vBox(head, 0.14, 0.08, 0.12, "#e09a45", 0, 0.14, 0.2);
-      vBox(leftArm, 0.12, 0.36, 0.18, "#243042", -0.04, -0.14, 0);
-      vBox(rightArm, 0.12, 0.36, 0.18, "#243042", 0.04, -0.14, 0);
-      // Mini briefcase
-      vBox(rightArm, 0.22, 0.18, 0.08, "#5d4030", 0.12, -0.34, 0.04);
+      // 06 財富總部・資產配置 — 商人: dark suit, top hat, tie, stack of gold coins/ledger
+      vBox(root, 0.48, 0.56, 0.34, "#23272e", 0, 0.42, 0); // dark suit
+      vBox(root, 0.18, 0.34, 0.05, "#f5f4f0", 0, 0.46, 0.16); // shirt
+      vBox(root, 0.08, 0.28, 0.06, "#8c2d2d", 0, 0.42, 0.18); // tie
+      vBox(root, 0.16, 0.16, 0.16, "#1b1d22", -0.14, 0.08, 0);
+      vBox(root, 0.16, 0.16, 0.16, "#1b1d22", 0.14, 0.08, 0);
+      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#1b1d22", -0.1, 0.21, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#1b1d22", 0.1, 0.21, 0.19);
+      // Top hat
+      vBox(head, 0.56, 0.06, 0.48, "#1b1d22", 0, 0.39, 0);
+      vBox(head, 0.36, 0.26, 0.32, "#23272e", 0, 0.54, 0);
+      vBox(head, 0.38, 0.05, 0.34, "#d4af37", 0, 0.44, 0); // gold hat band
+      vBox(leftArm, 0.13, 0.36, 0.13, "#23272e", -0.04, -0.14, 0);
+      vBox(rightArm, 0.13, 0.36, 0.13, "#23272e", 0.04, -0.14, 0);
+      // Stack of gold coins + ledger beside him
+      vBox(root, 0.14, 0.06, 0.14, "#e6b83a", 0.52, 0.03, 0.18, { metalness: 0.6, roughness: 0.25 });
+      vBox(root, 0.14, 0.06, 0.14, "#f0c850", 0.52, 0.09, 0.18, { metalness: 0.6, roughness: 0.25 });
+      vBox(root, 0.14, 0.06, 0.14, "#e6b83a", 0.52, 0.15, 0.18, { metalness: 0.6, roughness: 0.25 });
+      vBox(root, 0.24, 0.06, 0.18, "#3e2e22", -0.5, 0.03, 0.16); // ledger
     } else if (id === "career-brand") {
-      // 品牌柴犬: warm apricot shiba, white cheeks, burgundy beret, scarf
-      vBox(root, 0.46, 0.48, 0.34, "#d49a5d", 0, 0.4, 0);
-      vBox(root, 0.5, 0.1, 0.36, "#8b3a3a", 0, 0.64, 0);
-      vBox(head, 0.48, 0.38, 0.38, "#dfa568", 0, 0.19, 0);
-      vBox(head, 0.34, 0.14, 0.06, "#f5eee3", 0, 0.11, 0.18);
-      vBox(head, 0.12, 0.18, 0.1, "#c8894c", -0.16, 0.4, 0);
-      vBox(head, 0.12, 0.18, 0.1, "#c8894c", 0.16, 0.4, 0);
-      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.12, 0.22, 0.2);
-      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.12, 0.22, 0.2);
-      // Beret
-      vBox(head, 0.42, 0.1, 0.38, "#7c2d35", 0.04, 0.42, 0);
-      vBox(leftArm, 0.12, 0.32, 0.12, "#d49a5d", -0.02, -0.12, 0);
-      vBox(rightArm, 0.12, 0.32, 0.12, "#d49a5d", 0.02, -0.12, 0);
-      vBox(tail, 0.12, 0.22, 0.18, "#d49a5d", 0, 0.12, -0.14);
+      // 04 個人職涯 Studio — 點燈人: dark cap, dark blue/grey uniform, glowing golden street lamp
+      vBox(root, 0.48, 0.56, 0.34, "#2f3d52", 0, 0.42, 0); // dark blue uniform
+      vBox(root, 0.16, 0.16, 0.16, "#1f242c", -0.14, 0.08, 0);
+      vBox(root, 0.16, 0.16, 0.16, "#1f242c", 0.14, 0.08, 0);
+      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#1f242c", -0.1, 0.21, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#1f242c", 0.1, 0.21, 0.19);
+      // Dark uniform cap
+      vBox(head, 0.48, 0.14, 0.38, "#1f2937", 0, 0.38, 0);
+      vBox(head, 0.34, 0.05, 0.14, "#111827", 0, 0.32, 0.22); // cap visor
+      vBox(leftArm, 0.13, 0.36, 0.13, "#2f3d52", -0.04, -0.14, 0);
+      vBox(rightArm, 0.13, 0.36, 0.13, "#2f3d52", 0.04, -0.14, 0);
+      // Glowing golden/warm yellow street lamp held in right hand
+      vBox(root, 0.05, 1.05, 0.05, "#262b33", 0.56, 0.52, 0.16);
+      vBox(root, 0.22, 0.24, 0.22, "#ffd966", 0.56, 1.08, 0.16, { emissive: "#ffb703", ei: 1.5 });
+      vBox(root, 0.26, 0.05, 0.26, "#1f242c", 0.56, 1.22, 0.16);
     } else if (id === "australia") {
-      // 探險樹熊: warm gray koala, big round-box ears, black flat nose, khaki backpack
-      vBox(root, 0.5, 0.5, 0.36, "#8c9298", 0, 0.42, 0);
-      vBox(root, 0.42, 0.38, 0.2, "#a89878", 0, 0.44, -0.26); // backpack
-      vBox(head, 0.52, 0.4, 0.38, "#989ea4", 0, 0.2, 0);
-      vBox(head, 0.18, 0.22, 0.12, "#7e848a", -0.32, 0.28, 0);
-      vBox(head, 0.18, 0.22, 0.12, "#7e848a", 0.32, 0.28, 0);
-      vBox(head, 0.12, 0.14, 0.08, "#222428", 0, 0.16, 0.2);
-      vBox(head, 0.06, 0.06, 0.04, "#1e1f22", -0.13, 0.24, 0.2);
-      vBox(head, 0.06, 0.06, 0.04, "#1e1f22", 0.13, 0.24, 0.2);
-      vBox(leftArm, 0.13, 0.34, 0.13, "#8c9298", -0.02, -0.12, 0);
-      vBox(rightArm, 0.13, 0.34, 0.13, "#8c9298", 0.02, -0.12, 0);
+      // 08 旅遊與世界探索 — 旅行者小王子: golden hair, flowing yellow scarf, green jumpsuit, small suitcase
+      vBox(root, 0.44, 0.56, 0.32, "#4f7952", 0, 0.42, 0); // green jumpsuit
+      vBox(root, 0.14, 0.16, 0.14, "#3b2c20", -0.12, 0.08, 0);
+      vBox(root, 0.14, 0.16, 0.14, "#3b2c20", 0.12, 0.08, 0);
+      // Flowing yellow scarf
+      vBox(root, 0.48, 0.1, 0.36, "#f2cf4e", 0, 0.68, 0.02);
+      vBox(tail, 0.14, 0.08, 0.56, "#f2cf4e", 0.18, 0.28, -0.22); // flowing back scarf tail
+      vBox(head, 0.44, 0.38, 0.36, "#f4d0b2", 0, 0.19, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", -0.1, 0.2, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#241d16", 0.1, 0.2, 0.19);
+      // Golden hair
+      vBox(head, 0.48, 0.16, 0.4, "#f0c441", 0, 0.38, -0.01);
+      vBox(head, 0.16, 0.1, 0.14, "#f0c441", -0.12, 0.46, 0.12);
+      vBox(head, 0.16, 0.12, 0.14, "#f0c441", 0.1, 0.47, 0.08);
+      vBox(leftArm, 0.12, 0.36, 0.12, "#4f7952", -0.04, -0.14, 0);
+      vBox(rightArm, 0.12, 0.36, 0.12, "#4f7952", 0.04, -0.14, 0);
+      // Small vintage suitcase beside him
+      vBox(root, 0.34, 0.26, 0.14, "#9c6644", 0.54, 0.13, 0.14);
+      vBox(root, 0.12, 0.06, 0.04, "#5c3b24", 0.54, 0.29, 0.14);
     } else {
-      // 雷達紅狐/小浣熊: russet brown + cream, gray eye mask, goggles
-      vBox(root, 0.48, 0.48, 0.34, "#a85a3a", 0, 0.4, 0);
-      vBox(head, 0.5, 0.38, 0.38, "#b86442", 0, 0.19, 0);
-      vBox(head, 0.44, 0.14, 0.05, "#3b3e42", 0, 0.22, 0.18);
-      vBox(head, 0.12, 0.12, 0.05, "#8fd3e8", -0.12, 0.22, 0.21, { emissive: "#5caac4", ei: 0.4 });
-      vBox(head, 0.12, 0.12, 0.05, "#8fd3e8", 0.12, 0.22, 0.21, { emissive: "#5caac4", ei: 0.4 });
-      vBox(head, 0.12, 0.18, 0.1, "#a85a3a", -0.16, 0.42, 0);
-      vBox(head, 0.12, 0.18, 0.1, "#a85a3a", 0.16, 0.42, 0);
-      vBox(leftArm, 0.12, 0.34, 0.12, "#a85a3a", -0.02, -0.12, 0);
-      vBox(rightArm, 0.12, 0.34, 0.12, "#a85a3a", 0.02, -0.12, 0);
-      vBox(tail, 0.18, 0.2, 0.4, "#a85a3a", 0, 0.1, -0.18);
+      // 09 資訊雷達站 — 天文學家: pointed dark blue starry hat, dark blue robe, telescope beside him
+      vBox(root, 0.5, 0.68, 0.36, "#1e2e52", 0, 0.34, 0); // dark blue robe
+      vBox(root, 0.16, 0.14, 0.16, "#141d33", -0.14, 0.07, 0);
+      vBox(root, 0.16, 0.14, 0.16, "#141d33", 0.14, 0.07, 0);
+      vBox(head, 0.44, 0.38, 0.36, "#f0cbb0", 0, 0.19, 0);
+      vBox(head, 0.06, 0.06, 0.04, "#1e2e52", -0.1, 0.2, 0.19);
+      vBox(head, 0.06, 0.06, 0.04, "#1e2e52", 0.1, 0.2, 0.19);
+      // Pointed dark blue starry hat
+      vBox(head, 0.58, 0.06, 0.5, "#162442", 0, 0.38, 0);
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.24, 0.52, 8),
+        vMat("#1e315c")
+      );
+      cone.position.set(0, 0.64, 0);
+      cone.castShadow = true;
+      head.add(cone);
+      vBox(head, 0.06, 0.06, 0.06, "#ffd966", 0.08, 0.6, 0.14, { emissive: "#ffd966", ei: 0.9 });
+      vBox(head, 0.05, 0.05, 0.05, "#ffd966", -0.1, 0.5, 0.16, { emissive: "#ffd966", ei: 0.9 });
+      vBox(leftArm, 0.13, 0.36, 0.13, "#1e2e52", -0.04, -0.14, 0);
+      vBox(rightArm, 0.13, 0.36, 0.13, "#1e2e52", 0.04, -0.14, 0);
+      // Telescope beside him
+      vBox(root, 0.06, 0.54, 0.06, "#5c4332", 0.56, 0.27, 0.16);
+      const scope = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.08, 0.62, 10),
+        vMat("#c9a24d", { metalness: 0.5, roughness: 0.35 })
+      );
+      scope.position.set(0.56, 0.62, 0.22);
+      scope.rotation.x = Math.PI / 3;
+      scope.castShadow = true;
+      root.add(scope);
     }
 
     g.add(root);
@@ -1035,8 +1104,18 @@ export function createVilla3D(container, callbacks = {}) {
     phGroup.add(bulb);
   }
 
-  addPottedPlant(phGroup, -3.7, 0.08, 1.1);
-  addPottedPlant(phGroup, 3.7, 0.08, 1.1);
+  // B612 Glass-Cloche Red Roses on rooftop (~80-85% of the Little Prince's height)
+  const leftRoseWrap = new THREE.Group();
+  leftRoseWrap.position.set(-3.7, 0.08, 1.1);
+  leftRoseWrap.scale.set(1.55, 1.55, 1.55);
+  addPottedPlant(leftRoseWrap, 0, 0, 0);
+  phGroup.add(leftRoseWrap);
+
+  const rightRoseWrap = new THREE.Group();
+  rightRoseWrap.position.set(3.7, 0.08, 1.1);
+  rightRoseWrap.scale.set(1.55, 1.55, 1.55);
+  addPottedPlant(rightRoseWrap, 0, 0, 0);
+  phGroup.add(rightRoseWrap);
 
   // Center: Minimal Light Oak Desk + Personal Voxel Avatar (breathing/typing)
   const phDesk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.68), matLightOak);
