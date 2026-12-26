@@ -2637,6 +2637,12 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     document.querySelectorAll(".fy-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const t = btn.dataset.fyTab;
+        if (t === "board") {
+          closeFiveYear();
+          const vbBtn = document.getElementById("toggleVisionBtn");
+          if (vbBtn) vbBtn.click();
+          return;
+        }
         document.querySelectorAll(".fy-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
         const gP = document.getElementById("fyGoalsPanel");
         const bP = document.getElementById("fyBoardPanel");
