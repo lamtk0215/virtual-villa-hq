@@ -669,18 +669,18 @@ export function createVilla3D(container, callbacks = {}) {
       vBox(rightArm, 0.14, 0.36, 0.14, "#b71c1c", 0.04, -0.14, 0);
     } else if (id === "tax") {
       // 07 預留空間 — 沉睡小貓: curled up cute small cat sleeping on a rug/cushion (closed eyes)
-      vBox(root, 0.92, 0.06, 0.72, "#d8cbb8", 0, 0.03, 0.08); // soft cushion/rug
-      vBox(root, 0.76, 0.05, 0.56, "#e8dfd1", 0, 0.07, 0.08);
-      // Curled sleeping cat body
-      vBox(root, 0.46, 0.24, 0.34, "#f0ebe1", -0.04, 0.2, 0.06);
-      vBox(root, 0.32, 0.22, 0.28, "#f5f1e8", 0.18, 0.2, 0.16); // sleeping head
-      vBox(root, 0.09, 0.1, 0.06, "#d9b8b0", 0.1, 0.34, 0.14); // ear L
-      vBox(root, 0.09, 0.1, 0.06, "#d9b8b0", 0.26, 0.34, 0.14); // ear R
+      vBox(root, 1.05, 0.08, 0.82, "#d8cbb8", 0, 0.04, 0.52); // soft cushion/rug in front
+      vBox(root, 0.88, 0.06, 0.66, "#e8dfd1", 0, 0.09, 0.52);
+      // Curled sleeping cat body (slightly enlarged for clear visibility)
+      vBox(root, 0.58, 0.3, 0.42, "#f0ebe1", -0.05, 0.26, 0.5);
+      vBox(root, 0.4, 0.28, 0.34, "#f5f1e8", 0.22, 0.26, 0.62); // sleeping head
+      vBox(root, 0.11, 0.13, 0.07, "#d9b8b0", 0.12, 0.44, 0.6); // ear L
+      vBox(root, 0.11, 0.13, 0.07, "#d9b8b0", 0.32, 0.44, 0.6); // ear R
       // Closed eyes
-      vBox(root, 0.08, 0.025, 0.03, "#4a433c", 0.12, 0.21, 0.3);
-      vBox(root, 0.08, 0.025, 0.03, "#4a433c", 0.24, 0.21, 0.3);
+      vBox(root, 0.1, 0.03, 0.03, "#4a433c", 0.15, 0.27, 0.8);
+      vBox(root, 0.1, 0.03, 0.03, "#4a433c", 0.3, 0.27, 0.8);
       // Curled tail
-      vBox(tail, 0.36, 0.1, 0.12, "#d9d2c5", -0.08, -0.14, 0.4);
+      vBox(tail, 0.44, 0.12, 0.14, "#d9d2c5", -0.1, -0.1, 0.86);
       head.visible = false;
       leftArm.visible = false;
       rightArm.visible = false;
@@ -781,13 +781,16 @@ export function createVilla3D(container, callbacks = {}) {
 
   // ── 9 Distinct Furnished Offices ──
   const ZONES = [
-    { id: "ai-lab", pos: [-3.8, 7.02, -0.5], kind: "ai", body: "#f0f4f8", accent: "#4cc9f0" },
-    { id: "articulation", pos: [0.3, 7.02, -0.7], kind: "study", body: "#9a7d5e", accent: "#e5c891" },
+    // Top Floor (01–03)
+    { id: "articulation", pos: [-3.8, 7.02, -0.5], kind: "study", body: "#9a7d5e", accent: "#e5c891" },
+    { id: "ai-lab", pos: [0.3, 7.02, -0.7], kind: "ai", body: "#f0f4f8", accent: "#4cc9f0" },
     { id: "philosophy", pos: [4.1, 7.02, -0.5], kind: "zen", body: "#df8547", accent: "#f2c179" },
-    { id: "trading", pos: [-4.4, 3.76, -0.4], kind: "trading", body: "#8c6245", accent: "#3bd18b" },
-    { id: "tax", pos: [-0.3, 3.76, -0.6], kind: "study", body: "#cfd8e3", accent: "#6d9bc4" },
+    // Middle Floor (04–06)
+    { id: "career-brand", pos: [-4.4, 3.76, -0.4], kind: "studio", body: "#d9944e", accent: "#f2b872" },
+    { id: "trading", pos: [-0.3, 3.76, -0.6], kind: "trading", body: "#8c6245", accent: "#3bd18b" },
     { id: "wealth", pos: [3.8, 3.76, -0.4], kind: "executive", body: "#2f3b4d", accent: "#d8b882" },
-    { id: "career-brand", pos: [-4.6, 0.54, -0.3], kind: "studio", body: "#d9944e", accent: "#f2b872" },
+    // Bottom Floor (07–09)
+    { id: "tax", pos: [-4.6, 0.54, -0.3], kind: "study", body: "#cfd8e3", accent: "#6d9bc4" },
     { id: "australia", pos: [-0.2, 0.54, -0.5], kind: "travel", body: "#c68854", accent: "#8cb07f" },
     { id: "travel-life", pos: [4.0, 0.54, -0.3], kind: "radar", body: "#cc6641", accent: "#e89a6a" }
   ];
