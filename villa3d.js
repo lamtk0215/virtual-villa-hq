@@ -12,7 +12,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 export function createVilla3D(container, callbacks = {}) {
-  const { onSelectRoom, onSelectDog } = callbacks;
+  const { onSelectRoom, onSelectDog, onSelectPenthouse } = callbacks;
 
   const width = Math.max(container.clientWidth, window.innerWidth || 320);
   const height = Math.max(container.clientHeight, window.innerHeight || 560);
@@ -60,8 +60,8 @@ export function createVilla3D(container, callbacks = {}) {
   function getPresetCamera(presetKey) {
     const ps = getPortraitScale();
     const base = {
-      all: { pos: [0, 6.0, 30.5 * ps], target: [0, 4.4, 0] },
-      "all-in": { pos: [0, 5.0, 18.5 * ps], target: [0, 4.6, 0] },
+      all: { pos: [0, 6.8, 33.8 * ps], target: [0, 5.4, 0] },
+      "all-in": { pos: [0, 5.8, 20.5 * ps], target: [0, 5.6, 0] },
       "3/F": { pos: [1.0, 9.8, 12.5 * Math.min(ps, 1.55)], target: [0.3, 7.6, -0.4] },
       "2/F": { pos: [-1.4, 6.4, 12.5 * Math.min(ps, 1.55)], target: [-0.3, 4.4, -0.4] },
       "1/F": { pos: [1.2, 3.0, 12.8 * Math.min(ps, 1.55)], target: [0, 1.3, -0.3] },
@@ -928,6 +928,179 @@ export function createVilla3D(container, callbacks = {}) {
     roomGrowthMap.set(z.id, { tier1, tier2, tier3, dynamicBooks, light: pl, hit, haloMat, count: 0 });
   });
 
+  // ── 3.5F Nordic Curved Glass Penthouse / Conservatory Dome (Personal Command Center) ──
+  const phGroup = new THREE.Group();
+  const phBaseY = roofY + 0.52;
+  phGroup.position.set(0.45, phBaseY, -0.55);
+  scene.add(phGroup);
+
+  const phW = 9.0;
+  const phD = 4.4;
+  const phWallH = 1.25;
+  const phArchR = phD / 2;
+
+  const phFloor = new THREE.Mesh(new THREE.BoxGeometry(phW, 0.08, phD), matLightOak);
+  phFloor.position.set(0, 0.04, 0);
+  phFloor.receiveShadow = true;
+  phGroup.add(phFloor);
+
+  const phBackWall = new THREE.Mesh(
+    new THREE.BoxGeometry(phW - 0.16, phWallH + 0.9, 0.14),
+    new THREE.MeshStandardMaterial({ color: "#ece6dc", roughness: 0.9, metalness: 0.02 })
+  );
+  phBackWall.position.set(0, (phWallH + 0.9) / 2, -phD / 2 + 0.07);
+  phBackWall.receiveShadow = true;
+  phGroup.add(phBackWall);
+
+  const phGlassMat = new THREE.MeshPhysicalMaterial({
+    color: "#dceaf5",
+    transparent: true,
+    opacity: 0.22,
+    roughness: 0.08,
+    metalness: 0.08,
+    depthWrite: false
+  });
+  const phFrameMat = new THREE.MeshStandardMaterial({ color: "#e9e3d8", roughness: 0.45, metalness: 0.12 });
+
+  [-phW / 2, phW / 2].forEach((sx) => {
+    const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.05, phWallH, phD), phGlassMat);
+    sideGlass.position.set(sx, phWallH / 2 + 0.06, 0);
+    phGroup.add(sideGlass);
+    const semiCap = new THREE.Mesh(new THREE.CircleGeometry(phArchR, 28, 0, Math.PI), phGlassMat);
+    semiCap.position.set(sx, phWallH + 0.06, 0);
+    semiCap.rotation.y = sx < 0 ? -Math.PI / 2 : Math.PI / 2;
+    phGroup.add(semiCap);
+  });
+
+  const domeGeo = new THREE.CylinderGeometry(phArchR, phArchR, phW, 28, 1, true, 0, Math.PI);
+  domeGeo.rotateZ(Math.PI / 2);
+  const domeRoof = new THREE.Mesh(domeGeo, phGlassMat);
+  domeRoof.position.set(0, phWallH + 0.06, 0);
+  phGroup.add(domeRoof);
+
+  [-phW / 2, -phW * 0.25, 0, phW * 0.25, phW / 2].forEach((rx) => {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(phArchR, 0.045, 8, 32, Math.PI), phFrameMat);
+    rib.position.set(rx, phWallH + 0.06, 0);
+    rib.rotation.y = Math.PI / 2;
+    phGroup.add(rib);
+  });
+  const ridgeBar = new THREE.Mesh(new THREE.BoxGeometry(phW + 0.1, 0.06, 0.08), phFrameMat);
+  ridgeBar.position.set(0, phWallH + phArchR + 0.06, 0);
+  phGroup.add(ridgeBar);
+  const frontEave = new THREE.Mesh(new THREE.BoxGeometry(phW + 0.1, 0.06, 0.08), phFrameMat);
+  frontEave.position.set(0, phWallH + 0.06, phArchR);
+  phGroup.add(frontEave);
+
+  const phLight = new THREE.PointLight("#ffd89b", 1.8, 11, 1.8);
+  phLight.position.set(0, phWallH + 1.0, 0.3);
+  phGroup.add(phLight);
+  for (let i = -3; i <= 3; i++) {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), matLed2700K);
+    bulb.position.set(i * 1.15, phWallH + phArchR - 0.14, 0.22);
+    phGroup.add(bulb);
+  }
+
+  addPottedPlant(phGroup, -3.7, 0.08, 1.1);
+  addPottedPlant(phGroup, 3.7, 0.08, 1.1);
+
+  // Center: Minimal Light Oak Desk + Personal Voxel Avatar (breathing/typing)
+  const phDesk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.68), matLightOak);
+  phDesk.position.set(0, 0.56, 0.45);
+  phDesk.castShadow = true;
+  phGroup.add(phDesk);
+  [[-0.75, 0.28, -0.25], [0.75, 0.28, -0.25], [-0.75, 0.28, 0.25], [0.75, 0.28, 0.25]].forEach(([lx, ly, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), matDarkMetal);
+    leg.position.set(lx, ly, 0.45 + lz);
+    phGroup.add(leg);
+  });
+
+  const myAvatar = new THREE.Group();
+  myAvatar.position.set(0, 0.08, -0.18);
+  const avTorso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.28), new THREE.MeshStandardMaterial({ color: "#5b7c99", roughness: 0.72 }));
+  avTorso.position.y = 0.58;
+  const avHead = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.36), new THREE.MeshStandardMaterial({ color: "#f3dfd1", roughness: 0.68 }));
+  avHead.position.y = 1.08;
+  const avHair = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.4), new THREE.MeshStandardMaterial({ color: "#3d312a", roughness: 0.8 }));
+  avHair.position.y = 1.26;
+  const avArmL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.12), new THREE.MeshStandardMaterial({ color: "#5b7c99", roughness: 0.72 }));
+  avArmL.position.set(-0.28, 0.62, 0.16);
+  const avArmR = avArmL.clone();
+  avArmR.position.set(0.28, 0.62, 0.16);
+  myAvatar.add(avTorso, avHead, avHair, avArmL, avArmR);
+  phGroup.add(myAvatar);
+
+  function makeMiniCalendarTex() {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 176;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#1e2633";
+    ctx.fillRect(0, 0, 256, 176);
+    ctx.fillStyle = "#d9b06a";
+    ctx.fillRect(0, 0, 256, 30);
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
+    ctx.lineWidth = 2;
+    for (let r = 0; r < 4; r++) {
+      for (let col = 0; col < 7; col++) {
+        ctx.strokeRect(14 + col * 33, 42 + r * 30, 27, 24);
+      }
+    }
+    ctx.fillStyle = "#f87171"; ctx.beginPath(); ctx.arc(60, 84, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(159, 114, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#60a5fa"; ctx.beginPath(); ctx.arc(225, 144, 5, 0, Math.PI * 2); ctx.fill();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  const calFrameMat = new THREE.MeshStandardMaterial({ color: "#f6d598", emissive: "#d9b06a", emissiveIntensity: 0.25, roughness: 0.4 });
+  const calBoardFrame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.22, 0.08), calFrameMat);
+  calBoardFrame.position.set(-2.45, 1.15, -phD / 2 + 0.2);
+  const calBoardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.08), new THREE.MeshBasicMaterial({ map: makeMiniCalendarTex() }));
+  calBoardFace.position.set(-2.45, 1.15, -phD / 2 + 0.25);
+  phGroup.add(calBoardFrame, calBoardFace);
+
+  const vbBoardFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.75, 1.22, 0.08),
+    new THREE.MeshStandardMaterial({ color: "#b6875a", roughness: 0.88, emissive: "#8a5f37", emissiveIntensity: 0.12 })
+  );
+  vbBoardFrame.position.set(2.45, 1.15, -phD / 2 + 0.2);
+  phGroup.add(vbBoardFrame);
+  [
+    { x: 2.0, y: 1.32, c: "#f6e7c8", r: -0.08 },
+    { x: 2.48, y: 1.28, c: "#dbe8f2", r: 0.06 },
+    { x: 2.9, y: 1.3, c: "#e6dff0", r: -0.05 },
+    { x: 2.25, y: 0.92, c: "#dcebd9", r: 0.05 },
+    { x: 2.72, y: 0.9, c: "#f3ddd5", r: -0.04 }
+  ].forEach((p) => {
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.28), new THREE.MeshBasicMaterial({ color: p.c }));
+    card.position.set(p.x, p.y, -phD / 2 + 0.26);
+    card.rotation.z = p.r;
+    phGroup.add(card);
+  });
+
+  function addPhHitbox(x, y, z, w, h, d, target, roomName, roleName, roleTitle) {
+    const hb = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    hb.position.set(x, y, z);
+    hb.userData = {
+      type: "penthouse",
+      target,
+      roomId: `ph-${target}`,
+      floor: "3.5/F",
+      roomName,
+      roleName,
+      roleTitle,
+      noteCount: 0
+    };
+    phGroup.add(hb);
+    interactiveMeshes.push(hb);
+  }
+  addPhHitbox(0, 0.85, -0.05, 1.5, 1.6, 1.2, "avatar", "個人指揮中心", "My Avatar", "今日 Focus & Motto（點擊編輯）");
+  addPhHitbox(-2.45, 1.15, -phD / 2 + 0.35, 1.9, 1.4, 0.6, "calendar", "本週焦點 & 月曆", "Calendar Hotspot", "點擊打開本週重點與月曆");
+  addPhHitbox(2.45, 1.15, -phD / 2 + 0.35, 1.9, 1.4, 0.6, "vision", "5 年目標 & 願景版", "Vision Board", "點擊打開 5 年目標與願景版");
+
   function updateRoomGrowth(countsMap = {}) {
     roomGrowthMap.forEach((info, id) => {
       const n = Number(countsMap[id] || 0);
@@ -1489,7 +1662,9 @@ export function createVilla3D(container, callbacks = {}) {
     const hits = raycaster.intersectObjects(interactiveMeshes, false);
     if (hits.length > 0) {
       const data = hits[0].object.userData;
-      if (data.type === "room" && onSelectRoom) {
+      if (data.type === "penthouse" && onSelectPenthouse) {
+        onSelectPenthouse(data.target);
+      } else if (data.type === "room" && onSelectRoom) {
         focusRoom(data.roomId);
         onSelectRoom(data.roomId);
       } else if (data.type === "dog") {
@@ -1804,6 +1979,14 @@ export function createVilla3D(container, callbacks = {}) {
         }
       }
     });
+
+    // 3.5F Penthouse personal avatar subtle breathing & typing
+    if (myAvatar) {
+      myAvatar.position.y = 0.08 + Math.sin(elapsed * 2.1) * 0.015;
+      avHead.rotation.x = Math.sin(elapsed * 1.4) * 0.04;
+      avArmL.rotation.x = Math.sin(elapsed * 6.5) * 0.08;
+      avArmR.rotation.x = Math.sin(elapsed * 6.5 + 1.8) * 0.08;
+    }
 
     if (targetCamPos && targetLookAt) {
       camera.position.lerp(targetCamPos, 0.07);

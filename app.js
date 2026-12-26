@@ -2425,10 +2425,140 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     window.refreshVillaUnreadBadge();
   }
 
+  /* =========================================================
+     3.5F Penthouse Modals: Focus/Motto, Calendar, 5-Year Goals
+     ========================================================= */
+  function initPenthouseModals() {
+    if (!state.focusMotto || typeof state.focusMotto !== "object") {
+      state.focusMotto = { keyword: "", motto: "" };
+    }
+    if (!Array.isArray(state.fiveYearGoals)) {
+      state.fiveYearGoals = [];
+    }
+
+    const fmModal = document.getElementById("focusMottoModal");
+    const fmBackdrop = document.getElementById("focusMottoBackdrop");
+    const fmClose = document.getElementById("closeFocusMottoBtn");
+    const fmForm = document.getElementById("focusMottoForm");
+    const fmKey = document.getElementById("fmKeywordInput");
+    const fmText = document.getElementById("fmMottoInput");
+
+    const openFocusMotto = () => {
+      if (!fmModal) return;
+      if (fmKey) fmKey.value = state.focusMotto.keyword || "";
+      if (fmText) fmText.value = state.focusMotto.motto || "";
+      if (fmBackdrop) fmBackdrop.hidden = false;
+      fmModal.hidden = false;
+    };
+    const closeFocusMotto = () => {
+      if (fmBackdrop) fmBackdrop.hidden = true;
+      if (fmModal) fmModal.hidden = true;
+    };
+    if (fmClose) fmClose.addEventListener("click", closeFocusMotto);
+    if (fmBackdrop) fmBackdrop.addEventListener("click", closeFocusMotto);
+    if (fmForm) fmForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.focusMotto = {
+        keyword: fmKey ? fmKey.value.trim() : "",
+        motto: fmText ? fmText.value.trim() : ""
+      };
+      saveState();
+      closeFocusMotto();
+      showToast("已儲存今日 Focus & Motto");
+    });
+
+    const fyModal = document.getElementById("fiveYearModal");
+    const fyBackdrop = document.getElementById("fiveYearBackdrop");
+    const fyClose = document.getElementById("closeFiveYearBtn");
+    const fyList = document.getElementById("fyGoalsList");
+    const fyForm = document.getElementById("fyAddForm");
+    const fyOpenBoard = document.getElementById("fyOpenCorkboardBtn");
+
+    const renderFiveYear = () => {
+      if (!fyList) return;
+      if (state.fiveYearGoals.length === 0) {
+        fyList.innerHTML = `<div class="empty-files">尚未新增任何 5 年目標。</div>`;
+        return;
+      }
+      fyList.innerHTML = state.fiveYearGoals.map((g, i) => `
+        <div class="wg-goal-row">
+          <div class="wg-goal-top">
+            <span class="wg-goal-num">${i + 1}.</span>
+            <strong style="flex:1;font-size:13px;color:#f8fafc;">${escapeHtml(g.title)}</strong>
+            <button type="button" class="icon-btn fy-del-btn" data-fy-del="${i}" aria-label="刪除" style="width:26px;height:26px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          ${g.note ? `<small style="padding-left:24px;color:rgba(255,255,255,0.68);font-size:11.5px;">${escapeHtml(g.note)}</small>` : ""}
+        </div>
+      `).join("");
+      fyList.querySelectorAll(".fy-del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fiveYearGoals.splice(Number(btn.dataset.fyDel), 1);
+          saveState();
+          renderFiveYear();
+        });
+      });
+    };
+
+    const openFiveYear = () => {
+      if (!fyModal) return;
+      renderFiveYear();
+      if (fyBackdrop) fyBackdrop.hidden = false;
+      fyModal.hidden = false;
+    };
+    const closeFiveYear = () => {
+      if (fyBackdrop) fyBackdrop.hidden = true;
+      if (fyModal) fyModal.hidden = true;
+    };
+    if (fyClose) fyClose.addEventListener("click", closeFiveYear);
+    if (fyBackdrop) fyBackdrop.addEventListener("click", closeFiveYear);
+    if (fyForm) fyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = document.getElementById("fyGoalTitleInput").value.trim();
+      const n = document.getElementById("fyGoalNoteInput").value.trim();
+      if (!t) return;
+      state.fiveYearGoals.push({ id: `fy-${Date.now()}`, title: t, note: n });
+      saveState();
+      document.getElementById("fyGoalTitleInput").value = "";
+      document.getElementById("fyGoalNoteInput").value = "";
+      renderFiveYear();
+      showToast("已新增 5 年目標");
+    });
+    if (fyOpenBoard) fyOpenBoard.addEventListener("click", () => {
+      closeFiveYear();
+      const vbBtn = document.getElementById("toggleVisionBtn");
+      if (vbBtn) vbBtn.click();
+    });
+
+    document.querySelectorAll(".fy-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.fyTab;
+        document.querySelectorAll(".fy-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        const gP = document.getElementById("fyGoalsPanel");
+        const bP = document.getElementById("fyBoardPanel");
+        if (gP) gP.hidden = t !== "goals";
+        if (bP) bP.hidden = t !== "board";
+      });
+    });
+
+    window.openPenthouseTarget = (target) => {
+      if (target === "avatar") {
+        openFocusMotto();
+      } else if (target === "calendar") {
+        const calBtn = document.getElementById("toggleCalendarBtn");
+        if (calBtn) calBtn.click();
+      } else if (target === "vision") {
+        openFiveYear();
+      }
+    };
+  }
+
   wireEvents();
   initVisionBoard();
   initDailyUnread();
   initCalendarV3AndGoals();
+  initPenthouseModals();
 
   window.openVillaRoom = openDrawer;
   window.showVillaToast = showToast;

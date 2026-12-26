@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226r" />
+  <link rel="stylesheet" href="styles.css?v=20261226s" />
   <script type="importmap">
     {
       "imports": {
@@ -572,12 +572,63 @@
     </div>
   </div>
 
+  <!-- 3.5F Penthouse: Today's Focus & Motto Modal -->
+  <div class="modal-backdrop" id="focusMottoBackdrop" hidden></div>
+  <div class="modal-dialog focus-motto-modal" id="focusMottoModal" role="dialog" aria-modal="true" aria-labelledby="focusMottoTitle" hidden>
+    <div class="modal-header cal-sticky-header">
+      <h3 id="focusMottoTitle">今日 Focus &amp; Motto</h3>
+      <button type="button" class="icon-btn cal-close-btn" id="closeFocusMottoBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="focusMottoForm" class="modal-body">
+      <div class="form-row">
+        <label for="fmKeywordInput">本週核心關鍵字</label>
+        <input type="text" id="fmKeywordInput" placeholder="例如：專注、簡潔、持續輸出" />
+      </div>
+      <div class="form-row">
+        <label for="fmMottoInput">個人提醒 / Motto</label>
+        <textarea id="fmMottoInput" rows="3" placeholder="寫給自己的一句提醒..."></textarea>
+      </div>
+      <button type="submit" class="primary-btn" style="width:100%;">儲存至本機</button>
+    </form>
+  </div>
+
+  <!-- 3.5F Penthouse: 5-Year Goals & Final Vision Board Modal -->
+  <div class="modal-backdrop" id="fiveYearBackdrop" hidden></div>
+  <div class="modal-dialog five-year-modal" id="fiveYearModal" role="dialog" aria-modal="true" aria-labelledby="fiveYearTitle" hidden>
+    <div class="modal-header cal-sticky-header">
+      <h3 id="fiveYearTitle">5 年目標 &amp; 最終願景版</h3>
+      <button type="button" class="icon-btn cal-close-btn" id="closeFiveYearBtn" aria-label="關閉視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="cal-main-tabs" role="tablist">
+      <button type="button" class="fy-tab-btn active" data-fy-tab="goals">5 年目標</button>
+      <button type="button" class="fy-tab-btn" data-fy-tab="board">最終願景版</button>
+    </div>
+    <div class="modal-body cal-scroll-body">
+      <div id="fyGoalsPanel">
+        <div class="wg-goals-list" id="fyGoalsList"></div>
+        <form id="fyAddForm" class="cal-add-form" style="margin-top:12px;">
+          <input type="text" id="fyGoalTitleInput" required placeholder="新增 5 年目標..." />
+          <input type="text" id="fyGoalNoteInput" placeholder="進度備註（選填）" />
+          <button type="submit" class="primary-btn" style="width:100%;">新增目標</button>
+        </form>
+      </div>
+      <div id="fyBoardPanel" hidden style="text-align:center;padding:24px 8px;">
+        <p style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:14px;">所有圖片與文字信念卡均只存於瀏覽器本地 IndexedDB，預設空白範本。</p>
+        <button type="button" class="primary-btn" id="fyOpenCorkboardBtn">打開水松木板願景版</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226q"></script>
+  <script type="module" src="app.js?v=20261226s"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261226h";
+    import { createVilla3D } from "./villa3d.js?v=20261226s";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
@@ -592,6 +643,9 @@
       },
       onSelectDog: (dogKey) => {
         if (window.showVillaToast) window.showVillaToast(dogToastMap[dogKey] || "汪！");
+      },
+      onSelectPenthouse: (target) => {
+        if (window.openPenthouseTarget) window.openPenthouseTarget(target);
       }
     });
     window.villa3d = villa3d;

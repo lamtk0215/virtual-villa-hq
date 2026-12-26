@@ -4084,3 +4084,41 @@ canvas,
   -webkit-overflow-scrolling: touch !important;
   padding-bottom: 100px !important;
 }
+
+/* =========================================================
+   3.5F Penthouse Modals (Focus & Motto / 5-Year Goals)
+   ========================================================= */
+.focus-motto-modal {
+  max-width: 420px;
+  width: min(92vw, 420px);
+}
+
+.five-year-modal {
+  max-width: 480px;
+  width: min(94vw, 480px);
+  max-height: 85dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.five-year-modal[hidden],
+.focus-motto-modal[hidden] {
+  display: none !important;
+}
+
+.fy-tab-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.fy-tab-btn.active {
+  background: rgba(246, 213, 152, 0.26);
+  color: #fff;
+}
