@@ -229,20 +229,20 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
      Room Definitions & Starter Seed Data
      ========================================================= */
   const FLOORS_META = [
-    { level: "3/F", subtitle: "思考・策略" },
-    { level: "2/F", subtitle: "投資・財富" },
-    { level: "1/F", subtitle: "事業・生活" }
+    { level: "01–03", subtitle: "思考・策略" },
+    { level: "04–06", subtitle: "投資・財富" },
+    { level: "07–09", subtitle: "事業・生活" }
   ];
 
   const DEFAULT_ROOMS = [
     {
       id: "ai-lab",
-      floor: "3/F",
-      code: "AI Lab",
-      name: "AI 工具",
-      expertName: "小智機械人",
+      floor: "02",
+      code: "02 | AI 工具實驗室",
+      name: "AI 工具實驗室",
+      expertName: "飛行員",
       svgKey: "robot",
-      greeting: "連線穩定。隨時為你整理 Agent Skills、開源工具與自動化開發藍圖。",
+      greeting: "連線穩定。戴好飛行帽，隨時為你整理 AI 工具與自動化藍圖。",
       specialties: ["Agent Skills", "GitHub 開源工具", "google-gemini/demolab", "自動化開發"],
       files: [
         {
@@ -285,34 +285,34 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     },
     {
       id: "articulation",
-      floor: "3/F",
-      code: "01 | Articulation",
-      name: "表達學院",
-      expertName: "博士貓頭鷹",
+      floor: "01",
+      code: "01 | 自我進修學院",
+      name: "自我進修學院",
+      expertName: "地理學家",
       svgKey: "owl",
-      greeting: "清晰的結構勝過華麗的辭藻。今天想打磨哪一段簡報或論述？",
+      greeting: "清晰的結構勝過華麗的辭藻。今天想翻閱哪一本百科全書？",
       specialties: ["演講表達", "溝通結構", "寫作框架", "說服力訓練"],
       files: []
     },
     {
       id: "philosophy",
-      floor: "3/F",
-      code: "03 | Philosophy",
-      name: "思想實驗室",
-      expertName: "禪意小狐狸",
+      floor: "03",
+      code: "03 | 靈感與思維",
+      name: "靈感與思維",
+      expertName: "小狐狸",
       svgKey: "fox",
-      greeting: "先喝一口熱茶。在雜訊之中，我們專注於長期不變的第一性原理。",
+      greeting: "用心才能看清本質。在雜訊之中，我們專注於長期不變的第一性原理。",
       specialties: ["哲學閱讀", "思維模型", "決策日誌", "閱讀清單"],
       files: []
     },
     {
       id: "trading",
-      floor: "2/F",
-      code: "04 | Markets",
-      name: "市場訓練場",
-      expertName: "交易員小熊",
+      floor: "05",
+      code: "05 | 投資教練・市場訓練場",
+      name: "投資教練・市場訓練場",
+      expertName: "國王",
       svgKey: "bear",
-      greeting: "市場永遠是對的，但執行紀律掌握在我們手中。雙螢幕圖表已就緒。",
+      greeting: "市場永遠是對的，但執行紀律與規則掌握在我們手中。",
       specialties: ["Wyckoff & Weinstein", "關鍵買賣點 / HK90s", "黃金 XAU/USD", "vectorbt / DuckDB"],
       files: [
         {
@@ -337,34 +337,34 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     },
     {
       id: "tax",
-      floor: "2/F",
-      code: "02 | Tax Lab",
-      name: "稅務軍師",
-      expertName: "軍師貓咪",
+      floor: "07",
+      code: "07 | 預留空間",
+      name: "預留空間",
+      expertName: "沉睡小貓",
       svgKey: "cat",
-      greeting: "每一項跨境安排都需要精準對位。Pillar Two 與合規檢核表隨時待命。",
+      greeting: "這是一間安靜的預留空間，留待你日後自由命名與自訂。",
       specialties: ["跨國稅務營運", "BEPS Pillar Two", "全球法遵合規", "Tax Tech 自動化"],
       files: []
     },
     {
       id: "wealth",
-      floor: "2/F",
-      code: "08 | Wealth HQ",
-      name: "財富總部",
-      expertName: "管家企鵝",
+      floor: "06",
+      code: "06 | 財富總部・資產配置",
+      name: "財富總部・資產配置",
+      expertName: "商人",
       svgKey: "penguin",
-      greeting: "歡迎查閱資產總帳本。穩健的現金流與風險控管，是所有自由的底氣。",
+      greeting: "歡迎查閱星星資產總帳本。穩健的現金流與風險控管，是所有自由的底氣。",
       specialties: ["個人資產配置", "現金流管理", "Wealth Command Centre", "風險控管"],
       files: []
     },
     {
       id: "career-brand",
-      floor: "1/F",
-      code: "07 + 10 | Brand",
-      name: "職涯經紀人與個人品牌",
-      expertName: "經紀人柴犬",
+      floor: "04",
+      code: "04 | 個人職涯 Studio",
+      name: "個人職涯 Studio",
+      expertName: "點燈人",
       svgKey: "shiba",
-      greeting: "你的專案與實戰成果，就是最強的個人品牌名片。",
+      greeting: "守住每一盞燈，你的專案與實戰成果就是最強的個人品牌名片。",
       specialties: ["職涯規劃", "5 大全端 PWA 作品集", "個人品牌定位", "演講與專案成果"],
       files: [
         {
@@ -380,23 +380,23 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     },
     {
       id: "australia",
-      floor: "1/F",
-      code: "06 | Australia",
-      name: "澳洲基地",
-      expertName: "墨爾本袋鼠",
+      floor: "08",
+      code: "08 | 旅遊與世界探索",
+      name: "旅遊與世界探索",
+      expertName: "旅行者小王子",
       svgKey: "kangaroo",
-      greeting: "墨爾本的天氣今天很舒服。隨時可以查看社區比較與移居清單。",
+      greeting: "準備好望遠鏡與行李箱，隨時可以出發探索下一個世界角落。",
       specialties: ["澳洲移居規劃", "墨爾本社區研究", "生活成本比較", "跨境調職準備"],
       files: []
     },
     {
       id: "travel-life",
-      floor: "1/F",
-      code: "05 & 09 | Radar",
-      name: "探險與生活雷達",
-      expertName: "探險家小熊貓",
+      floor: "09",
+      code: "09 | 資訊雷達站",
+      name: "資訊雷達站",
+      expertName: "天文學家",
       svgKey: "redpanda",
-      greeting: "底片相機充好電了。今天想探索新餐廳、抵買情報，還是週末去處？",
+      greeting: "望遠鏡已對準星空。今天想探索哪一項新情報或生活發現？",
       specialties: ["旅行行程與評級", "食好西地圖", "抵買情報局", "週末去邊度"],
       files: []
     }
@@ -405,8 +405,21 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
   /* =========================================================
      State Management (localStorage via services/storage.js)
      ========================================================= */
+  const OLD_EXPERT_NAMES = new Set([
+    "小智機械人", "博士貓頭鷹", "禪意小狐狸", "交易員小熊",
+    "軍師貓咪", "管家企鵝", "經紀人柴犬", "墨爾本袋鼠", "探險家小熊貓"
+  ]);
+
   function hydrateState(parsed) {
     parsed.rooms.forEach((r) => {
+      const def = DEFAULT_ROOMS.find((d) => d.id === r.id);
+      if (def && (OLD_EXPERT_NAMES.has(r.expertName) || /^[123]\/F$/.test(r.floor || ""))) {
+        r.floor = def.floor;
+        r.code = def.code;
+        r.name = def.name;
+        r.expertName = def.expertName;
+        r.greeting = def.greeting;
+      }
       if (!Array.isArray(r.books) || r.books.length === 0) {
         const bp = getDefaultBooksForRoom(r.id);
         if (bp.length > 0) r.books = bp;
