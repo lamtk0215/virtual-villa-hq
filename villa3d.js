@@ -1038,16 +1038,6 @@ export function createVilla3D(container, callbacks = {}) {
   addPottedPlant(phGroup, -3.7, 0.08, 1.1);
   addPottedPlant(phGroup, 3.7, 0.08, 1.1);
 
-  // Prominent large Hero Glass-Cloche Red Rose on the rooftop terrace (3x larger for clear visibility!)
-  const heroRoseWrap = new THREE.Group();
-  heroRoseWrap.position.set(5.9, 0.0, 1.45);
-  heroRoseWrap.scale.set(6.75, 6.75, 6.75);
-  addPottedPlant(heroRoseWrap, 0, 0, 0);
-  const heroRoseGlow = new THREE.PointLight("#ff9aa2", 1.2, 8.5, 1.8);
-  heroRoseGlow.position.set(0, 0.45, 0.1);
-  heroRoseWrap.add(heroRoseGlow);
-  phGroup.add(heroRoseWrap);
-
   // Center: Minimal Light Oak Desk + Personal Voxel Avatar (breathing/typing)
   const phDesk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 0.68), matLightOak);
   phDesk.position.set(0, 0.56, 0.45);
