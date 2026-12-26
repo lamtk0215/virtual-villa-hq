@@ -2474,32 +2474,92 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     const fyForm = document.getElementById("fyAddForm");
     const fyOpenBoard = document.getElementById("fyOpenCorkboardBtn");
 
-    const renderFiveYear = () => {
-      if (!fyList) return;
-      if (state.fiveYearGoals.length === 0) {
-        fyList.innerHTML = `<div class="empty-files">尚未新增任何 5 年目標。</div>`;
-        return;
+    // 5×5 Bingo Grid (25 editable cells persisted in localStorage)
+    if (!Array.isArray(state.bingoGrid) || state.bingoGrid.length !== 25) {
+      state.bingoGrid = Array.from({ length: 25 }, () => ({ text: "", done: false }));
+    }
+    let bingoMode = "check"; // 'check' | 'edit'
+    const bingoGridEl = document.getElementById("bingoGrid");
+    const bingoStatsEl = document.getElementById("bingoStatsText");
+
+    const countBingoLines = (cells) => {
+      let lines = 0;
+      for (let r = 0; r < 5; r++) {
+        if ([0, 1, 2, 3, 4].every((c) => cells[r * 5 + c].done)) lines++;
       }
-      fyList.innerHTML = state.fiveYearGoals.map((g, i) => `
-        <div class="wg-goal-row">
-          <div class="wg-goal-top">
-            <span class="wg-goal-num">${i + 1}.</span>
-            <strong style="flex:1;font-size:13px;color:#f8fafc;">${escapeHtml(g.title)}</strong>
-            <button type="button" class="icon-btn fy-del-btn" data-fy-del="${i}" aria-label="刪除" style="width:26px;height:26px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-          ${g.note ? `<small style="padding-left:24px;color:rgba(255,255,255,0.68);font-size:11.5px;">${escapeHtml(g.note)}</small>` : ""}
-        </div>
-      `).join("");
-      fyList.querySelectorAll(".fy-del-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.fiveYearGoals.splice(Number(btn.dataset.fyDel), 1);
-          saveState();
-          renderFiveYear();
+      for (let c = 0; c < 5; c++) {
+        if ([0, 1, 2, 3, 4].every((r) => cells[r * 5 + c].done)) lines++;
+      }
+      if ([0, 6, 12, 18, 24].every((i) => cells[i].done)) lines++;
+      if ([4, 8, 12, 16, 20].every((i) => cells[i].done)) lines++;
+      return lines;
+    };
+
+    const renderFiveYear = () => {
+      if (!bingoGridEl) return;
+      const doneCount = state.bingoGrid.filter((g) => g.done).length;
+      const lineCount = countBingoLines(state.bingoGrid);
+      if (bingoStatsEl) {
+        bingoStatsEl.textContent = `已完成 ${doneCount} / 25 格 · Bingo ${lineCount} 條`;
+      }
+      bingoGridEl.innerHTML = "";
+      state.bingoGrid.forEach((cell, i) => {
+        const el = document.createElement("div");
+        el.className = "bingo-cell" + (cell.done ? " is-done" : "");
+        const label = document.createElement("span");
+        label.className = "bingo-cell-text";
+        label.textContent = cell.text || `${i + 1}`;
+        if (!cell.text) label.classList.add("is-empty");
+        el.appendChild(label);
+
+        if (cell.done) {
+          const ring = document.createElement("span");
+          ring.className = "bingo-circle-mark";
+          ring.setAttribute("aria-hidden", "true");
+          el.appendChild(ring);
+        }
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "bingo-edit-btn";
+        editBtn.title = "編輯文字";
+        editBtn.setAttribute("aria-label", `編輯第 ${i + 1} 格`);
+        editBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const next = window.prompt(`編輯第 ${i + 1} 格目標（留空代表清除）：`, cell.text || "");
+          if (next !== null) {
+            cell.text = next.trim();
+            saveState();
+            renderFiveYear();
+          }
         });
+        el.appendChild(editBtn);
+
+        el.addEventListener("click", () => {
+          if (bingoMode === "edit") {
+            const next = window.prompt(`編輯第 ${i + 1} 格目標（留空代表清除）：`, cell.text || "");
+            if (next !== null) {
+              cell.text = next.trim();
+              saveState();
+              renderFiveYear();
+            }
+          } else {
+            cell.done = !cell.done;
+            saveState();
+            renderFiveYear();
+          }
+        });
+        bingoGridEl.appendChild(el);
       });
     };
+
+    document.querySelectorAll(".bingo-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bingoMode = btn.dataset.bingoMode || "check";
+        document.querySelectorAll(".bingo-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
 
     const openFiveYear = () => {
       if (!fyModal) return;
@@ -2513,18 +2573,6 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     };
     if (fyClose) fyClose.addEventListener("click", closeFiveYear);
     if (fyBackdrop) fyBackdrop.addEventListener("click", closeFiveYear);
-    if (fyForm) fyForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const t = document.getElementById("fyGoalTitleInput").value.trim();
-      const n = document.getElementById("fyGoalNoteInput").value.trim();
-      if (!t) return;
-      state.fiveYearGoals.push({ id: `fy-${Date.now()}`, title: t, note: n });
-      saveState();
-      document.getElementById("fyGoalTitleInput").value = "";
-      document.getElementById("fyGoalNoteInput").value = "";
-      renderFiveYear();
-      showToast("已新增 5 年目標");
-    });
     if (fyOpenBoard) fyOpenBoard.addEventListener("click", () => {
       closeFiveYear();
       const vbBtn = document.getElementById("toggleVisionBtn");

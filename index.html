@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226s" />
+  <link rel="stylesheet" href="styles.css?v=20261226t" />
   <script type="importmap">
     {
       "imports": {
@@ -594,27 +594,29 @@
     </form>
   </div>
 
-  <!-- 3.5F Penthouse: 5-Year Goals & Final Vision Board Modal -->
+  <!-- 3.5F Penthouse: Bingo & 最終願景版 Modal -->
   <div class="modal-backdrop" id="fiveYearBackdrop" hidden></div>
   <div class="modal-dialog five-year-modal" id="fiveYearModal" role="dialog" aria-modal="true" aria-labelledby="fiveYearTitle" hidden>
     <div class="modal-header cal-sticky-header">
-      <h3 id="fiveYearTitle">5 年目標 &amp; 最終願景版</h3>
+      <h3 id="fiveYearTitle">Bingo &amp; 最終願景版</h3>
       <button type="button" class="icon-btn cal-close-btn" id="closeFiveYearBtn" aria-label="關閉視窗">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div class="cal-main-tabs" role="tablist">
-      <button type="button" class="fy-tab-btn active" data-fy-tab="goals">5 年目標</button>
+      <button type="button" class="fy-tab-btn active" data-fy-tab="goals">5×5 Bingo</button>
       <button type="button" class="fy-tab-btn" data-fy-tab="board">最終願景版</button>
     </div>
     <div class="modal-body cal-scroll-body">
       <div id="fyGoalsPanel">
-        <div class="wg-goals-list" id="fyGoalsList"></div>
-        <form id="fyAddForm" class="cal-add-form" style="margin-top:12px;">
-          <input type="text" id="fyGoalTitleInput" required placeholder="新增 5 年目標..." />
-          <input type="text" id="fyGoalNoteInput" placeholder="進度備註（選填）" />
-          <button type="submit" class="primary-btn" style="width:100%;">新增目標</button>
-        </form>
+        <div class="bingo-top-bar">
+          <div class="bingo-stats" id="bingoStatsText">已完成 0 / 25 格 · Bingo 0 條</div>
+          <div class="bingo-mode-toggle" role="group" aria-label="操作模式">
+            <button type="button" class="bingo-mode-btn active" data-bingo-mode="check">點擊圈起</button>
+            <button type="button" class="bingo-mode-btn" data-bingo-mode="edit">編輯文字</button>
+          </div>
+        </div>
+        <div class="bingo-grid" id="bingoGrid" aria-label="5×5 Bingo 目標網格"></div>
       </div>
       <div id="fyBoardPanel" hidden style="text-align:center;padding:24px 8px;">
         <p style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:14px;">所有圖片與文字信念卡均只存於瀏覽器本地 IndexedDB，預設空白範本。</p>
@@ -626,9 +628,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226s"></script>
+  <script type="module" src="app.js?v=20261226t"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261226s";
+    import { createVilla3D } from "./villa3d.js?v=20261226t";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {

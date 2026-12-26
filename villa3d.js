@@ -1052,25 +1052,27 @@ export function createVilla3D(container, callbacks = {}) {
     return tex;
   }
 
+  // Right (-Z back wall): Glowing Calendar Hotspot (x = +2.45)
   const calFrameMat = new THREE.MeshStandardMaterial({ color: "#f6d598", emissive: "#d9b06a", emissiveIntensity: 0.25, roughness: 0.4 });
   const calBoardFrame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.22, 0.08), calFrameMat);
-  calBoardFrame.position.set(-2.45, 1.15, -phD / 2 + 0.2);
+  calBoardFrame.position.set(2.45, 1.15, -phD / 2 + 0.2);
   const calBoardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.08), new THREE.MeshBasicMaterial({ map: makeMiniCalendarTex() }));
-  calBoardFace.position.set(-2.45, 1.15, -phD / 2 + 0.25);
+  calBoardFace.position.set(2.45, 1.15, -phD / 2 + 0.25);
   phGroup.add(calBoardFrame, calBoardFace);
 
+  // Left (-Z back wall): Corkboard Vision Board Hotspot (x = -2.45)
   const vbBoardFrame = new THREE.Mesh(
     new THREE.BoxGeometry(1.75, 1.22, 0.08),
     new THREE.MeshStandardMaterial({ color: "#b6875a", roughness: 0.88, emissive: "#8a5f37", emissiveIntensity: 0.12 })
   );
-  vbBoardFrame.position.set(2.45, 1.15, -phD / 2 + 0.2);
+  vbBoardFrame.position.set(-2.45, 1.15, -phD / 2 + 0.2);
   phGroup.add(vbBoardFrame);
   [
-    { x: 2.0, y: 1.32, c: "#f6e7c8", r: -0.08 },
-    { x: 2.48, y: 1.28, c: "#dbe8f2", r: 0.06 },
-    { x: 2.9, y: 1.3, c: "#e6dff0", r: -0.05 },
-    { x: 2.25, y: 0.92, c: "#dcebd9", r: 0.05 },
-    { x: 2.72, y: 0.9, c: "#f3ddd5", r: -0.04 }
+    { x: -2.9, y: 1.32, c: "#f6e7c8", r: -0.08 },
+    { x: -2.42, y: 1.28, c: "#dbe8f2", r: 0.06 },
+    { x: -2.0, y: 1.3, c: "#e6dff0", r: -0.05 },
+    { x: -2.65, y: 0.92, c: "#dcebd9", r: 0.05 },
+    { x: -2.18, y: 0.9, c: "#f3ddd5", r: -0.04 }
   ].forEach((p) => {
     const card = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.28), new THREE.MeshBasicMaterial({ color: p.c }));
     card.position.set(p.x, p.y, -phD / 2 + 0.26);
@@ -1098,8 +1100,8 @@ export function createVilla3D(container, callbacks = {}) {
     interactiveMeshes.push(hb);
   }
   addPhHitbox(0, 0.85, -0.05, 1.5, 1.6, 1.2, "avatar", "個人指揮中心", "My Avatar", "今日 Focus & Motto（點擊編輯）");
-  addPhHitbox(-2.45, 1.15, -phD / 2 + 0.35, 1.9, 1.4, 0.6, "calendar", "本週焦點 & 月曆", "Calendar Hotspot", "點擊打開本週重點與月曆");
-  addPhHitbox(2.45, 1.15, -phD / 2 + 0.35, 1.9, 1.4, 0.6, "vision", "5 年目標 & 願景版", "Vision Board", "點擊打開 5 年目標與願景版");
+  addPhHitbox(-2.45, 1.15, -phD / 2 + 0.35, 1.9, 1.4, 0.6, "vision", "Bingo & 最終願景版", "Vision Board", "點擊打開 5×5 Bingo 與願景版");
+  addPhHitbox(2.45, 1.15, -phD / 2 + 0.35, 1.9, 1.4, 0.6, "calendar", "本週焦點 & 月曆", "Calendar Hotspot", "點擊打開本週重點與月曆");
 
   function updateRoomGrowth(countsMap = {}) {
     roomGrowthMap.forEach((info, id) => {
