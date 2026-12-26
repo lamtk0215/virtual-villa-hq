@@ -1038,12 +1038,12 @@ export function createVilla3D(container, callbacks = {}) {
   addPottedPlant(phGroup, -3.7, 0.08, 1.1);
   addPottedPlant(phGroup, 3.7, 0.08, 1.1);
 
-  // Prominent large Hero Glass-Cloche Red Rose on the rooftop terrace (easy to tap!)
+  // Prominent large Hero Glass-Cloche Red Rose on the rooftop terrace (3x larger for clear visibility!)
   const heroRoseWrap = new THREE.Group();
-  heroRoseWrap.position.set(5.45, 0.0, 1.65);
-  heroRoseWrap.scale.set(2.25, 2.25, 2.25);
+  heroRoseWrap.position.set(5.9, 0.0, 1.45);
+  heroRoseWrap.scale.set(6.75, 6.75, 6.75);
   addPottedPlant(heroRoseWrap, 0, 0, 0);
-  const heroRoseGlow = new THREE.PointLight("#ff9aa2", 0.9, 5.5, 2);
+  const heroRoseGlow = new THREE.PointLight("#ff9aa2", 1.2, 8.5, 1.8);
   heroRoseGlow.position.set(0, 0.45, 0.1);
   heroRoseWrap.add(heroRoseGlow);
   phGroup.add(heroRoseWrap);
