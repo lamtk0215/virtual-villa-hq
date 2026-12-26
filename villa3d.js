@@ -568,12 +568,14 @@ export function createVilla3D(container, callbacks = {}) {
 
     const head = new THREE.Group();
     head.position.set(0, 0.74, 0);
+    head.scale.setScalar(1.1);
     const leftArm = new THREE.Group();
     leftArm.position.set(-0.34, 0.62, 0);
     const rightArm = new THREE.Group();
     rightArm.position.set(0.34, 0.62, 0);
     const tail = new THREE.Group();
     tail.position.set(0, 0.34, -0.22);
+    root.scale.setScalar(1.18);
     root.add(head, leftArm, rightArm, tail);
 
     if (id === "ai-lab") {
@@ -702,6 +704,15 @@ export function createVilla3D(container, callbacks = {}) {
       vBox(root, 0.14, 0.06, 0.14, "#f0c850", 0.52, 0.09, 0.18, { metalness: 0.6, roughness: 0.25 });
       vBox(root, 0.14, 0.06, 0.14, "#e6b83a", 0.52, 0.15, 0.18, { metalness: 0.6, roughness: 0.25 });
       vBox(root, 0.24, 0.06, 0.18, "#3e2e22", -0.5, 0.03, 0.16); // ledger
+      // Tiny glowing stars on the back wall behind him for counting
+      const starCoords = [
+        [-0.95, 1.55], [-0.55, 1.85], [-0.2, 1.65], [0.22, 1.9], [0.6, 1.7], [0.95, 1.5],
+        [-0.78, 1.28], [-0.36, 1.42], [0.05, 1.32], [0.45, 1.46], [0.82, 1.22],
+        [-0.12, 2.02], [0.48, 2.05], [-0.62, 2.06]
+      ];
+      starCoords.forEach(([sx, sy]) => {
+        vBox(root, 0.06, 0.06, 0.04, "#ffe066", sx, sy, -1.05, { emissive: "#ffd43b", ei: 1.4 });
+      });
     } else if (id === "career-brand") {
       // 04 個人職涯 Studio — 點燈人: dark cap, dark blue/grey uniform, glowing golden street lamp
       vBox(root, 0.48, 0.56, 0.34, "#2f3d52", 0, 0.42, 0); // dark blue uniform
@@ -739,9 +750,15 @@ export function createVilla3D(container, callbacks = {}) {
       vBox(head, 0.15, 0.11, 0.06, "#b8d4e3", 0.11, 0.31, 0.21, { emissive: "#6ba4c4", ei: 0.35 });
       vBox(leftArm, 0.14, 0.38, 0.14, "#966d46", -0.04, -0.14, 0);
       vBox(rightArm, 0.14, 0.38, 0.14, "#966d46", 0.04, -0.14, 0);
-      // Small vintage suitcase beside him
-      vBox(root, 0.34, 0.26, 0.14, "#9c6644", 0.54, 0.13, 0.14);
-      vBox(root, 0.12, 0.06, 0.04, "#5c3b24", 0.54, 0.29, 0.14);
+      // Small wrench in right hand for repair animation
+      vBox(rightArm, 0.05, 0.22, 0.04, "#b0bec5", 0.06, -0.32, 0.1, { metalness: 0.65, roughness: 0.3 });
+      vBox(rightArm, 0.1, 0.06, 0.04, "#90a4ae", 0.06, -0.42, 0.1, { metalness: 0.65, roughness: 0.3 });
+      // Mini voxel airplane beside him
+      vBox(root, 0.56, 0.16, 0.18, "#d9c3a3", 0.68, 0.18, 0.22); // fuselage
+      vBox(root, 0.14, 0.05, 0.68, "#c9a87c", 0.62, 0.28, 0.22); // upper wing
+      vBox(root, 0.14, 0.05, 0.62, "#b89668", 0.62, 0.1, 0.22); // lower wing
+      vBox(root, 0.12, 0.16, 0.05, "#8b5e3c", 0.94, 0.28, 0.22); // tail fin
+      vBox(root, 0.04, 0.24, 0.04, "#3b2c20", 0.39, 0.18, 0.22); // propeller
     } else {
       // 09 資訊雷達站 — 天文學家: pointed dark blue starry hat, dark blue robe, telescope beside him
       vBox(root, 0.5, 0.68, 0.36, "#1e2e52", 0, 0.34, 0); // dark blue robe
@@ -797,6 +814,7 @@ export function createVilla3D(container, callbacks = {}) {
 
   const interactiveMeshes = [];
   const roomLights = [];
+  const roomDesks = [];
   const specialists = [];
   const serverLedMats = [];
   const aiHoloMeshes = [];
@@ -829,6 +847,7 @@ export function createVilla3D(container, callbacks = {}) {
     rug.position.set(0, 0.015, -0.1);
     g.add(rug);
 
+    const deskGrp = new THREE.Group();
     const baseDesk = new THREE.Mesh(
       new THREE.BoxGeometry(1.98, 0.12, 0.78),
       z.kind === "trading" || z.kind === "executive" ? matWalnut : matLightOak
@@ -836,7 +855,7 @@ export function createVilla3D(container, callbacks = {}) {
     baseDesk.position.set(0, 0.48, 0.34);
     baseDesk.castShadow = true;
     baseDesk.receiveShadow = true;
-    g.add(baseDesk);
+    deskGrp.add(baseDesk);
 
     // 4 solid dark-metal legs grounded at y = 0
     const legGeo = new THREE.BoxGeometry(0.08, 0.42, 0.08);
@@ -849,8 +868,11 @@ export function createVilla3D(container, callbacks = {}) {
       const leg = new THREE.Mesh(legGeo, matDarkMetal);
       leg.position.set(lx, ly, 0.34 + lz);
       leg.castShadow = true;
-      g.add(leg);
+      deskGrp.add(leg);
     });
+    deskGrp.visible = false; // Default hidden so characters & custom animations shine
+    roomDesks.push(deskGrp);
+    g.add(deskGrp);
 
     const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.44), matIvory);
     chairSeat.position.set(0, 0.44, -0.45);
@@ -1110,7 +1132,7 @@ export function createVilla3D(container, callbacks = {}) {
   // Single unique B612 Glass-Cloche Red Rose on the right side of the rooftop (100% of Little Prince's height)
   const rightRoseWrap = new THREE.Group();
   rightRoseWrap.position.set(3.7, 0.08, 1.1);
-  rightRoseWrap.scale.set(1.87, 1.87, 1.87);
+  rightRoseWrap.scale.set(2.15, 2.15, 2.15);
   addPottedPlant(rightRoseWrap, 0, 0, 0);
   phGroup.add(rightRoseWrap);
 
@@ -1871,14 +1893,92 @@ export function createVilla3D(container, callbacks = {}) {
 
     specialists.forEach((sp) => {
       const t = elapsed * 2.1 + sp.phase;
-      sp.group.position.y = Math.sin(t) * 0.04;
-      const targetScale = sp.roomId === hoveredRoomId ? 1.12 : 1.0;
+      const targetScale = sp.roomId === hoveredRoomId ? 1.3 : 1.18;
       const s = sp.group.scale.x + (targetScale - sp.group.scale.x) * 0.14;
       sp.group.scale.setScalar(s);
-      if (sp.head) sp.head.rotation.y = Math.sin(t * 0.65) * 0.18;
-      if (sp.leftArm) sp.leftArm.rotation.x = Math.sin(t * 1.1) * 0.16;
-      if (sp.rightArm) sp.rightArm.rotation.x = -Math.sin(t * 1.1) * 0.16;
-      if (sp.tail) sp.tail.rotation.y = Math.sin(t * 2.2) * 0.25;
+
+      // Reset base transforms each frame
+      sp.group.position.x = 0;
+      sp.group.position.y = Math.sin(t) * 0.03;
+      sp.group.rotation.x = 0;
+
+      if (sp.roomId === "articulation") {
+        // 01 地理學家: spin globe continuously, nod head gently to record
+        if (sp.head) sp.head.rotation.x = Math.sin(t * 0.9) * 0.12;
+        if (sp.head) sp.head.rotation.y = Math.sin(t * 0.5) * 0.14;
+        if (sp.rightArm) sp.rightArm.rotation.x = -0.35 + Math.sin(t * 1.6) * 0.12;
+        sp.group.children.forEach((c) => {
+          if (c.isMesh && c.geometry && c.geometry.type === "SphereGeometry") {
+            c.rotation.y = elapsed * 0.9;
+          }
+        });
+      } else if (sp.roomId === "ai-lab") {
+        // 02 AI 機械人: gentle hover/sway + cyan glow breathing
+        sp.group.position.y = 0.06 + Math.sin(t * 1.1) * 0.07;
+        sp.group.rotation.z = Math.sin(t * 0.6) * 0.04;
+        if (sp.head) sp.head.rotation.y = Math.sin(t * 0.8) * 0.22;
+        if (sp.leftArm) sp.leftArm.rotation.x = Math.sin(t * 1.8) * 0.25;
+        if (sp.rightArm) sp.rightArm.rotation.x = -Math.sin(t * 1.8) * 0.25;
+      } else if (sp.roomId === "philosophy") {
+        // 03 小狐狸: alternate between lying down resting and standing up wagging tail
+        const cycle = Math.sin(elapsed * 0.55 + sp.phase);
+        if (cycle < 0) {
+          // Lying down resting
+          sp.group.position.y = -0.14;
+          if (sp.head) sp.head.rotation.x = 0.14;
+          if (sp.tail) sp.tail.rotation.y = Math.sin(t * 0.9) * 0.1;
+        } else {
+          // Standing up wagging tail
+          sp.group.position.y = Math.sin(t * 1.4) * 0.03;
+          if (sp.head) sp.head.rotation.x = -0.05;
+          if (sp.head) sp.head.rotation.y = Math.sin(t * 0.7) * 0.18;
+          if (sp.tail) sp.tail.rotation.y = Math.sin(t * 4.2) * 0.42;
+        }
+      } else if (sp.roomId === "career-brand") {
+        // 04 點燈人: repeatedly light up & dim the golden street lamp
+        const lampOn = Math.sin(elapsed * 1.3 + sp.phase) > -0.15;
+        sp.group.position.x = Math.sin(elapsed * 0.7 + sp.phase) * 0.25;
+        if (sp.rightArm) sp.rightArm.rotation.x = lampOn ? -0.55 : -0.15;
+        sp.group.children.forEach((c) => {
+          if (c.isMesh && c.material && c.material.emissive && c.material.color && c.material.color.getHexString() === "ffd966") {
+            c.material.emissiveIntensity = lampOn ? 1.8 : 0.08;
+          }
+        });
+      } else if (sp.roomId === "trading") {
+        // 05 國王: impatiently pacing left and right briskly
+        const pace = Math.sin(elapsed * 1.9 + sp.phase);
+        sp.group.position.x = pace * 0.65;
+        sp.group.position.y = Math.abs(Math.sin(elapsed * 7.6)) * 0.04;
+        sp.group.rotation.y = Math.cos(elapsed * 1.9 + sp.phase) > 0 ? 0.35 : -0.35;
+        if (sp.leftArm) sp.leftArm.rotation.x = Math.sin(elapsed * 7.6) * 0.25;
+        if (sp.rightArm) sp.rightArm.rotation.x = -Math.sin(elapsed * 7.6) * 0.25;
+      } else if (sp.roomId === "wealth") {
+        // 06 商人: counting stars gesture
+        if (sp.head) sp.head.rotation.y = Math.sin(t * 0.8) * 0.25;
+        if (sp.head) sp.head.rotation.x = -0.12 + Math.sin(t * 1.2) * 0.08;
+        if (sp.rightArm) sp.rightArm.rotation.x = -0.9 + Math.sin(t * 2.4) * 0.32;
+        if (sp.leftArm) sp.leftArm.rotation.x = -0.3;
+      } else if (sp.roomId === "tax") {
+        // 07 沙漠小蛇: slow gentle breathing pulse on coiled body
+        sp.group.position.y = 0;
+        const breathe = 1.0 + Math.sin(elapsed * 1.4 + sp.phase) * 0.035;
+        sp.group.scale.set(s, s * breathe, s);
+      } else if (sp.roomId === "australia") {
+        // 08 飛行員: crouching/leaning forward repairing with waving tool arm
+        sp.group.position.y = -0.08 + Math.sin(t * 2.2) * 0.025;
+        sp.group.rotation.x = 0.22;
+        if (sp.rightArm) sp.rightArm.rotation.x = -0.8 + Math.sin(elapsed * 5.2) * 0.38;
+        if (sp.leftArm) sp.leftArm.rotation.x = -0.45;
+      } else if (sp.roomId === "travel-life") {
+        // 09 天文學家: observing through telescope with subtle pan
+        if (sp.head) sp.head.rotation.y = Math.sin(elapsed * 0.7 + sp.phase) * 0.22;
+        if (sp.head) sp.head.rotation.x = -0.16;
+        sp.group.children.forEach((c) => {
+          if (c.isMesh && c.geometry && c.geometry.type === "CylinderGeometry") {
+            c.rotation.y = Math.sin(elapsed * 0.7 + sp.phase) * 0.28;
+          }
+        });
+      }
     });
 
     roomGrowthMap.forEach((info, id) => {
@@ -2140,6 +2240,9 @@ export function createVilla3D(container, callbacks = {}) {
     setTheme,
     setSeason,
     updateRoomGrowth,
+    setShowDesks(visible) {
+      roomDesks.forEach((d) => { d.visible = !!visible; });
+    },
     highlightRooms(ids) {
       zoneGroups.forEach((g, id) => {
         const hit = !ids || ids.length === 0 || ids.includes(id);

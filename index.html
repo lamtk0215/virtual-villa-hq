@@ -146,6 +146,7 @@
       </div>
     </div>
     <div class="popover-section popover-actions">
+      <button type="button" class="ghost-btn" id="toggleDesksBtn">顯示辦公枱</button>
       <button type="button" class="ghost-btn" id="openSyncModalBtn">Markdown 同步</button>
       <button type="button" class="ghost-btn" id="exportJsonBtn">匯出 JSON</button>
       <button type="button" class="ghost-btn" id="importJsonBtn">匯入 JSON</button>
@@ -654,9 +655,9 @@
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226ze"></script>
+  <script type="module" src="app.js?v=20261226zf"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261226ze";
+    import { createVilla3D } from "./villa3d.js?v=20261226zf";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
@@ -679,6 +680,24 @@
         if (window.openRoseModal) window.openRoseModal();
       }
     });
+
+    // Toggleable Desks (default hidden so characters & custom animations stand out)
+    let showDesks = localStorage.getItem("villa_show_desks") === "true";
+    const toggleDesksBtn = document.getElementById("toggleDesksBtn");
+    function applyShowDesks() {
+      villa3d.setShowDesks(showDesks);
+      if (toggleDesksBtn) {
+        toggleDesksBtn.textContent = showDesks ? "隱藏辦公枱" : "顯示辦公枱";
+      }
+    }
+    applyShowDesks();
+    if (toggleDesksBtn) {
+      toggleDesksBtn.addEventListener("click", () => {
+        showDesks = !showDesks;
+        localStorage.setItem("villa_show_desks", String(showDesks));
+        applyShowDesks();
+      });
+    }
     window.villa3d = villa3d;
 
     villa3d.setTheme(document.body.getAttribute("data-theme") || "dusk");
