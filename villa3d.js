@@ -12,7 +12,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 export function createVilla3D(container, callbacks = {}) {
-  const { onSelectRoom, onSelectDog, onSelectPenthouse } = callbacks;
+  const { onSelectRoom, onSelectDog, onSelectPenthouse, onSelectRose } = callbacks;
 
   const width = Math.max(container.clientWidth, window.innerWidth || 320);
   const height = Math.max(container.clientHeight, window.innerHeight || 560);
@@ -482,21 +482,56 @@ export function createVilla3D(container, callbacks = {}) {
     }
   }
 
-  // Helper: Potted Plant
+  // Helper: Glass-Cloche Red Rose (The Little Prince / B612 Easter Egg)
+  const roseGlowMats = [];
   function addPottedPlant(g, x, y, z) {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 10), matIvory);
-    pot.position.set(x, y + 0.14, z);
-    g.add(pot);
-    const leafMat = new THREE.MeshStandardMaterial({ color: "#4d7348", roughness: 0.8 });
-    [
-      [0, 0.45, 0, 0.24],
-      [-0.14, 0.36, 0.1, 0.18],
-      [0.14, 0.38, -0.08, 0.19]
-    ].forEach(([ox, oy, oz, r]) => {
-      const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafMat);
-      lf.position.set(x + ox, y + oy, z + oz);
-      g.add(lf);
+    const roseGrp = new THREE.Group();
+    roseGrp.position.set(x, y, z);
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.21, 0.08, 12),
+      new THREE.MeshStandardMaterial({ color: "#5c4332", roughness: 0.78 })
+    );
+    base.position.y = 0.04;
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.018, 0.34, 6),
+      new THREE.MeshStandardMaterial({ color: "#4e7a48", roughness: 0.8 })
+    );
+    stem.position.y = 0.22;
+    const blossomMat = new THREE.MeshStandardMaterial({
+      color: "#d94352",
+      emissive: "#a82433",
+      emissiveIntensity: 0.45,
+      roughness: 0.45
     });
+    roseGlowMats.push(blossomMat);
+    const blossom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095, 1), blossomMat);
+    blossom.position.y = 0.41;
+    const dome = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.17, 0.17, 0.52, 16, 1, false),
+      new THREE.MeshPhysicalMaterial({
+        color: "#eef6fc",
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.08,
+        depthWrite: false
+      })
+    );
+    dome.position.y = 0.34;
+    const hitRose = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.65, 8),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    hitRose.position.y = 0.34;
+    hitRose.userData = {
+      type: "rose",
+      floor: "B612",
+      roomName: "Rose of the Day",
+      roleName: "Glass-Cloche Rose",
+      roleTitle: "Click to read today's quote"
+    };
+    roseGrp.add(base, stem, blossom, dome, hitRose);
+    g.add(roseGrp);
+    if (typeof interactiveMeshes !== "undefined") interactiveMeshes.push(hitRose);
   }
 
   // ── Unified Matte Voxel Helper (roughness: 0.7, metalness: 0.05, zero outlines) ──
@@ -1016,17 +1051,24 @@ export function createVilla3D(container, callbacks = {}) {
 
   const myAvatar = new THREE.Group();
   myAvatar.position.set(0, 0.08, -0.18);
-  const avTorso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.28), new THREE.MeshStandardMaterial({ color: "#5b7c99", roughness: 0.72 }));
+  const avCoatMat = new THREE.MeshStandardMaterial({ color: "#4f7952", roughness: 0.72 });
+  const avTorso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.28), avCoatMat);
   avTorso.position.y = 0.58;
-  const avHead = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.36), new THREE.MeshStandardMaterial({ color: "#f3dfd1", roughness: 0.68 }));
+  const avHead = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.36), new THREE.MeshStandardMaterial({ color: "#f6e1d3", roughness: 0.68 }));
   avHead.position.y = 1.08;
-  const avHair = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.4), new THREE.MeshStandardMaterial({ color: "#3d312a", roughness: 0.8 }));
-  avHair.position.y = 1.26;
-  const avArmL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.12), new THREE.MeshStandardMaterial({ color: "#5b7c99", roughness: 0.72 }));
+  const avHair = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.42), new THREE.MeshStandardMaterial({ color: "#f2c94c", roughness: 0.76 }));
+  avHair.position.y = 1.28;
+  // Flowing golden-yellow scarf
+  const avScarfMat = new THREE.MeshStandardMaterial({ color: "#f4c542", roughness: 0.65, emissive: "#b88918", emissiveIntensity: 0.12 });
+  const avScarfCollar = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.36), avScarfMat);
+  avScarfCollar.position.set(0, 0.87, 0);
+  const avScarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.56), avScarfMat);
+  avScarfTail.position.set(0.28, 0.82, -0.24);
+  const avArmL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.32, 0.12), avCoatMat);
   avArmL.position.set(-0.28, 0.62, 0.16);
   const avArmR = avArmL.clone();
   avArmR.position.set(0.28, 0.62, 0.16);
-  myAvatar.add(avTorso, avHead, avHair, avArmL, avArmR);
+  myAvatar.add(avTorso, avHead, avHair, avScarfCollar, avScarfTail, avArmL, avArmR);
   phGroup.add(myAvatar);
 
   function makeMiniCalendarTex() {
@@ -1664,7 +1706,9 @@ export function createVilla3D(container, callbacks = {}) {
     const hits = raycaster.intersectObjects(interactiveMeshes, false);
     if (hits.length > 0) {
       const data = hits[0].object.userData;
-      if (data.type === "penthouse" && onSelectPenthouse) {
+      if (data.type === "rose" && onSelectRose) {
+        onSelectRose();
+      } else if (data.type === "penthouse" && onSelectPenthouse) {
         onSelectPenthouse(data.target);
       } else if (data.type === "room" && onSelectRoom) {
         focusRoom(data.roomId);

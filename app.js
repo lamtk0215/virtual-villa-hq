@@ -2637,11 +2637,114 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     };
   }
 
+  /* =========================================================
+     Standalone Editable English Quote List: Rose of the Day
+     ========================================================= */
+  const ROSE_QUOTES = [
+    "It is only with the heart that one can see rightly.",
+    "What is essential is invisible to the eye.",
+    "It is the time you have wasted for your rose that makes your rose so important.",
+    "You become responsible, forever, for what you have tamed.",
+    "All grown-ups were once children, but only few of them remember it.",
+    "Look at the stars and remember how quiet beauty endures.",
+    "A gentle heart makes even the smallest planet feel like home.",
+    "Tend to the quiet things that bring your spirit warmth.",
+    "Curiosity is the lantern that keeps the night sky bright.",
+    "Love does not look at each other, but outward together in the same direction.",
+    "One runs the risk of weeping a little, if one lets oneself be tamed.",
+    "Make your life a dream, and a dream a reality.",
+    "The most beautiful things in the world are felt softly in silence.",
+    "Keep a little corner of your sky just for wonder.",
+    "Every sunset is a quiet promise that tomorrow will glow again.",
+    "Guard the kindness in your heart like a rose under glass.",
+    "In the midst of winter, remember the warmth you carry within.",
+    "Sometimes the smallest step opens an entire universe."
+  ];
+
+  function initRoseQuoteModal() {
+    const modal = document.getElementById("roseQuoteModal");
+    const backdrop = document.getElementById("roseModalBackdrop");
+    const closeX = document.getElementById("closeRoseModalBtn");
+    const closeBtn = document.getElementById("roseCloseBtn");
+    const nextBtn = document.getElementById("roseNextQuoteBtn");
+    const quoteEl = document.getElementById("roseQuoteText");
+    const reminderEl = document.getElementById("roseReminderInput");
+    if (!modal || !quoteEl) return;
+
+    const getDailyIndex = () => {
+      const d = new Date();
+      return (d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate()) % ROSE_QUOTES.length;
+    };
+    let currentIdx = getDailyIndex();
+
+    const showQuote = (idx) => {
+      quoteEl.textContent = `"${ROSE_QUOTES[idx % ROSE_QUOTES.length]}"`;
+    };
+
+    const openRose = () => {
+      const todayKey = todayDateStr();
+      if (!state.roseReminders || typeof state.roseReminders !== "object") state.roseReminders = {};
+      showQuote(currentIdx);
+      if (reminderEl) reminderEl.value = state.roseReminders[todayKey] || "";
+      if (backdrop) backdrop.hidden = false;
+      modal.hidden = false;
+    };
+    const closeRose = () => {
+      if (backdrop) backdrop.hidden = true;
+      modal.hidden = true;
+    };
+
+    if (closeX) closeX.addEventListener("click", closeRose);
+    if (closeBtn) closeBtn.addEventListener("click", closeRose);
+    if (backdrop) backdrop.addEventListener("click", closeRose);
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        currentIdx = (currentIdx + 1) % ROSE_QUOTES.length;
+        showQuote(currentIdx);
+      });
+    }
+    if (reminderEl) {
+      reminderEl.addEventListener("input", () => {
+        if (!state.roseReminders || typeof state.roseReminders !== "object") state.roseReminders = {};
+        state.roseReminders[todayDateStr()] = reminderEl.value;
+        saveState();
+      });
+    }
+
+    window.openRoseModal = openRose;
+  }
+
+  // Apply Little Prince 01-09 default theme labels if user hasn't customized yet
+  const LITTLE_PRINCE_DEFAULTS = {
+    articulation: { code: "01", name: "自我進修學院", expertName: "地理學家" },
+    "ai-lab": { code: "02", name: "AI 工具實驗室", expertName: "飛行員" },
+    philosophy: { code: "03", name: "靈感與思維", expertName: "小狐狸" },
+    "career-brand": { code: "04", name: "個人職涯 Studio", expertName: "點燈人" },
+    trading: { code: "05", name: "投資教練・市場訓練場", expertName: "國王" },
+    wealth: { code: "06", name: "財富總部・資產配置", expertName: "商人" },
+    tax: { code: "07", name: "預留空間", expertName: "沉睡小貓" },
+    australia: { code: "08", name: "旅遊與世界探索", expertName: "旅行者小王子" },
+    "travel-life": { code: "09", name: "資訊雷達站", expertName: "天文學家" }
+  };
+  if (!state.littlePrinceApplied) {
+    state.rooms.forEach((r) => {
+      const lp = LITTLE_PRINCE_DEFAULTS[r.id];
+      if (lp) {
+        r.code = lp.code;
+        r.name = lp.name;
+        r.expertName = lp.expertName;
+      }
+    });
+    state.littlePrinceApplied = true;
+    saveState();
+  }
+
   wireEvents();
   initVisionBoard();
   initDailyUnread();
   initCalendarV3AndGoals();
   initPenthouseModals();
+  initRoseQuoteModal();
 
   window.openVillaRoom = openDrawer;
   window.showVillaToast = showToast;

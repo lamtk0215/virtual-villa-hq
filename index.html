@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261226t" />
+  <link rel="stylesheet" href="styles.css?v=20261226v" />
   <script type="importmap">
     {
       "imports": {
@@ -19,6 +19,12 @@
   </script>
 </head>
 <body data-theme="dusk">
+  <!-- Night-Mode Dynamic Aurora Borealis & Stars (CSS-only, silky smooth on iPhone) -->
+  <div id="auroraOverlay" class="aurora-overlay" aria-hidden="true">
+    <div class="aurora-ribbon ar-1"></div>
+    <div class="aurora-ribbon ar-2"></div>
+    <div class="aurora-ribbon ar-3"></div>
+  </div>
   <!-- Full-Viewport Edge-to-Edge 3D Canvas (100vw x 100vh) -->
   <main class="fullscreen-stage">
     <div id="villa3dContainer" class="villa-3d-fullscreen" aria-label="Second Brain Glass Villa 3D 建築展廳">
@@ -623,12 +629,34 @@
     </div>
   </div>
 
+  <!-- English Rose of the Day Easter Egg Modal -->
+  <div class="modal-backdrop" id="roseModalBackdrop" hidden></div>
+  <div class="modal-dialog rose-modal" id="roseQuoteModal" role="dialog" aria-modal="true" aria-labelledby="roseModalTitle" hidden>
+    <div class="modal-header cal-sticky-header">
+      <h3 id="roseModalTitle" class="rose-eyebrow">Rose of the Day</h3>
+      <button type="button" class="icon-btn cal-close-btn" id="closeRoseModalBtn" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="rose-quote-text" id="roseQuoteText">"It is only with the heart that one can see rightly."</p>
+      <div class="form-row" style="margin-top:14px;">
+        <label for="roseReminderInput">Today's Little Reminder</label>
+        <input type="text" id="roseReminderInput" placeholder="Write a gentle note for today..." />
+      </div>
+      <div class="rose-actions">
+        <button type="button" class="ghost-btn" id="roseNextQuoteBtn">Next Quote</button>
+        <button type="button" class="primary-btn" id="roseCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Minimal Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=20261226u"></script>
+  <script type="module" src="app.js?v=20261226v"></script>
   <script type="module">
-    import { createVilla3D } from "./villa3d.js?v=20261226t";
+    import { createVilla3D } from "./villa3d.js?v=20261226v";
 
     const container = document.getElementById("villa3dContainer");
     const dogToastMap = {
@@ -646,6 +674,9 @@
       },
       onSelectPenthouse: (target) => {
         if (window.openPenthouseTarget) window.openPenthouseTarget(target);
+      },
+      onSelectRose: () => {
+        if (window.openRoseModal) window.openRoseModal();
       }
     });
     window.villa3d = villa3d;
