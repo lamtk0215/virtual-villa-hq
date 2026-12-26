@@ -1392,7 +1392,7 @@ import { initVisionBoard } from "./services/visionboard.js?v=20261226q";
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `virtual-villa-hq-backup-${todayDateStr()}.json`;
+    a.download = `mind-hq-backup-${todayDateStr()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
