@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#1e2436"/>
+      <stop offset="100%" stop-color="#0f1320"/>
+    </radialGradient>
+    <radialGradient id="planetGrad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#b4b9c2"/>
+      <stop offset="55%" stop-color="#878d96"/>
+      <stop offset="100%" stop-color="#585d66"/>
+    </radialGradient>
+    <clipPath id="roundClip">
+      <rect width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#roundClip)">
+    <!-- Deep night sky background -->
+    <rect width="512" height="512" fill="url(#bgGrad)"/>
+    <!-- Subtle stars -->
+    <circle cx="96" cy="98" r="3" fill="#fff8e1" opacity="0.85"/>
+    <circle cx="168" cy="142" r="2" fill="#e6ecf5" opacity="0.65"/>
+    <circle cx="412" cy="96" r="2.5" fill="#fff8e1" opacity="0.75"/>
+    <circle cx="72" cy="212" r="2" fill="#e6ecf5" opacity="0.5"/>
+    <circle cx="442" cy="228" r="3" fill="#fff8e1" opacity="0.6"/>
+    <circle cx="246" cy="78" r="1.8" fill="#e6ecf5" opacity="0.55"/>
+
+    <!-- Red Flag planted on the top-right curve of the planet -->
+    <g transform="translate(328, 178) rotate(14)">
+      <!-- Flag pole -->
+      <rect x="-4" y="-96" width="8" height="122" rx="4" fill="#d9dce3"/>
+      <!-- Red flag banner -->
+      <path d="M4 -92 L82 -68 L4 -36 Z" fill="#e03a43"/>
+      <!-- Highlight on flag -->
+      <path d="M4 -92 L50 -78 L4 -58 Z" fill="#ef535b" opacity="0.55"/>
+    </g>
+
+    <!-- Half Grey Planet (Mars-like silhouette rising from bottom) -->
+    <circle cx="256" cy="436" r="244" fill="url(#planetGrad)"/>
+    <!-- Subtle craters -->
+    <ellipse cx="168" cy="348" rx="34" ry="20" fill="#6d727b" opacity="0.55" transform="rotate(-14 168 348)"/>
+    <ellipse cx="298" cy="398" rx="46" ry="26" fill="#646973" opacity="0.5" transform="rotate(10 298 398)"/>
+    <ellipse cx="384" cy="344" rx="22" ry="13" fill="#6d727b" opacity="0.45" transform="rotate(20 384 344)"/>
+    <ellipse cx="122" cy="422" rx="26" ry="14" fill="#5e636c" opacity="0.5" transform="rotate(-8 122 422)"/>
+  </g>
+</svg>

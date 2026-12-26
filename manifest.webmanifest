@@ -1,0 +1,18 @@
+{
+  "name": "Mind.HQ",
+  "short_name": "Mind.HQ",
+  "description": "Mind.HQ — Local-First 3D Second Brain Villa",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1320",
+  "theme_color": "#0f1320",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
