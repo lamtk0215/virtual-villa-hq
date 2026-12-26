@@ -1107,16 +1107,10 @@ export function createVilla3D(container, callbacks = {}) {
     phGroup.add(bulb);
   }
 
-  // B612 Glass-Cloche Red Roses on rooftop (~80-85% of the Little Prince's height)
-  const leftRoseWrap = new THREE.Group();
-  leftRoseWrap.position.set(-3.7, 0.08, 1.1);
-  leftRoseWrap.scale.set(1.55, 1.55, 1.55);
-  addPottedPlant(leftRoseWrap, 0, 0, 0);
-  phGroup.add(leftRoseWrap);
-
+  // Single unique B612 Glass-Cloche Red Rose on the right side of the rooftop (100% of Little Prince's height)
   const rightRoseWrap = new THREE.Group();
   rightRoseWrap.position.set(3.7, 0.08, 1.1);
-  rightRoseWrap.scale.set(1.55, 1.55, 1.55);
+  rightRoseWrap.scale.set(1.87, 1.87, 1.87);
   addPottedPlant(rightRoseWrap, 0, 0, 0);
   phGroup.add(rightRoseWrap);
 
