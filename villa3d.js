@@ -1527,16 +1527,14 @@ export function createVilla3D(container, callbacks = {}) {
   }
 
   const dogs = [
-    makeVoxelDog("husky"),
     makeVoxelDog("golden"),
     makeVoxelDog("sheepdog")
   ];
 
-  // Stagger initial positions & independent timers in the garden/1F
+  // Stagger initial positions & independent timers in the garden
   const initCoords = [
-    new THREE.Vector3(-4.5, 0.04, 5.2),
-    new THREE.Vector3(1.5, 0.04, 5.6),
-    new THREE.Vector3(4.2, 0.54, 1.8)
+    new THREE.Vector3(-3.8, 0.04, 5.4),
+    new THREE.Vector3(2.8, 0.04, 5.8)
   ];
   dogs.forEach((d, idx) => {
     d.group.position.copy(initCoords[idx]);
@@ -1634,10 +1632,10 @@ export function createVilla3D(container, callbacks = {}) {
   const stemMat = new THREE.MeshStandardMaterial({ color: "#4d7a44", roughness: 0.85 });
   const flowerGeo = new THREE.DodecahedronGeometry(0.09, 0);
   const flowerZones = [
-    { xMin: -8.5, xMax: -1.9, zMin: 4.0, zMax: 9.8, count: 44 },
-    { xMin: 1.9, xMax: 8.5, zMin: 4.0, zMax: 9.8, count: 44 },
-    { xMin: -10.5, xMax: -6.5, zMin: 1.0, zMax: 4.5, count: 20 },
-    { xMin: 6.5, xMax: 10.5, zMin: 1.0, zMax: 4.5, count: 20 }
+    { xMin: -8.5, xMax: -1.9, zMin: 4.0, zMax: 9.8, count: 88 },
+    { xMin: 1.9, xMax: 8.5, zMin: 4.0, zMax: 9.8, count: 88 },
+    { xMin: -10.5, xMax: -6.5, zMin: 1.0, zMax: 4.5, count: 40 },
+    { xMin: 6.5, xMax: 10.5, zMin: 1.0, zMax: 4.5, count: 40 }
   ];
   flowerZones.forEach((zone) => {
     for (let i = 0; i < zone.count; i++) {
